@@ -1,0 +1,110 @@
+{
+  "source": "assets-in/handoff-2026-11-24/generated (owner GPT batch 1b, 2026-11-24), trimmed to the figure, max 384 px | round 6b: cart, sled, cabin, screen trimmed to the figure + 4 px, max 1024 px",
+  "files": {
+    "glove": {
+      "w": 384,
+      "h": 267,
+      "kb": 26
+    },
+    "reflector": {
+      "w": 384,
+      "h": 234,
+      "kb": 19
+    },
+    "cat-sit-front": {
+      "w": 269,
+      "h": 384,
+      "kb": 24
+    },
+    "cat-sit-side": {
+      "w": 333,
+      "h": 384,
+      "kb": 25
+    },
+    "cat-walk-1": {
+      "w": 384,
+      "h": 259,
+      "kb": 27
+    },
+    "cat-walk-2": {
+      "w": 384,
+      "h": 245,
+      "kb": 25
+    },
+    "cat-crouch": {
+      "w": 384,
+      "h": 159,
+      "kb": 18
+    },
+    "cat-pounce": {
+      "w": 384,
+      "h": 213,
+      "kb": 17
+    },
+    "handmirror-front": {
+      "w": 189,
+      "h": 384,
+      "kb": 14
+    },
+    "handmirror-angled": {
+      "w": 160,
+      "h": 384,
+      "kb": 15
+    },
+    "handmirror-back": {
+      "w": 189,
+      "h": 384,
+      "kb": 23
+    },
+    "cart-side": {
+      "w": 886,
+      "h": 435,
+      "kb": 70
+    },
+    "cart-front": {
+      "w": 830,
+      "h": 886,
+      "kb": 113
+    },
+    "cart-back": {
+      "w": 886,
+      "h": 756,
+      "kb": 110
+    },
+    "cart-angled": {
+      "w": 886,
+      "h": 526,
+      "kb": 87
+    },
+    "sled-side": {
+      "w": 886,
+      "h": 498,
+      "kb": 37
+    },
+    "sled-angled": {
+      "w": 886,
+      "h": 663,
+      "kb": 64
+    },
+    "cabin-side": {
+      "w": 697,
+      "h": 886,
+      "kb": 136
+    },
+    "cabin-angled": {
+      "w": 608,
+      "h": 884,
+      "kb": 132
+    },
+    "screen-front": {
+      "w": 838,
+      "h": 886,
+      "kb": 111
+    },
+    "screen-angled": {
+      "w": 676,
+      "h": 885,
+      "kb": 65
+    }
+  }
+}

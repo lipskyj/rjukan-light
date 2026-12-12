@@ -1,0 +1,832 @@
+{
+  "group": "ingrid2",
+  "sheets": {
+    "turnaround": {
+      "commonHeight": 430,
+      "figures": [
+        {
+          "name": "turn-front",
+          "file": "turn-front.webp",
+          "width": 157,
+          "height": 430,
+          "figureHeight": 419,
+          "shadowBelowFeet": 3,
+          "feetAnchor": {
+            "x": 78,
+            "y": 424
+          }
+        },
+        {
+          "name": "turn-front-right",
+          "file": "turn-front-right.webp",
+          "width": 143,
+          "height": 430,
+          "figureHeight": 420,
+          "shadowBelowFeet": 3,
+          "feetAnchor": {
+            "x": 71,
+            "y": 424
+          }
+        },
+        {
+          "name": "turn-right",
+          "file": "turn-right.webp",
+          "width": 109,
+          "height": 430,
+          "figureHeight": 419,
+          "shadowBelowFeet": 3,
+          "feetAnchor": {
+            "x": 54,
+            "y": 424
+          }
+        },
+        {
+          "name": "turn-back-right",
+          "file": "turn-back-right.webp",
+          "width": 139,
+          "height": 430,
+          "figureHeight": 420,
+          "shadowBelowFeet": 2,
+          "feetAnchor": {
+            "x": 69,
+            "y": 424
+          }
+        },
+        {
+          "name": "turn-back",
+          "file": "turn-back.webp",
+          "width": 159,
+          "height": 430,
+          "figureHeight": 419,
+          "shadowBelowFeet": 4,
+          "feetAnchor": {
+            "x": 79,
+            "y": 424
+          }
+        },
+        {
+          "name": "turn-back-left",
+          "file": "turn-back-left.webp",
+          "width": 131,
+          "height": 430,
+          "figureHeight": 422,
+          "shadowBelowFeet": 2,
+          "feetAnchor": {
+            "x": 65,
+            "y": 424
+          }
+        },
+        {
+          "name": "turn-left",
+          "file": "turn-left.webp",
+          "width": 109,
+          "height": 430,
+          "figureHeight": 419,
+          "shadowBelowFeet": 2,
+          "feetAnchor": {
+            "x": 54,
+            "y": 424
+          }
+        },
+        {
+          "name": "turn-front-left",
+          "file": "turn-front-left.webp",
+          "width": 147,
+          "height": 430,
+          "figureHeight": 421,
+          "shadowBelowFeet": 2,
+          "feetAnchor": {
+            "x": 73,
+            "y": 424
+          }
+        }
+      ]
+    },
+    "poses": {
+      "commonHeight": 439,
+      "figures": [
+        {
+          "name": "pose-bag",
+          "file": "pose-bag.webp",
+          "width": 189,
+          "height": 439,
+          "figureHeight": 428,
+          "shadowBelowFeet": 4,
+          "feetAnchor": {
+            "x": 94,
+            "y": 431
+          }
+        },
+        {
+          "name": "pose-mirror-hold",
+          "file": "pose-mirror-hold.webp",
+          "width": 143,
+          "height": 439,
+          "figureHeight": 427,
+          "shadowBelowFeet": 3,
+          "feetAnchor": {
+            "x": 71,
+            "y": 431
+          }
+        },
+        {
+          "name": "pose-mirror-tilt",
+          "file": "pose-mirror-tilt.webp",
+          "width": 143,
+          "height": 439,
+          "figureHeight": 429,
+          "shadowBelowFeet": 3,
+          "feetAnchor": {
+            "x": 71,
+            "y": 431
+          }
+        },
+        {
+          "name": "pose-mirror-up",
+          "file": "pose-mirror-up.webp",
+          "width": 177,
+          "height": 439,
+          "figureHeight": 425,
+          "shadowBelowFeet": 3,
+          "feetAnchor": {
+            "x": 88,
+            "y": 431
+          }
+        },
+        {
+          "name": "pose-lantern",
+          "file": "pose-lantern.webp",
+          "width": 215,
+          "height": 439,
+          "figureHeight": 419,
+          "shadowBelowFeet": 4,
+          "feetAnchor": {
+            "x": 107,
+            "y": 431
+          }
+        },
+        {
+          "name": "pose-journal",
+          "file": "pose-journal.webp",
+          "width": 141,
+          "height": 439,
+          "figureHeight": 419,
+          "shadowBelowFeet": 3,
+          "feetAnchor": {
+            "x": 70,
+            "y": 431
+          }
+        },
+        {
+          "name": "pose-instrument",
+          "file": "pose-instrument.webp",
+          "width": 253,
+          "height": 439,
+          "figureHeight": 423,
+          "shadowBelowFeet": 2,
+          "feetAnchor": {
+            "x": 126,
+            "y": 431
+          }
+        },
+        {
+          "name": "pose-model-table",
+          "file": "pose-model-table.webp",
+          "width": 379,
+          "height": 439,
+          "figureHeight": 382,
+          "shadowBelowFeet": 6,
+          "feetAnchor": {
+            "x": 189,
+            "y": 431
+          }
+        }
+      ]
+    },
+    "movement": {
+      "commonHeight": 492,
+      "figures": [
+        {
+          "name": "move-1-walk",
+          "file": "move-1-walk.webp",
+          "width": 183,
+          "height": 492,
+          "figureHeight": 482,
+          "shadowBelowFeet": 4,
+          "feetAnchor": {
+            "x": 91,
+            "y": 488
+          }
+        },
+        {
+          "name": "move-2-stride",
+          "file": "move-2-stride.webp",
+          "width": 305,
+          "height": 492,
+          "figureHeight": 472,
+          "shadowBelowFeet": 4,
+          "feetAnchor": {
+            "x": 152,
+            "y": 488
+          }
+        },
+        {
+          "name": "move-3-run",
+          "file": "move-3-run.webp",
+          "width": 511,
+          "height": 492,
+          "figureHeight": 463,
+          "shadowBelowFeet": 13,
+          "feetAnchor": {
+            "x": 255,
+            "y": 488
+          }
+        },
+        {
+          "name": "move-4-run-away",
+          "file": "move-4-run-away.webp",
+          "width": 381,
+          "height": 492,
+          "figureHeight": 443,
+          "shadowBelowFeet": 23,
+          "feetAnchor": {
+            "x": 190,
+            "y": 488
+          }
+        },
+        {
+          "name": "move-5-crouch",
+          "file": "move-5-crouch.webp",
+          "width": 279,
+          "height": 492,
+          "figureHeight": 395,
+          "shadowBelowFeet": 4,
+          "feetAnchor": {
+            "x": 139,
+            "y": 488
+          }
+        },
+        {
+          "name": "move-6-jump",
+          "file": "move-6-jump.webp",
+          "width": 407,
+          "height": 492,
+          "figureHeight": 378,
+          "shadowBelowFeet": 110,
+          "feetAnchor": {
+            "x": 203,
+            "y": 488
+          }
+        },
+        {
+          "name": "move-7-land-crouch",
+          "file": "move-7-land-crouch.webp",
+          "width": 379,
+          "height": 492,
+          "figureHeight": 392,
+          "shadowBelowFeet": 4,
+          "feetAnchor": {
+            "x": 189,
+            "y": 488
+          }
+        },
+        {
+          "name": "move-8-step-up",
+          "file": "move-8-step-up.webp",
+          "width": 327,
+          "height": 492,
+          "figureHeight": 478,
+          "shadowBelowFeet": 6,
+          "feetAnchor": {
+            "x": 163,
+            "y": 488
+          }
+        }
+      ]
+    },
+    "snow": {
+      "commonHeight": 495,
+      "figures": [
+        {
+          "name": "snow-1-wave",
+          "file": "snow-1-wave.webp",
+          "width": 191,
+          "height": 495,
+          "figureHeight": 487,
+          "shadowBelowFeet": 3,
+          "feetAnchor": {
+            "x": 95,
+            "y": 491
+          }
+        },
+        {
+          "name": "snow-2-stand",
+          "file": "snow-2-stand.webp",
+          "width": 183,
+          "height": 495,
+          "figureHeight": 485,
+          "shadowBelowFeet": 4,
+          "feetAnchor": {
+            "x": 91,
+            "y": 491
+          }
+        },
+        {
+          "name": "snow-3-point-side",
+          "file": "snow-3-point-side.webp",
+          "width": 225,
+          "height": 495,
+          "figureHeight": 488,
+          "shadowBelowFeet": 3,
+          "feetAnchor": {
+            "x": 112,
+            "y": 491
+          }
+        },
+        {
+          "name": "snow-4-think",
+          "file": "snow-4-think.webp",
+          "width": 163,
+          "height": 495,
+          "figureHeight": 484,
+          "shadowBelowFeet": 3,
+          "feetAnchor": {
+            "x": 81,
+            "y": 491
+          }
+        },
+        {
+          "name": "snow-5-point-up",
+          "file": "snow-5-point-up.webp",
+          "width": 207,
+          "height": 495,
+          "figureHeight": 480,
+          "shadowBelowFeet": 3,
+          "feetAnchor": {
+            "x": 103,
+            "y": 491
+          }
+        },
+        {
+          "name": "snow-6-look-far",
+          "file": "snow-6-look-far.webp",
+          "width": 197,
+          "height": 495,
+          "figureHeight": 477,
+          "shadowBelowFeet": 3,
+          "feetAnchor": {
+            "x": 98,
+            "y": 491
+          }
+        },
+        {
+          "name": "snow-7-crouch-snowball",
+          "file": "snow-7-crouch-snowball.webp",
+          "width": 239,
+          "height": 495,
+          "figureHeight": 354,
+          "shadowBelowFeet": 4,
+          "feetAnchor": {
+            "x": 119,
+            "y": 491
+          }
+        },
+        {
+          "name": "snow-8-cheer",
+          "file": "snow-8-cheer.webp",
+          "width": 249,
+          "height": 495,
+          "figureHeight": 478,
+          "shadowBelowFeet": 3,
+          "feetAnchor": {
+            "x": 124,
+            "y": 491
+          }
+        }
+      ]
+    },
+    "walk-side": {
+      "commonHeight": 463,
+      "canvas": {
+        "width": 301,
+        "height": 463
+      },
+      "standingBodyHeight": 457,
+      "figureHeights": [
+        453,
+        454,
+        454,
+        456,
+        456,
+        457,
+        456,
+        457
+      ],
+      "bodyCentre": "x = feetAnchor.x on every frame; feet line y = feetAnchor.y on every frame",
+      "note": "one canvas size, no rescaling, same feet line, same body-centre x for all 8 frames. Match her size to turnaround: scale = turn-front figureHeight / standingBodyHeight",
+      "figures": [
+        {
+          "name": "walk-side-1",
+          "file": "walk-side-1.webp",
+          "width": 301,
+          "height": 463,
+          "figureHeight": 453,
+          "shadowBelowFeet": 2,
+          "feetAnchor": {
+            "x": 150,
+            "y": 459
+          },
+          "touchesEdge": 0
+        },
+        {
+          "name": "walk-side-2",
+          "file": "walk-side-2.webp",
+          "width": 301,
+          "height": 463,
+          "figureHeight": 454,
+          "shadowBelowFeet": 1,
+          "feetAnchor": {
+            "x": 150,
+            "y": 459
+          },
+          "touchesEdge": 0
+        },
+        {
+          "name": "walk-side-3",
+          "file": "walk-side-3.webp",
+          "width": 301,
+          "height": 463,
+          "figureHeight": 454,
+          "shadowBelowFeet": 2,
+          "feetAnchor": {
+            "x": 150,
+            "y": 459
+          },
+          "touchesEdge": 0
+        },
+        {
+          "name": "walk-side-4",
+          "file": "walk-side-4.webp",
+          "width": 301,
+          "height": 463,
+          "figureHeight": 456,
+          "shadowBelowFeet": 1,
+          "feetAnchor": {
+            "x": 150,
+            "y": 459
+          },
+          "touchesEdge": 0
+        },
+        {
+          "name": "walk-side-5",
+          "file": "walk-side-5.webp",
+          "width": 301,
+          "height": 463,
+          "figureHeight": 456,
+          "shadowBelowFeet": 1,
+          "feetAnchor": {
+            "x": 150,
+            "y": 459
+          },
+          "touchesEdge": 0
+        },
+        {
+          "name": "walk-side-6",
+          "file": "walk-side-6.webp",
+          "width": 301,
+          "height": 463,
+          "figureHeight": 457,
+          "shadowBelowFeet": 1,
+          "feetAnchor": {
+            "x": 150,
+            "y": 459
+          },
+          "touchesEdge": 0
+        },
+        {
+          "name": "walk-side-7",
+          "file": "walk-side-7.webp",
+          "width": 301,
+          "height": 463,
+          "figureHeight": 456,
+          "shadowBelowFeet": 1,
+          "feetAnchor": {
+            "x": 150,
+            "y": 459
+          },
+          "touchesEdge": 0
+        },
+        {
+          "name": "walk-side-8",
+          "file": "walk-side-8.webp",
+          "width": 301,
+          "height": 463,
+          "figureHeight": 457,
+          "shadowBelowFeet": 0,
+          "feetAnchor": {
+            "x": 150,
+            "y": 459
+          },
+          "touchesEdge": 0
+        }
+      ]
+    },
+    "walk-back": {
+      "commonHeight": 463,
+      "canvas": {
+        "width": 181,
+        "height": 463
+      },
+      "standingBodyHeight": 457,
+      "figureHeights": [
+        455,
+        455,
+        453,
+        455,
+        449,
+        447,
+        452,
+        457
+      ],
+      "bodyCentre": "x = feetAnchor.x on every frame; feet line y = feetAnchor.y on every frame",
+      "note": "one canvas size, no rescaling, same feet line, same body-centre x for all 8 frames. Match her size to turnaround: scale = turn-front figureHeight / standingBodyHeight",
+      "figures": [
+        {
+          "name": "walk-back-1",
+          "file": "walk-back-1.webp",
+          "width": 181,
+          "height": 463,
+          "figureHeight": 455,
+          "shadowBelowFeet": 2,
+          "feetAnchor": {
+            "x": 90,
+            "y": 459
+          },
+          "touchesEdge": 0
+        },
+        {
+          "name": "walk-back-2",
+          "file": "walk-back-2.webp",
+          "width": 181,
+          "height": 463,
+          "figureHeight": 455,
+          "shadowBelowFeet": 1,
+          "feetAnchor": {
+            "x": 90,
+            "y": 459
+          },
+          "touchesEdge": 0
+        },
+        {
+          "name": "walk-back-3",
+          "file": "walk-back-3.webp",
+          "width": 181,
+          "height": 463,
+          "figureHeight": 453,
+          "shadowBelowFeet": 2,
+          "feetAnchor": {
+            "x": 90,
+            "y": 459
+          },
+          "touchesEdge": 0
+        },
+        {
+          "name": "walk-back-4",
+          "file": "walk-back-4.webp",
+          "width": 181,
+          "height": 463,
+          "figureHeight": 455,
+          "shadowBelowFeet": 1,
+          "feetAnchor": {
+            "x": 90,
+            "y": 459
+          },
+          "touchesEdge": 0
+        },
+        {
+          "name": "walk-back-5",
+          "file": "walk-back-5.webp",
+          "width": 181,
+          "height": 463,
+          "figureHeight": 449,
+          "shadowBelowFeet": 1,
+          "feetAnchor": {
+            "x": 90,
+            "y": 459
+          },
+          "touchesEdge": 0
+        },
+        {
+          "name": "walk-back-6",
+          "file": "walk-back-6.webp",
+          "width": 181,
+          "height": 463,
+          "figureHeight": 447,
+          "shadowBelowFeet": 1,
+          "feetAnchor": {
+            "x": 90,
+            "y": 459
+          },
+          "touchesEdge": 0
+        },
+        {
+          "name": "walk-back-7",
+          "file": "walk-back-7.webp",
+          "width": 181,
+          "height": 463,
+          "figureHeight": 452,
+          "shadowBelowFeet": 1,
+          "feetAnchor": {
+            "x": 90,
+            "y": 459
+          },
+          "touchesEdge": 0
+        },
+        {
+          "name": "walk-back-8",
+          "file": "walk-back-8.webp",
+          "width": 181,
+          "height": 463,
+          "figureHeight": 457,
+          "shadowBelowFeet": 1,
+          "feetAnchor": {
+            "x": 90,
+            "y": 459
+          },
+          "touchesEdge": 0
+        }
+      ]
+    },
+    "walk-front": {
+      "commonHeight": 463,
+      "canvas": {
+        "width": 187,
+        "height": 463
+      },
+      "standingBodyHeight": 457,
+      "figureHeights": [
+        457,
+        455,
+        454,
+        455,
+        453,
+        453,
+        453,
+        453
+      ],
+      "bodyCentre": "x = feetAnchor.x on every frame; feet line y = feetAnchor.y on every frame",
+      "note": "one canvas size, no rescaling, same feet line, same body-centre x for all 8 frames. Match her size to turnaround: scale = turn-front figureHeight / standingBodyHeight",
+      "figures": [
+        {
+          "name": "walk-front-1",
+          "file": "walk-front-1.webp",
+          "width": 187,
+          "height": 463,
+          "figureHeight": 457,
+          "shadowBelowFeet": 1,
+          "feetAnchor": {
+            "x": 93,
+            "y": 459
+          },
+          "touchesEdge": 0
+        },
+        {
+          "name": "walk-front-2",
+          "file": "walk-front-2.webp",
+          "width": 187,
+          "height": 463,
+          "figureHeight": 455,
+          "shadowBelowFeet": 1,
+          "feetAnchor": {
+            "x": 93,
+            "y": 459
+          },
+          "touchesEdge": 0
+        },
+        {
+          "name": "walk-front-3",
+          "file": "walk-front-3.webp",
+          "width": 187,
+          "height": 463,
+          "figureHeight": 454,
+          "shadowBelowFeet": 2,
+          "feetAnchor": {
+            "x": 93,
+            "y": 459
+          },
+          "touchesEdge": 0
+        },
+        {
+          "name": "walk-front-4",
+          "file": "walk-front-4.webp",
+          "width": 187,
+          "height": 463,
+          "figureHeight": 455,
+          "shadowBelowFeet": 1,
+          "feetAnchor": {
+            "x": 93,
+            "y": 459
+          },
+          "touchesEdge": 0
+        },
+        {
+          "name": "walk-front-5",
+          "file": "walk-front-5.webp",
+          "width": 187,
+          "height": 463,
+          "figureHeight": 453,
+          "shadowBelowFeet": 2,
+          "feetAnchor": {
+            "x": 93,
+            "y": 459
+          },
+          "touchesEdge": 0
+        },
+        {
+          "name": "walk-front-6",
+          "file": "walk-front-6.webp",
+          "width": 187,
+          "height": 463,
+          "figureHeight": 453,
+          "shadowBelowFeet": 2,
+          "feetAnchor": {
+            "x": 93,
+            "y": 459
+          },
+          "touchesEdge": 0
+        },
+        {
+          "name": "walk-front-7",
+          "file": "walk-front-7.webp",
+          "width": 187,
+          "height": 463,
+          "figureHeight": 453,
+          "shadowBelowFeet": 1,
+          "feetAnchor": {
+            "x": 93,
+            "y": 459
+          },
+          "touchesEdge": 0
+        },
+        {
+          "name": "walk-front-8",
+          "file": "walk-front-8.webp",
+          "width": 187,
+          "height": 463,
+          "figureHeight": 453,
+          "shadowBelowFeet": 1,
+          "feetAnchor": {
+            "x": 93,
+            "y": 459
+          },
+          "touchesEdge": 0
+        }
+      ]
+    },
+    "torch": {
+      "commonHeight": 442,
+      "note": "standing figures holding a flashlight (the torch), same canvas height, same feet line",
+      "figures": [
+        {
+          "name": "torch-side",
+          "file": "torch-side.webp",
+          "width": 249,
+          "height": 442,
+          "figureHeight": 436,
+          "shadowBelowFeet": 1,
+          "feetAnchor": {
+            "x": 124,
+            "y": 439
+          },
+          "touchesEdge": 0
+        },
+        {
+          "name": "torch-back",
+          "file": "torch-back.webp",
+          "width": 189,
+          "height": 442,
+          "figureHeight": 437,
+          "shadowBelowFeet": 1,
+          "feetAnchor": {
+            "x": 94,
+            "y": 439
+          },
+          "touchesEdge": 0
+        },
+        {
+          "name": "torch-front",
+          "file": "torch-front.webp",
+          "width": 159,
+          "height": 442,
+          "figureHeight": 437,
+          "shadowBelowFeet": 1,
+          "feetAnchor": {
+            "x": 79,
+            "y": 439
+          },
+          "touchesEdge": 0
+        }
+      ]
+    }
+  }
+}

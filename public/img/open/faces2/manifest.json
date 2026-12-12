@@ -1,0 +1,126 @@
+{
+  "group": "faces2",
+  "note": "same canvas size for the four moods of one person (union crop box, then scaled to max 512 px)",
+  "people": {
+    "grandfather": [
+      {
+        "name": "grandfather-neutral",
+        "file": "grandfather-neutral.webp",
+        "width": 512,
+        "height": 466,
+        "scale": 0.5779
+      },
+      {
+        "name": "grandfather-curious",
+        "file": "grandfather-curious.webp",
+        "width": 512,
+        "height": 466,
+        "scale": 0.5779
+      },
+      {
+        "name": "grandfather-pleased",
+        "file": "grandfather-pleased.webp",
+        "width": 512,
+        "height": 466,
+        "scale": 0.5779
+      },
+      {
+        "name": "grandfather-worried",
+        "file": "grandfather-worried.webp",
+        "width": 512,
+        "height": 466,
+        "scale": 0.5779
+      }
+    ],
+    "ingrid": [
+      {
+        "name": "ingrid-neutral",
+        "file": "ingrid-neutral.webp",
+        "width": 480,
+        "height": 512,
+        "scale": 0.5785
+      },
+      {
+        "name": "ingrid-curious",
+        "file": "ingrid-curious.webp",
+        "width": 480,
+        "height": 512,
+        "scale": 0.5785
+      },
+      {
+        "name": "ingrid-pleased",
+        "file": "ingrid-pleased.webp",
+        "width": 480,
+        "height": 512,
+        "scale": 0.5785
+      },
+      {
+        "name": "ingrid-worried",
+        "file": "ingrid-worried.webp",
+        "width": 480,
+        "height": 512,
+        "scale": 0.5785
+      }
+    ],
+    "cafe-owner": [
+      {
+        "name": "cafe-owner-neutral",
+        "file": "cafe-owner-neutral.webp",
+        "width": 512,
+        "height": 491,
+        "scale": 0.5779
+      },
+      {
+        "name": "cafe-owner-curious",
+        "file": "cafe-owner-curious.webp",
+        "width": 512,
+        "height": 491,
+        "scale": 0.5779
+      },
+      {
+        "name": "cafe-owner-pleased",
+        "file": "cafe-owner-pleased.webp",
+        "width": 512,
+        "height": 491,
+        "scale": 0.5779
+      },
+      {
+        "name": "cafe-owner-worried",
+        "file": "cafe-owner-worried.webp",
+        "width": 512,
+        "height": 491,
+        "scale": 0.5779
+      }
+    ],
+    "engineer": [
+      {
+        "name": "engineer-neutral",
+        "file": "engineer-neutral.webp",
+        "width": 512,
+        "height": 511,
+        "scale": 0.5792
+      },
+      {
+        "name": "engineer-curious",
+        "file": "engineer-curious.webp",
+        "width": 512,
+        "height": 511,
+        "scale": 0.5792
+      },
+      {
+        "name": "engineer-pleased",
+        "file": "engineer-pleased.webp",
+        "width": 512,
+        "height": 511,
+        "scale": 0.5792
+      },
+      {
+        "name": "engineer-worried",
+        "file": "engineer-worried.webp",
+        "width": 512,
+        "height": 511,
+        "scale": 0.5792
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+Rjukan acceptance scenarios |  |  |  | 
+Future build checks. Untested means the game has not yet been implemented and verified against this case. |  |  |  | 
+Test ID | Scenario | Expected result | Status | Observed result and build
+QA01 | New player uses the mountain travel route without speaking to anyone. | Travel to the sun terrace and return works; no quest, charge or heliostat prerequisite appears. | Untested | 
+QA02 | Player reaches the heliostat before visiting the workshop or model. | Controls and optional on-site guidance are available; player can complete S05 without returning to another station. | Untested | 
+QA03 | Player picks up the lost item before meeting Grandfather. | One item enters inventory; Grandfather acknowledges it and accepts an immediate return; the search is not reset. | Untested | 
+QA04 | Lantern optional bright-mode charge reaches zero during S01. | Basic reserve light continues to support search and navigation; no recharge prerequisite or soft lock occurs. | Untested | 
+QA05 | Mirror points at the café target but no valid light source reaches its reflective face. | No success event or strong projected beam occurs; explain the missing source if a hint is requested. | Untested | 
+QA06 | A wall intersects the source-to-mirror or mirror-to-target path. | The receiver is not counted as illuminated through the wall; the visible spot agrees with the blocked computed path. | Untested | 
+QA07 | Renderer exposure, tone mapping or brightness settings change. | Scientific completion and learning-evidence events remain unchanged because their inputs are geometric and physical. | Untested | 
+QA08 | Reflected light crosses the square for one frame while the player rotates rapidly. | The milestone does not fire until configured useful coverage and hold conditions are satisfied. | Untested | 
+QA09 | Player illuminates the square, then deliberately turns the heliostat away. | currentSquareSunlight changes; squareSunlitOnce remains true; restore-last-success is available and rewards do not repeat. | Untested | 
+QA10 | Player prepares and saves festival lighting before ever visiting S05. | Rehearsal and save work; stageArrangementValid is true; festivalReady remains false until the sunlight milestone. | Untested | 
+QA11 | Player finishes S05 before creating a stage arrangement. | squareSunlitOnce is true and festivalReady remains false; stage rehearsal remains available with a clear suggestion. | Untested | 
+QA12 | Both finale conditions are satisfied while the player explores elsewhere. | Celebration becomes available but does not begin. Explicit player selection is required. | Untested | 
+QA13 | Player chooses 'not yet' at the ready celebration. | No penalty, deadline or reset occurs. Exploration and experimentation remain available. | Untested | 
+QA14 | Player accepts a guided heliostat alignment or a stage-lighting preset. | Story can progress; helpHistory and evidenceLog identify the action as assisted; no independent-mastery claim is produced. | Untested | 
+QA15 | Player manipulates sun position and terrain-related controls in the miniature model. | Only the miniature scene changes. The town's actual sun, geometry and completed achievements remain intact. | Untested | 
+QA16 | Player saves an unsuccessful miniature model trial. | Notebook saves the idea with its actual observed outcome; it does not mark a successful reflection or block S05. | Untested | 
+QA17 | Player leaves a solar panel in shade and later rotates it in direct sunlight. | The model distinguishes diffuse and direct input plus orientation; charge comparisons are recorded and shade is not automatically represented as zero energy. | Untested | 
+QA18 | Player reloads after collecting a tool, resolving a request and moving a previously aligned heliostat away. | Inventory is unique, resolved dialogue remains resolved, historical sunlight success persists, and current sunlight is recomputed from the saved pose. | Untested | 
+QA19 | Browser tab becomes inactive during an unfinished activity or a ready finale. | Simulation pauses appropriately; battery, scene phase and narrative do not advance into failure or start the celebration in the background. | Untested | 
+QA20 | Player skips S01, S03 and S04, uses S05 on-site guidance, saves stage lighting and starts the finale. | The full primary sunlight celebration is reachable. Skipped content remains optional and the notebook/evidence report honestly records which activities and help were used. | Untested | 
+Record the actual build and observation before changing a test to Passed. The proposal itself is not a game test. |  |  |  | 

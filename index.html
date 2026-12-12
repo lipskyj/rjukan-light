@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>השמש של ריוקן</title>
+<meta name="description" content="משחק אור לכיתה ו׳: עיר בנורווגיה שהשמש לא מגיעה אליה בחורף. מקורות אור, צל, מראות וצבעים, בעמק תלת־ממדי אמיתי.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2215%22 fill=%22%2317365e%22/%3E%3Ccircle cx=%2216%22 cy=%2213%22 r=%226%22 fill=%22%23ffc94a%22/%3E%3Cpath d=%22M2 26 L12 14 L18 21 L22 17 L30 26z%22 fill=%22%23eef4fa%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Secular+One&family=Amatic+SC:wght@700&display=swap" rel="stylesheet">
+<meta name="rj-build" content="20271027">
+<script src="reviewkit.js"></script>
+</head>
+<body>
+<!-- "השמש של ריוקן" v1 (2026-10-26): the light unit (Noa's light party) retold as a journey in Rjukan, Norway, with the Quetzal journey's shape. -->
+<canvas id="gl" aria-label="העמק של ריוקן בתלת־ממד" data-u-aria="a11y.gl"></canvas>
+<div id="pins"></div>
+
+<header id="bar" hidden>
+  <span class="part" id="barPart"></span>
+  <nav id="picker" aria-label="חלקי המסע" data-u-aria="a11y.parts"></nav>
+  <span class="title" id="barTitle"></span>
+  <span class="sp"></span>
+  <button class="btn icon" id="helpBtn" aria-label="מה עושים כאן?" data-u-aria="bar.help"><b>?</b></button>
+  <button class="btn icon" id="journalBtn" aria-label="יומן האור" data-u-aria="bar.journalAria"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 9h6M9 13h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-u="bar.journal">יומן</span></button>
+  <button class="btn icon" id="muteBtn" aria-label="השתקת צלילים" data-u-aria="bar.mute" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <button class="btn" id="nextBtn"><span data-u="bar.next">לחלק הבא</span><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</header>
+
+<section id="task" class="task" hidden aria-live="polite"></section>
+<section id="tools" hidden></section>
+<section id="dock" class="dock" hidden aria-live="polite"></section>
+<div id="ask" class="modal" hidden></div>
+<div id="sheet" class="modal" hidden></div>
+<div id="handover" class="modal ho" hidden></div>
+<div id="toast" class="toast" hidden role="status"></div>
+<p id="fiction" data-u="game.fiction">ריוקן, ההר, הרכבל והמראות אמיתיים. אינגריד ות'ור בדויים.</p>
+
+<!-- cover -->
+<section id="cover" hidden>
+  <div class="in">
+    <p class="eyebrow" data-u="cover.eyebrow">משחק אור · כיתה ו׳ · נורווגיה</p>
+    <h1 data-u="game.title">השמש של ריוקן</h1>
+    <p class="q" data-u="cover.q">איך מביאים שמש לעיר שהשמש לא מגיעה אליה?</p>
+    <ol id="route" aria-label="ארבעת החלקים" data-u-aria="a11y.route"></ol>
+    <p class="ver" data-rv="ver">גרסה 27.10 · לילה (סרט פתיחה: העיר בצל)</p>
+    <div class="acts"><button class="btn primary big" id="coverGo"><svg viewBox="0 0 24 24"><path d="M16 5L5 12l11 7z" fill="currentColor"/></svg><span data-u="cover.go">יוצאים למסע</span></button><button class="btn" id="coverNew" hidden data-u="cover.new">מתחילים מחדש</button></div>
+  </div>
+</section>
+
+<!-- onboarding -->
+<section id="intro" hidden aria-label="לפני שיוצאים" data-u-aria="a11y.intro">
+  <div class="top"><span class="t" data-u="intro.top">השמש של ריוקן · לפני שיוצאים</span><span class="sp"></span><button class="btn" id="introSkip" data-u="intro.skip">דלגו להתחלה</button></div>
+  <div class="stage">
+    <article class="sc" data-i="0"><div class="in">
+      <span class="tag" data-u="intro.s1.tag">התיק שלכם</span>
+      <h2 tabindex="-1" data-u="intro.s1.title">ברוכים הבאים לריוקן</h2>
+      <div class="chico"><div id="introTroll0" class="tw"></div><div class="bubble"><small data-u="intro.s1.steinName">ת'ור · טרול הרים</small><span data-u="intro.s1.stein">אני ת'ור. כן, טרולים הופכים לאבן בשמש. בגלל זה המשקפיים. ובכל זאת, אני אעזור לכם להביא אותה.</span></div></div>
+      <div class="msg"><div class="from"><span class="ava">א</span><span><span data-u="intro.s1.ingridName">אינגריד</span><small data-u="intro.s1.ingridSub">הודעה קולית · בת 11, ריוקן, נורווגיה</small></span></div>
+        <div class="wave" id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <q data-u="intro.s1.ingrid">העיר שלי נמצאת בעמק עמוק בין הרים. מסוף ספטמבר ועד מרץ השמש לא מגיעה אלינו. אני רוצה לשבת בשמש בדצמבר!</q></div>
+      <div class="ask" data-u="intro.s1.ask">השאלה של אינגריד: איך מביאים שמש לעיר שהשמש לא מגיעה אליה?</div>
+    </div></article>
+    <article class="sc" data-i="1" hidden><div class="in">
+      <span class="tag" data-u="intro.s2.tag">למה זה קשה?</span>
+      <h2 tabindex="-1" data-u="intro.s2.title">ההרים בשמש, העיר בצל</h2>
+      <figure class="photo"><img id="shadowImg" data-u-alt="intro.s2.alt" alt="צילום מההר: פסגות מושלגות בשמש, ולמטה בעמק העיר ריוקן בצל"><figcaption data-u="intro.s2.credit">ריוקן במרץ 2019, מצולמת מהר גאוסטה. צילום: בנגט־אינגה לרסון · CC BY-SA 4.0</figcaption></figure>
+      <div class="bignum"><span class="num" id="introNum">5.5</span><span class="unit" data-u="intro.s2.unit">חודשים בלי שמש ישירה בכיכר</span></div>
+      <div class="chico"><div id="introTroll1" class="tw"></div><div class="bubble"><small data-u="who.stein.name">ת'ור</small><span data-u="intro.s2.stein">חצי שנה בצל? אפילו לטרול זה יותר מדי.</span></div></div>
+    </div></article>
+    <article class="sc" data-i="2" hidden><div class="in">
+      <span class="tag" data-u="intro.s3.tag">מה יקרה במסע</span>
+      <h2 tabindex="-1" data-u="intro.s3.title">ארבעה חלקים, שמש אחת</h2>
+      <ol class="route" id="introRoute"></ol>
+      <div class="chico"><div id="introTroll2" class="tw"></div><div class="bubble"><small data-u="who.stein.name">ת'ור</small><span data-u="intro.s3.stein">בכל חלק תגלו משהו על האור. הכול נכנס ליומן.</span></div></div>
+    </div></article>
+    <article class="sc" data-i="3" hidden><div class="in">
+      <span class="tag" data-u="intro.s4.tag">איך משחקים</span>
+      <h2 tabindex="-1" data-u="intro.s4.title">הפס למעלה עוזר לכם</h2>
+      <div class="mock" aria-hidden="true"><span class="pk"><span>1</span><span>2</span><span>3</span><span>4</span></span><span class="sp"></span><span class="mb">?</span><span class="mb" data-u="bar.journal">יומן</span><span class="mb nx" data-u="bar.next">לחלק הבא</span></div>
+      <ul class="how">
+        <li><span class="k num">1 2 3 4</span><span data-u="intro.s4.parts">באיזה חלק אתם. אפשר לקפוץ לכל חלק.</span></li>
+        <li><span class="k">?</span><span data-u="intro.s4.help">מה עושים עכשיו, אם נתקעתם.</span></li>
+        <li><span class="k" data-u="bar.journal">יומן</span><span data-u="intro.s4.journal">כל מה שגיליתם על האור.</span></li>
+        <li><span class="k" data-u="intro.s4.dragKey">גוררים</span><span data-u="intro.s4.drag">כדי להסתכל מסביב. מקישים כדי לבחור.</span></li>
+      </ul>
+      <p class="save" data-u="intro.s4.save">ההתקדמות נשמרת. אפשר לעצור ולחזור.</p>
+      <div class="chico"><div id="introTroll3" class="tw"></div><div class="bubble"><small data-u="who.stein.name">ת'ור</small><span data-u="intro.s4.stein">לפני כל ניסוי תנחשו מה יקרה. ואז העולם יראה לכם.</span></div></div>
+      <button class="btn primary big" id="introGo"><svg viewBox="0 0 24 24"><path d="M16 5L5 12l11 7z" fill="currentColor"/></svg><span data-u="intro.go">יוצאים לדרך</span></button>
+    </div></article>
+  </div>
+  <nav class="nav" aria-label="ניווט בהקדמה" data-u-aria="a11y.introNav"><button class="btn" id="introBack" data-u="intro.back">הקודם</button><span class="sp"></span><span id="introDots" aria-hidden="true"></span><span class="sp"></span><button class="btn primary" id="introNext"><span data-u="intro.next">הבא</span></button></nav>
+</section>
+
+<!-- ending -->
+<section id="end" hidden aria-labelledby="endT">
+  <div class="in">
+    <span class="tag" data-u="end.tag">התשובה לאינגריד</span>
+    <h2 id="endT" data-u="end.title">כך מביאים שמש לעיר בצל</h2>
+    <div class="chico"><div id="endTroll" class="tw"></div><div class="bubble"><small data-u="who.stein.name">ת'ור</small><span data-u="end.stein">האור נע בקו ישר, אז ההר מסתיר. אבל מראה יכולה לשלוח אותו בדיוק לאן שצריך. ואני? אני נשאר בצל.</span></div></div>
+    <div id="endJournal"></div>
+    <div class="acts"><button class="btn primary" id="endAgain" data-u="end.again">חזרה לשער</button><button class="btn" id="endCredits" data-u="end.credits">מקורות וקרדיטים</button></div>
+    <div id="credits" hidden>
+      <p data-u-html="end.real"><b>אמיתי:</b> העיר ריוקן ותחנת הכוח ומורק (1911), הרעיון של סם איידה (1913), הרכבל קרוסובאנן (1928) והמראות שנבנו ב־2013: שלוש מראות של 17 מ״ר, כ־450 מטר מעל הכיכר. מקורות: Visit Rjukan, ויקיפדיה.</p>
+      <p data-u-html="end.made"><b>בדוי:</b> אינגריד, ת'ור וחגיגת הערב. העמק בנוי במחשב, והשמש בו נמצאת במקום שבו היא באמת עומדת מעל ריוקן בכל תאריך ושעה.</p>
+      <p data-u-html="end.photos"><b>תמונות:</b> ומורק 1911, צילום אנדרס בר וילסה (נחלת הכלל, הספרייה הלאומית של נורווגיה) · קרוסובאנן, צלם לא ידוע (נחלת הכלל, שם) · סם איידה 1910 (נחלת הכלל) · ריוקן מגאוסטה 2019, בנגט־אינגה לרסון (CC BY-SA 4.0). כולן מוויקישיתוף.</p>
+    </div>
+  </div>
+</section>
+
+<div id="nogl" hidden><p data-u="game.nogl">המשחק צריך דפדפן שמציג תלת־ממד (WebGL). נסו בכרום או באדג׳, או במחשב אחר.</p></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

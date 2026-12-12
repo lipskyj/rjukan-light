@@ -1,0 +1,164 @@
+{
+  "_about": "What the systems publish on the event bus (src/open/bus.js). An event fires only when something changes. Every event carries cause (player = her own try, shown = a show-me or the game doing it for her, never evidence of her deed; clock; world) and evidence (which of the five ideas it could support). Events never save an idea: only the deed logic and gain() in src/open/day.js do. Pattern from the playground kit v2 (events.json).",
+  "_changes": [
+    "2026-11-30 step 1 (Claude): first version. EVT_ICE_* and EVT_CREATURE_CHOICE are defined for step 3 and the living-square slice; nothing fires them yet.",
+    "2026-12-02 hub round 3 (Claude): EVT_BELIEF_STATED, EVT_DEED, EVT_IDLE, EVT_HELP, EVT_LINE for the dialogue engine (src/dlg/)."
+  ],
+  "ideas": [
+    "straight",
+    "blocks",
+    "reflect",
+    "moves",
+    "returns"
+  ],
+  "causes": [
+    "player",
+    "shown",
+    "clock",
+    "world"
+  ],
+  "events": [
+    {
+      "id": "EVT_SOURCE_OFF",
+      "meaning": "A light source was switched off by her hand (the café generator unplugged): the bulbs stop, a flame goes on.",
+      "evidence": [
+        "returns"
+      ]
+    },
+    {
+      "id": "EVT_REFLECTOR_LIT",
+      "meaning": "Her torch lit a thing that only sends light back (the café cat's eyes): it shows only while the light reaches it.",
+      "evidence": [
+        "returns"
+      ]
+    },
+    {
+      "id": "EVT_TRANSFER",
+      "meaning": "Unasked, she used an idea from one place on a new thing (her torch on the square's road sign after the cat's eyes). Never credit.",
+      "evidence": []
+    },
+    {
+      "id": "EVT_SUN_MOVED",
+      "meaning": "The sun's place changed (the clock moved, or the season dial turned).",
+      "evidence": [
+        "moves"
+      ]
+    },
+    {
+      "id": "EVT_NEW_DAY",
+      "meaning": "A new day started; seeded randomness resets.",
+      "evidence": []
+    },
+    {
+      "id": "EVT_MIRROR_LIT",
+      "meaning": "Sunlight now reaches a big mirror.",
+      "evidence": [
+        "moves",
+        "blocks"
+      ]
+    },
+    {
+      "id": "EVT_MIRROR_SHADED",
+      "meaning": "The mountain now hides the sun from a big mirror: no light to return.",
+      "evidence": [
+        "moves",
+        "blocks",
+        "returns"
+      ]
+    },
+    {
+      "id": "EVT_SPOT_MOVED",
+      "meaning": "Reflected light now lands on something else.",
+      "evidence": [
+        "reflect"
+      ]
+    },
+    {
+      "id": "EVT_LIGHT_ON_TARGET",
+      "meaning": "Light arrived on a target.",
+      "evidence": [
+        "reflect",
+        "straight"
+      ]
+    },
+    {
+      "id": "EVT_LIGHT_OFF_TARGET",
+      "meaning": "Light left a target.",
+      "evidence": []
+    },
+    {
+      "id": "EVT_LIGHT_HELD",
+      "meaning": "Her light rested on a target long enough to count as held.",
+      "evidence": [
+        "reflect",
+        "straight"
+      ]
+    },
+    {
+      "id": "EVT_BEAM_BLOCKED",
+      "meaning": "Something that moves cut a beam.",
+      "evidence": [
+        "straight",
+        "blocks"
+      ]
+    },
+    {
+      "id": "EVT_BEAM_CLEAR",
+      "meaning": "The beam is whole again.",
+      "evidence": []
+    },
+    {
+      "id": "EVT_DAZZLED",
+      "meaning": "A beam landed on someone bothered by light (mischief).",
+      "evidence": [
+        "reflect",
+        "straight"
+      ]
+    },
+    {
+      "id": "EVT_CREATURE_STATE",
+      "meaning": "A creature changed state (state machine).",
+      "evidence": []
+    },
+    {
+      "id": "EVT_CREATURE_CHOICE",
+      "meaning": "A villager or bird chose a new action (utility).",
+      "evidence": []
+    },
+    {
+      "id": "EVT_ICE_MELTING",
+      "meaning": "Steady light started melting ice.",
+      "evidence": []
+    },
+    {
+      "id": "EVT_ICE_MELTED",
+      "meaning": "The ice is gone.",
+      "evidence": []
+    },
+    {
+      "id": "EVT_BELIEF_STATED",
+      "meaning": "She stated a belief: a bet or a guess before the test (who, thing, value, idea).",
+      "evidence": []
+    },
+    {
+      "id": "EVT_DEED",
+      "meaning": "The world showed the result of her own act (thing, idea, what she said, what the world showed, help alone/hinted/shown). Never saves an idea by itself.",
+      "evidence": []
+    },
+    {
+      "id": "EVT_IDLE",
+      "meaning": "Quiet past the person's idleAfter: the dialogue may offer help, never give it by itself.",
+      "evidence": []
+    },
+    {
+      "id": "EVT_HELP",
+      "meaning": "A person gave help (hinted or shown): the teacher log.",
+      "evidence": []
+    },
+    {
+      "id": "EVT_LINE",
+      "meaning": "A person said a line (who, act, line id, why): the debug panel and the teacher log.",
+      "evidence": []
+    }
+  ]
+}

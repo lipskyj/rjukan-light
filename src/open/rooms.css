@@ -1,0 +1,55 @@
+/* Round 5, slice 7: the rooms (rooms.js). The café's six marked places on the counter's edge: number buttons the mirror's stand can go to. */
+.d-room-places{position:absolute;inset:0;pointer-events:none;z-index:1}
+.d-room-places .d-place{position:absolute;transform:translate(-50%,0);pointer-events:auto;min-width:44px;min-height:44px;width:44px;padding:0;border-radius:50%;font-size:18px;font-weight:800;background:rgba(12,21,34,.78);color:#fff;border:2px solid rgba(255,255,255,.75);box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.d-room-places .d-place[aria-pressed="true"]{background:#00aeef;border-color:#fff;color:#0c1522}
+.d-room-places .d-place:disabled{opacity:.6}
+.d-room-bar .btn[data-ready="false"]{opacity:.45}
+/* Round 6, round C (2026-11-29; design audit 11): the next useful action is the one filled button; "leave" is a quiet button in the
+   room's top corner (filled only once the job is done); a pressed switch shows a cyan inner ring instead of a second gold outline */
+.d-room-exit{position:absolute;top:16px;right:16px;z-index:3}
+.d-room-exit .btn{min-height:44px;font-size:16px;width:auto;padding:0 18px;background:rgba(12,21,34,.62);border-color:rgba(255,255,255,.55);color:#fff}
+.d-room-exit .btn.primary{background:var(--sun);border-color:var(--sun);color:#2a1b00}
+.d-room-exit .c.z{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0}
+.d-room-bar .btn.primary{background:var(--sun);border-color:var(--sun);color:#2a1b00;box-shadow:0 0 0 4px rgba(255,201,74,.3)}
+.d-room .d-room-bar .btn[aria-pressed="true"]{outline:none;box-shadow:inset 0 0 0 2px var(--cyan)}
+.d-room .d-room-bar .btn.primary[aria-pressed="true"]{box-shadow:0 0 0 4px rgba(255,201,74,.3)}
+/* R8d (design audit 9): the cellar is a photo room like the workshop and the café. The torch bench's card (bench.js, in #dock) fills the
+   screen: the picture is the room (16:9, letterboxed in navy like the rooms), the talk panel is at the top, the bench's controls are one
+   dark bar at the bottom, "we are done here" sits in the top corner. The town's panels step aside while it is open. */
+body.is-open:has(#dock:not([hidden]) .d-cellar) :is(#open,#fiction){visibility:hidden}
+#dock:has(.d-cellar){position:fixed;inset:0;left:0;bottom:0;transform:none;width:auto;z-index:62;display:grid;place-items:center;background:#0c1522;pointer-events:auto}
+#dock:has(.d-cellar)>.av{display:none}
+#dock:has(.d-cellar) .bub{position:relative;flex:none;width:min(100vw,calc(100vh * 16 / 9));height:auto;aspect-ratio:16/9;max-height:100vh;overflow:hidden;margin:0;padding:0;border-radius:0;background:#16110c;box-shadow:none;display:block;color:var(--ink)}
+#dock .d-bench.d-cellar{display:block;position:absolute;inset:0;gap:0}
+.d-cellar .pic{position:absolute;inset:0;border-radius:0;cursor:crosshair}
+#dock .d-cellar .pic svg{width:100%;height:100%;max-height:none;border-radius:0}
+.d-cellar .pic:focus-visible{outline:3px solid var(--cyan,#00aeef);outline-offset:-6px}
+/* the talk panel, as in the rooms */
+.d-cel-talk{position:absolute;top:16px;left:16px;width:min(470px,38%);display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.95);color:var(--ink);border-radius:18px;border:2px solid var(--green);padding:12px 14px;box-shadow:0 10px 28px rgba(0,0,0,.35);z-index:2}
+.d-cel-talk .av{flex:none} .d-cel-talk .av img{width:84px;height:84px;object-fit:cover;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.d-cel-talk .tx{display:flex;flex-direction:column;gap:6px;min-width:0}
+.d-cel-talk small{display:block;font-size:14px;font-weight:800;color:#5c6b00}
+#dock .d-cel-talk p{margin:0;font-size:18px;font-weight:700;line-height:1.4}
+#dock .d-cel-talk .d-info{font-size:17px;font-weight:600;color:#3f5a78}
+#dock .d-cel-talk #bNamed:empty{display:none} #dock .d-cel-talk #bNamed .d-info{padding-top:6px;border-top:2px solid var(--sun);border-inline-start:0;padding-inline-start:0;color:var(--ink)}
+/* the bench's controls: one bar at the bottom, in the rooms' dark groups */
+.d-cel-bar{position:absolute;bottom:14px;inset-inline:14px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:stretch;z-index:2}
+#dock .d-cel-bar .g{display:flex;align-items:center;gap:8px;background:rgba(12,21,34,.78);border-radius:14px;padding:6px 10px;color:#fff;width:auto}
+#dock .d-cel-bar .d-switch{color:#fff;font-size:16px} #dock .d-cel-bar .d-switch label{color:#fff}
+#dock .d-cel-bar .d-round{width:46px;height:46px;background:rgba(238,244,250,.95)}
+#dock .d-cel-bar .d-bplace{flex-wrap:nowrap} #dock .d-cel-bar .d-bplace .lb{color:#fff;font-size:15px;flex-basis:auto}
+#dock .d-cel-bar .d-bp{min-height:46px;font-size:16px;color:#fff;border-color:rgba(255,255,255,.55);background:rgba(238,244,250,.08)}
+#dock .d-cel-bar .btn.d-bp[aria-pressed="true"]{background:#fff;color:var(--navy);border-color:#fff}
+#dock .d-cel-bar .d-aim{width:auto} #dock .d-cel-bar .d-aim input{width:180px;flex:none;height:44px;accent-color:var(--sun)}
+/* "we are done here": the quiet button in the top corner, filled (the main action) once the idea is held */
+#dock:has(.d-cellar) .bub>.acts{position:absolute;top:16px;right:16px;bottom:auto;background:none;padding:0;z-index:3}
+#dock:has(.d-cellar) .bub>.acts .btn{min-height:46px;width:auto;padding:0 18px;font-size:16px;background:rgba(12,21,34,.62);border-color:rgba(255,255,255,.55);color:#fff}
+#dock:has(.d-cellar #bNamed .d-info) .bub>.acts .btn{background:var(--sun);border-color:var(--sun);color:#2a1b00}
+#dock:has(.d-cellar) .bub>.acts .btn .c{display:none}
+/* R8d (design audit 27): the valley model's quiet second column (the sun back to its start, the light's path, save, reset, help), bottom right above the bar (the model's lamp is top right) */
+.d-room-more{position:absolute;bottom:80px;right:16px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.d-room-more .btn{min-height:44px;width:auto;font-size:15px;padding:0 16px;background:rgba(12,21,34,.55);border-color:rgba(255,255,255,.4);color:#fff}
+.d-room-more .btn:disabled{opacity:.45} .d-room-more .btn[data-ready="false"]{opacity:.45}
+.d-room-more .btn[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--cyan)}
+/* R8d: "show me" marks the picture to mark on: the full-screen picture's ring is drawn inside the screen */
+#dock .d-cellar .pic.d-guide{outline-offset:-12px}

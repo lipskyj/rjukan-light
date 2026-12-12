@@ -1,0 +1,32 @@
+Rjukan Hebrew dialogue starter |  |  |  |  |  | 
+27 authored starter nodes. Add all hint levels, recovery lines and notebook copy before recording voice. |  |  |  |  |  | 
+Node ID | Speaker | Station | Condition | Hebrew text | English meaning | Effect
+D01 | Grandfather | S01 | request not offered; glove not found | נדמה לי שהכפפה שלי נפלה ליד הספסל. תוכלי לעזור לי לחפש? | I think I dropped my glove near the bench. Could you help me look? | Offer S01; no forced acceptance
+D02 | Grandfather | S01 | glove found before request | זאת הכפפה שלי! איפה מצאת אותה? | That is my glove! Where did you find it? | Accept return without replaying request
+D03 | Grandfather | S01 | player requests hint | אולי כדאי להאיר גם מתחת לספסל, ולנסות להסתכל מהצד. | Try lighting under the bench and looking from the side. | Log hint; no teleport
+D04 | Grandfather | S01 | glove returned | תודה, אינגריד. בסדנה כבר מתכוננים לחגיגה בכיכר. | Thank you, Ingrid. The workshop is preparing for the celebration. | Resolve favour once
+D05 | Grandfather | S01 | festival preparation; first favour resolved | איפה כדאי להניח מנורה כדי שיהיה קל לראות את השביל? | Where could we put a lamp to make the path easier to see? | Offer optional revisit
+D06 | Engineer | S02 | first workshop entry | האור מגיע לכאן, אבל הלוח מסתיר את החלק שאני מתקן. יש לך רעיון? | The light reaches here, but the board blocks the part I am repairing. Any ideas? | Offer bench problem
+D07 | Engineer | S02 | mirror available | אפשר לקחת את המראה הקטנה ולנסות לכוון בעזרתה את האור. | You can borrow the small mirror and try redirecting the light. | Enable borrow; equipment id unchanged
+D08 | Engineer | S02 | no incoming light; hint requested | קודם נבדוק אם אור בכלל מגיע למראה. | First, let us check whether light reaches the mirror. | Hint targets source path
+D09 | Engineer | S02 | valid reflected patch held | עכשיו אני רואה היטב. מה שינית כדי שהאור יגיע לכאן? | Now I can see clearly. What did you change to bring the light here? | Resolve and offer optional reflection
+D10 | Café owner | S02 | mirror accessible; café request not resolved | מנורת התצוגה מאירה לצד הלא נכון. אפשר להביא את האור לתמונה? | The display lamp points the wrong way. Could you bring its light to the picture? | Offer changed arrangement
+D11 | Café owner | S02 | source blocked; hint requested | יש כאן מנורה, אבל משהו עומד בדרך שבינה לבין המראה. | There is a lamp here, but something blocks its path to the mirror. | Contextual hint
+D12 | Café owner | S02 | display lit | עכשיו התמונה מוארת. אקבע כאן מראה משלי באותו כיוון. | Now the picture is lit. I will install my own mirror here at the same angle. | Install local fixture at solved pose; return player tool
+D13 | Friend | S03 | terrace first visit | למעלה יש שמש. בואי נראה מה קורה לפנס כאן. | There is sunlight up here. Let us see what happens to the lantern here. | Offer solar comparison
+D14 | Friend | S03 | panel placed; no comparison yet | מה יקרה אם נסובב מעט את הלוח? | What happens if we tilt the panel a little? | Optional prompt
+D15 | Friend | S03 | two configurations compared | באיזה מקום הוא נטען מהר יותר? אפשר לנסות שוב. | Where does it charge faster? We can try again. | Observation prompt; no quiz gate
+D16 | Engineer | S04 | model first use | זה דגם של העמק. אפשר לבדוק כאן רעיון לפני שמנסים בחוץ. | This is a model of the valley. You can test an idea here before trying it outside. | Explain model purpose
+D17 | Engineer | S04 | hint requested; model square shaded | נסי להזיז את מקור האור ולראות היכן עובר קצה הצל. | Try moving the light source and watching the edge of the shadow. | Hint; affects model only
+D18 | Engineer | S04 | valid plan available | רוצה לשמור את הסידור הזה ביומן כדי להשוות אחר כך? | Would you like to save this arrangement in your notebook to compare later? | Offer save, not automatic
+D19 | Engineer | S05 | prior reflection attempt or model plan | כבר ניסית לכוון אור. כאן נעשה את זה בקנה מידה גדול יותר. | You have already tried directing light. Here we will do it at a larger scale. | Acknowledge history
+D20 | Engineer | S05 | arrives without prior experience | אפשר להתחיל כאן. תרצי לנסות לבד, או שאדגים תנועה קטנה? | You can start here. Would you like to try, or see one small movement? | Both choices permit controls
+D21 | Engineer | S05 | first hint requested | הסתכלי בחלון שמראה את הכיכר. לאן זז כתם האור כשמסובבים מעט? | Watch the inset showing the square. Where does the patch move with a small turn? | Hint level one
+D22 | Engineer | S05 | squareSunlitOnce just became true | האור הגיע לכיכר! עכשיו אפשר לשמור את הכיוון הזה. | The light reached the square! We can save this alignment now. | Milestone reaction once
+D23 | Friend | S06 | first stage visit | איזה אור יתאים לחגיגה שלנו? אפשר לנסות כאן כמה צבעים. | What lighting would suit our celebration? We can try colours here. | Open rehearsal
+D24 | Friend | S06 | flag under coloured light | הדגל נראה שונה. מה יקרה אם נשנה את האור שמאיר עליו? | The flag looks different. What happens if we change the light shining on it? | Optional comparison
+D25 | Friend | S06 | lighting saved; no square sunlight milestone | העיצוב שלך שמור. אפשר להמשיך לחקור, או לעלות למראות. | Your design is saved. We can keep exploring or visit the mirrors. | Preserve design; offer next choices
+D26 | Friend | S06 | festivalReady; not started | הכול מוכן. להזמין את כולם עכשיו, או להמשיך להסתובב? | Everything is ready. Shall we invite everyone now or keep exploring? | Start only if chosen
+D27 | Friend | S06 | celebration ended | רוצה לחזור לעיירה ולנסות עוד רעיון? | Would you like to return to town and try another idea? | Offer deliberate return to daylight
+Each implemented node also needs expression, priority, reply choices and optional audio ID. |  |  |  |  |  | 
+Use current state before initial invitation. A completed action must not be offered as an unfinished request. |  |  |  |  |  | 

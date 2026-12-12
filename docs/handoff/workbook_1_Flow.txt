@@ -1,0 +1,22 @@
+Rjukan gameplay flow |  |  |  |  |  | 
+Version 1.0 · Six stations · Hebrew desktop game · Timings are proposed playtest targets |  |  |  |  |  | 
+ID | Activity | Location | From arrival | Later consequence | Minutes | Story role
+S01 | The square and the missing glove | Town square and adjoining covered lane | Open from arrival | Return glove; optional path lamp | 3–5 | Optional introduction to seeing and interacting
+S02 | The portable mirror and the café | Workshop bench followed by a café alcove | Mirror available on first workshop visit | Use mirror at café; optional later sunlight variant | 5–8 | Reusable tool and transfer to another setting
+S03 | The sun terrace and solar lantern | Upper terrace above the shadow edge | Mountain route available from arrival | Longer optional bright mode | 3–5 | Optional equipment improvement and comparison
+S04 | The miniature valley | A second surface inside the same workshop | Usable on first workshop visit | Save a trial for later comparison | 5–7 | Optional planning sandbox and explanation of the valley
+S05 | The giant mirrors | Upper platform and control console | Platform and supported controls reachable early | Square receives sunlight; achievement persists | 5–8 | Main story achievement and visible town change
+S06 | The festival lighting | Stage assembled in the original square | Lighting rehearsal available early; finale becomes ready later | Chosen lighting used at celebration | 5–8 | Creative application and player chosen ending
+Availability by experience phase |  |  |  |  |  | 
+Station | Arrival | Exploration | Application | Celebration | Return visit | 
+S01 | Open | Open | Open | Available | New path-light task | 
+S02 | Open | Open | Open | Available | Changed receiver | 
+S03 | Open | Open | Open | Available | Compare and recharge | 
+S04 | Open | Open | Open | Available | New model trial | 
+S05 | Open with help | Open with help | Align square | Achievement retained | Restore or retest | 
+S06 rehearsal | Open | Open | Save design | Use saved design | Keep designing | 
+S06 ending | Await both results | Await both results | Offer when ready | Player starts it | Free exploration | 
+The bars indicate availability. Phases are descriptive; no clock unlocks or removes an activity. |  |  |  |  |  | 
+Ending: squareSunlitOnce AND stageArrangementValid, followed by an explicit player start. |  |  |  |  |  | 
+Three possible routes: social, mountain first, or model first. All permit local hints and later return visits. |  |  |  |  |  | 
+Up to three suggestions at once; discovered locations and functional tools stay accessible. |  |  |  |  |  | 

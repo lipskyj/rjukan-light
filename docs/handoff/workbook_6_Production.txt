@@ -1,0 +1,17 @@
+Rjukan development Gantt |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Relative capacity slots, not calendar days. Edit amber durations; dependencies drive start and finish. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+ID | Work package | Owner role | Depends on | Start slot | Duration | Finish slot | Status |  | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | Completion criterion
+P01 | Freeze flow and inspect existing references | Design lead | None | 1 | 1 | 1 | Planned |  | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | All six station cards agree; candidate assets audited
+P02 | Build movement and shared state | Astra implementation | P01 | 2 | 2 | 3 | Planned |  | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | Walk, interact, borrow, pause and reload in a plain scene
+P03 | Build portable mirror end to end | Astra implementation | P02 | 4 | 2 | 5 | Planned |  | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | S02 lamp, blocker, mirror and target pass light-path checks
+P04 | Build scale transfer to heliostat | Astra implementation | P03 | 6 | 2 | 7 | Planned |  | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | S05 square patch and persistent achievement work
+P05 | Prove Ingrid and visual asset pipeline | 3D and art | P01 | 2 | 2 | 3 | Planned |  | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | One rigged character and one environment sample work in scene
+P06 | Produce and integrate environment kits | 3D and art | P05 | 4 | 4 | 7 | Planned |  | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | Four reusable kits match collision and lighting geometry
+P07 | Add search solar and model branches | Astra implementation | P04 | 8 | 2 | 9 | Planned |  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | S01 S03 S04 each playable in any arrival order
+P08 | Build RGB stage and ending | Astra implementation | P07 | 10 | 2 | 11 | Planned |  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | Rehearsal saves; both finale conditions plus player choice work
+P09 | Integrate Hebrew dialogue and audio | Content and localization | P04 | 8 | 3 | 10 | Planned |  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | All nodes have conditions, fallbacks, RTL text and captions
+P10 | Test on target school computer | QA and science review | P06 P08 P09 | 12 | 1 | 12 | Planned |  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | Alternate routes, save and science cases pass; performance recorded
+P11 | Observe children and revise pacing | Learning design and QA | P10 | 13 | 2 | 14 | Planned |  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | Revise confusing controls, hints and evidence criteria from observations
+Timeline shows all scheduled work. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Parallel lanes assume implementation and art capacity. Confirm staffing before converting slots into dates. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+First slice: arrival, resident, workshop mirror, notebook and save. Extend the same light logic to S05 next. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 

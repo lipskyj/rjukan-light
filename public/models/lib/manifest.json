@@ -1,0 +1,743 @@
+{
+ "about": "Poly Haven CC0 models for rjukan-light. Source units are metres, Y up. IMPORTANT: every GLB uses EXT_meshopt_compression: set loader.setMeshoptDecoder(MeshoptDecoder) (three/addons/libs/meshopt_decoder.module.js) on the GLTFLoader, or loading fails. Textures are WebP (supported by all current browsers incl. Chromebook Chrome). Origin: originAtBase=true means bottom centre at 0,0,0; otherwise use minY / centreXZ to place it.",
+ "count": 38,
+ "totalKB": 8338,
+ "models": {
+  "Lantern_01": {
+   "name": "Lantern 01",
+   "file": "Lantern_01.glb",
+   "kb": 139,
+   "triangles": 5956,
+   "sizeMetres": {
+    "x": 0.122,
+    "y": 0.294,
+    "z": 0.096
+   },
+   "originAtBase": true,
+   "minY": 0,
+   "centreXZ": [
+    0,
+    0
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.003"
+  },
+  "WoodenTable_01": {
+   "name": "Wooden Table 01",
+   "file": "WoodenTable_01.glb",
+   "kb": 87,
+   "triangles": 916,
+   "sizeMetres": {
+    "x": 1.8,
+    "y": 0.549,
+    "z": 0.658
+   },
+   "originAtBase": true,
+   "minY": 0,
+   "centreXZ": [
+    0,
+    0
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.0005"
+  },
+  "WoodenTable_03": {
+   "name": "Wooden Table 03",
+   "file": "WoodenTable_03.glb",
+   "kb": 104,
+   "triangles": 2298,
+   "sizeMetres": {
+    "x": 1.327,
+    "y": 0.83,
+    "z": 0.575
+   },
+   "originAtBase": true,
+   "minY": 0,
+   "centreXZ": [
+    0.005,
+    0.006
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.0005",
+   "note": "is a sideboard / chest of drawers, not a table"
+  },
+  "bench_vice_01": {
+   "name": "Bench Vice 01",
+   "file": "bench_vice_01.glb",
+   "kb": 66,
+   "triangles": 2150,
+   "sizeMetres": {
+    "x": 0.2,
+    "y": 0.286,
+    "z": 0.395
+   },
+   "originAtBase": false,
+   "minY": -0.086,
+   "centreXZ": [
+    0,
+    0.017
+   ],
+   "textureSize": 256,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 256px, simplify-error 0.001"
+  },
+  "boulder_01": {
+   "name": "Boulder 01",
+   "file": "boulder_01.glb",
+   "kb": 807,
+   "triangles": 54298,
+   "sizeMetres": {
+    "x": 1.272,
+    "y": 1.004,
+    "z": 1.83
+   },
+   "originAtBase": false,
+   "minY": -0.074,
+   "centreXZ": [
+    -0.112,
+    -0.033
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.005"
+  },
+  "desk_lamp_arm_01": {
+   "name": "Desk Lamp Arm 01",
+   "file": "desk_lamp_arm_01.glb",
+   "kb": 85,
+   "triangles": 4378,
+   "sizeMetres": {
+    "x": 0.201,
+    "y": 0.893,
+    "z": 0.613
+   },
+   "originAtBase": false,
+   "minY": -0.088,
+   "centreXZ": [
+    -0.017,
+    0.011
+   ],
+   "textureSize": 256,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 256px, simplify-error 0.003"
+  },
+  "fir_sapling": {
+   "name": "Fir Sapling",
+   "file": "fir_sapling.glb",
+   "kb": 827,
+   "triangles": 19809,
+   "sizeMetres": {
+    "x": 0.859,
+    "y": 1.301,
+    "z": 0.795
+   },
+   "originAtBase": true,
+   "minY": 0,
+   "centreXZ": [
+    0.001,
+    -0.003
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, pre-simplified to ~20k tris",
+   "note": "single sapling (variant a) of 3, 19.8k tris; best looking of the conifers"
+  },
+  "fir_sapling_medium": {
+   "name": "Fir Sapling Medium",
+   "file": "fir_sapling_medium.glb",
+   "kb": 806,
+   "triangles": 18502,
+   "sizeMetres": {
+    "x": 4.912,
+    "y": 8.777,
+    "z": 5.193
+   },
+   "originAtBase": true,
+   "minY": 0.008,
+   "centreXZ": [
+    -0.004,
+    -0.008
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, pre-simplified to ~20k tris",
+   "note": "single tree (variant a) of 3, 18.5k tris; thin foliage (flagged)"
+  },
+  "fir_tree_01": {
+   "name": "Fir Tree 01",
+   "file": "fir_tree_01.glb",
+   "kb": 780,
+   "triangles": 19952,
+   "sizeMetres": {
+    "x": 6.402,
+    "y": 18.823,
+    "z": 5.993
+   },
+   "originAtBase": true,
+   "minY": 0.001,
+   "centreXZ": [
+    0.035,
+    0.04
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, pre-simplified to ~20k tris",
+   "note": "single tree (variant a) of 3 in the source, 20k tris; foliage thin and wispy at this budget (flagged)"
+  },
+  "folding_wooden_stool": {
+   "name": "Folding Wooden Stool",
+   "file": "folding_wooden_stool.glb",
+   "kb": 115,
+   "triangles": 2528,
+   "sizeMetres": {
+    "x": 0.527,
+    "y": 0.442,
+    "z": 0.547
+   },
+   "originAtBase": true,
+   "minY": 0,
+   "centreXZ": [
+    0.001,
+    0.002
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.001"
+  },
+  "garden_gloves_01": {
+   "name": "Garden Gloves 01",
+   "file": "garden_gloves_01.glb",
+   "kb": 64,
+   "triangles": 3138,
+   "sizeMetres": {
+    "x": 0.226,
+    "y": 0.076,
+    "z": 0.298
+   },
+   "originAtBase": true,
+   "minY": 0,
+   "centreXZ": [
+    0.004,
+    0.022
+   ],
+   "textureSize": 256,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 256px, simplify-error 0.002"
+  },
+  "handsaw_wood": {
+   "name": "Handsaw Wood",
+   "file": "handsaw_wood.glb",
+   "kb": 60,
+   "triangles": 1465,
+   "sizeMetres": {
+    "x": 0.04,
+    "y": 0.167,
+    "z": 0.633
+   },
+   "originAtBase": false,
+   "minY": -0.085,
+   "centreXZ": [
+    0,
+    0.23
+   ],
+   "textureSize": 256,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 256px, simplify-error 0.001"
+  },
+  "hatchet": {
+   "name": "Hatchet",
+   "file": "hatchet.glb",
+   "kb": 54,
+   "triangles": 2266,
+   "sizeMetres": {
+    "x": 0.026,
+    "y": 0.289,
+    "z": 0.104
+   },
+   "originAtBase": false,
+   "minY": -0.062,
+   "centreXZ": [
+    0,
+    0.025
+   ],
+   "textureSize": 256,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 256px, simplify-error 0.001",
+   "note": "origin near the handle middle"
+  },
+  "old_military_crate": {
+   "name": "Old Military Crate",
+   "file": "old_military_crate.glb",
+   "kb": 125,
+   "triangles": 4306,
+   "sizeMetres": {
+    "x": 1.812,
+    "y": 0.301,
+    "z": 0.976
+   },
+   "originAtBase": false,
+   "minY": 0,
+   "centreXZ": [
+    -0.004,
+    -0.179
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.002"
+  },
+  "ornate_mirror_01": {
+   "name": "Ornate Mirror 01",
+   "file": "ornate_mirror_01.glb",
+   "kb": 59,
+   "triangles": 827,
+   "sizeMetres": {
+    "x": 0.486,
+    "y": 0.743,
+    "z": 0.026
+   },
+   "originAtBase": false,
+   "minY": -0.41,
+   "centreXZ": [
+    0,
+    0.013
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.003",
+   "note": "mirror face is metallic: renders black without an environment map"
+  },
+  "painted_wooden_bench": {
+   "name": "Painted Wooden Bench",
+   "file": "painted_wooden_bench.glb",
+   "kb": 64,
+   "triangles": 582,
+   "sizeMetres": {
+    "x": 1.165,
+    "y": 0.89,
+    "z": 0.497
+   },
+   "originAtBase": true,
+   "minY": -0.001,
+   "centreXZ": [
+    0.007,
+    -0.006
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.0005"
+  },
+  "painted_wooden_stool": {
+   "name": "Painted Wooden Stool",
+   "file": "painted_wooden_stool.glb",
+   "kb": 87,
+   "triangles": 556,
+   "sizeMetres": {
+    "x": 0.384,
+    "y": 0.579,
+    "z": 0.406
+   },
+   "originAtBase": true,
+   "minY": -0.001,
+   "centreXZ": [
+    0.005,
+    0.013
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.0005"
+  },
+  "pine_sapling_medium": {
+   "name": "Pine Sapling Medium",
+   "file": "pine_sapling_medium.glb",
+   "kb": 674,
+   "triangles": 19276,
+   "sizeMetres": {
+    "x": 5.161,
+    "y": 11.266,
+    "z": 4.665
+   },
+   "originAtBase": true,
+   "minY": 0.204,
+   "centreXZ": [
+    0.004,
+    0.018
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, pre-simplified to ~20k tris",
+   "note": "single tree (variant a) of 3, 19k tris; thin foliage (flagged)"
+  },
+  "pine_tree_01": {
+   "name": "Pine Tree 01",
+   "file": "pine_tree_01.glb",
+   "kb": 781,
+   "triangles": 19812,
+   "sizeMetres": {
+    "x": 7.405,
+    "y": 20.156,
+    "z": 8.086
+   },
+   "originAtBase": true,
+   "minY": 0.001,
+   "centreXZ": [
+    -0.014,
+    -0.028
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, pre-simplified to ~20k tris",
+   "note": "single tree (variant a) of 3 in the source, 20k tris; foliage thin and wispy (flagged)"
+  },
+  "rock_07": {
+   "name": "Rock 07",
+   "file": "rock_07.glb",
+   "kb": 113,
+   "triangles": 3190,
+   "sizeMetres": {
+    "x": 0.168,
+    "y": 0.144,
+    "z": 0.32
+   },
+   "originAtBase": true,
+   "minY": -0.002,
+   "centreXZ": [
+    -0.003,
+    -0.018
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.003"
+  },
+  "rock_09": {
+   "name": "Rock 09",
+   "file": "rock_09.glb",
+   "kb": 106,
+   "triangles": 2992,
+   "sizeMetres": {
+    "x": 0.074,
+    "y": 0.032,
+    "z": 0.145
+   },
+   "originAtBase": true,
+   "minY": 0,
+   "centreXZ": [
+    0,
+    0.012
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.003"
+  },
+  "rock_face_01": {
+   "name": "Rock Face 01",
+   "file": "rock_face_01.glb",
+   "kb": 179,
+   "triangles": 4888,
+   "sizeMetres": {
+    "x": 4.954,
+    "y": 3.563,
+    "z": 3.821
+   },
+   "originAtBase": false,
+   "minY": -0.034,
+   "centreXZ": [
+    0.343,
+    -1.55
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.003",
+   "note": "a cliff-face slab, 5 m"
+  },
+  "rock_moss_set_01": {
+   "name": "Rock Moss Set 01",
+   "file": "rock_moss_set_01.glb",
+   "kb": 99,
+   "triangles": 2562,
+   "sizeMetres": {
+    "x": 8.005,
+    "y": 1.759,
+    "z": 6.943
+   },
+   "originAtBase": false,
+   "minY": -0.656,
+   "centreXZ": [
+    0.089,
+    -0.347
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.005",
+   "note": "a set of 7 small mossy rocks, 8 m wide"
+  },
+  "stone_01": {
+   "name": "Stone 01",
+   "file": "stone_01.glb",
+   "kb": 167,
+   "triangles": 3540,
+   "sizeMetres": {
+    "x": 0.146,
+    "y": 0.071,
+    "z": 0.089
+   },
+   "originAtBase": false,
+   "minY": -0.014,
+   "centreXZ": [
+    0.003,
+    -0.001
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.005"
+  },
+  "stone_fire_pit": {
+   "name": "Stone Fire Pit",
+   "file": "stone_fire_pit.glb",
+   "kb": 152,
+   "triangles": 3574,
+   "sizeMetres": {
+    "x": 1.448,
+    "y": 0.388,
+    "z": 1.433
+   },
+   "originAtBase": false,
+   "minY": -0.193,
+   "centreXZ": [
+    -0.012,
+    0.002
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.001"
+  },
+  "street_lamp_01": {
+   "name": "Street Lamp 01",
+   "file": "street_lamp_01.glb",
+   "kb": 61,
+   "triangles": 936,
+   "sizeMetres": {
+    "x": 0.697,
+    "y": 3.871,
+    "z": 0.384
+   },
+   "originAtBase": true,
+   "minY": 0,
+   "centreXZ": [
+    0.004,
+    0
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.003"
+  },
+  "street_lamp_02": {
+   "name": "Street Lamp 02",
+   "file": "street_lamp_02.glb",
+   "kb": 76,
+   "triangles": 1717,
+   "sizeMetres": {
+    "x": 0.386,
+    "y": 1.672,
+    "z": 0.807
+   },
+   "originAtBase": false,
+   "minY": -0.393,
+   "centreXZ": [
+    0,
+    0.404
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.003",
+   "note": "wall-mounted bracket lamp (origin at the top of the bracket, not the ground)"
+  },
+  "tree_stump_01": {
+   "name": "Tree Stump 01",
+   "file": "tree_stump_01.glb",
+   "kb": 236,
+   "triangles": 4753,
+   "sizeMetres": {
+    "x": 1.425,
+    "y": 0.571,
+    "z": 1.588
+   },
+   "originAtBase": false,
+   "minY": -0.193,
+   "centreXZ": [
+    -0.072,
+    0.035
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.004"
+  },
+  "tree_stump_02": {
+   "name": "Tree Stump 02",
+   "file": "tree_stump_02.glb",
+   "kb": 203,
+   "triangles": 2851,
+   "sizeMetres": {
+    "x": 1.521,
+    "y": 0.519,
+    "z": 1.39
+   },
+   "originAtBase": false,
+   "minY": -0.232,
+   "centreXZ": [
+    0.044,
+    0.022
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.004"
+  },
+  "vintage_flashlight": {
+   "name": "Vintage Flashlight",
+   "file": "vintage_flashlight.glb",
+   "kb": 67,
+   "triangles": 3888,
+   "sizeMetres": {
+    "x": 0.096,
+    "y": 0.144,
+    "z": 0.306
+   },
+   "originAtBase": true,
+   "minY": 0,
+   "centreXZ": [
+    0,
+    0
+   ],
+   "textureSize": 256,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 256px, simplify-error 0.001"
+  },
+  "vintage_oil_lamp": {
+   "name": "Vintage Oil Lamp",
+   "file": "vintage_oil_lamp.glb",
+   "kb": 128,
+   "triangles": 4758,
+   "sizeMetres": {
+    "x": 0.22,
+    "y": 0.802,
+    "z": 0.22
+   },
+   "originAtBase": true,
+   "minY": 0,
+   "centreXZ": [
+    0,
+    0
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.001"
+  },
+  "wooden_axe_02": {
+   "name": "Wooden Axe 02",
+   "file": "wooden_axe_02.glb",
+   "kb": 35,
+   "triangles": 836,
+   "sizeMetres": {
+    "x": 0.051,
+    "y": 0.704,
+    "z": 0.225
+   },
+   "originAtBase": false,
+   "minY": -0.282,
+   "centreXZ": [
+    0,
+    0.072
+   ],
+   "textureSize": 256,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 256px, simplify-error 0.001",
+   "note": "origin in the middle of the handle"
+  },
+  "wooden_barrels_01": {
+   "name": "Wooden Barrels 01",
+   "file": "wooden_barrels_01.glb",
+   "kb": 445,
+   "triangles": 14171,
+   "sizeMetres": {
+    "x": 4.439,
+    "y": 0.954,
+    "z": 3.338
+   },
+   "originAtBase": false,
+   "minY": -0.039,
+   "centreXZ": [
+    -0.112,
+    -0.262
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.004",
+   "note": "a SET: 2 intact barrels plus broken staves lying on the ground, not a single barrel"
+  },
+  "wooden_bucket_01": {
+   "name": "Wooden Bucket 01",
+   "file": "wooden_bucket_01.glb",
+   "kb": 115,
+   "triangles": 2594,
+   "sizeMetres": {
+    "x": 0.367,
+    "y": 0.55,
+    "z": 0.342
+   },
+   "originAtBase": true,
+   "minY": 0,
+   "centreXZ": [
+    -0.001,
+    0.001
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.002"
+  },
+  "wooden_crate_01": {
+   "name": "Wooden Crate 01",
+   "file": "wooden_crate_01.glb",
+   "kb": 111,
+   "triangles": 2984,
+   "sizeMetres": {
+    "x": 0.824,
+    "y": 0.349,
+    "z": 0.408
+   },
+   "originAtBase": true,
+   "minY": -0.007,
+   "centreXZ": [
+    0,
+    0.008
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.002"
+  },
+  "wooden_crate_02": {
+   "name": "Wooden Crate 02",
+   "file": "wooden_crate_02.glb",
+   "kb": 107,
+   "triangles": 1837,
+   "sizeMetres": {
+    "x": 0.53,
+    "y": 0.464,
+    "z": 1.166
+   },
+   "originAtBase": true,
+   "minY": -0.01,
+   "centreXZ": [
+    0,
+    0
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.002"
+  },
+  "wooden_hammer_01": {
+   "name": "Wooden Hammer 01",
+   "file": "wooden_hammer_01.glb",
+   "kb": 32,
+   "triangles": 782,
+   "sizeMetres": {
+    "x": 0.112,
+    "y": 0.279,
+    "z": 0.024
+   },
+   "originAtBase": false,
+   "minY": -0.124,
+   "centreXZ": [
+    0.002,
+    0
+   ],
+   "textureSize": 256,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 256px, simplify-error 0.001",
+   "note": "origin near the handle middle"
+  },
+  "wooden_ladder": {
+   "name": "Wooden Ladder",
+   "file": "wooden_ladder.glb",
+   "kb": 122,
+   "triangles": 1627,
+   "sizeMetres": {
+    "x": 0.959,
+    "y": 1.335,
+    "z": 0.5
+   },
+   "originAtBase": true,
+   "minY": 0,
+   "centreXZ": [
+    -0.006,
+    0
+   ],
+   "textureSize": 512,
+   "compression": "meshopt (EXT_meshopt_compression) + WebP textures 512px, simplify-error 0.002"
+  }
+ }
+}

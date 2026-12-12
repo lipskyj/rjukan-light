@@ -1,0 +1,23 @@
+{
+  "_tab": "Events",
+  "_about": "The bus codes (src/data/events.json, src/open/bus.js) with Dialogue rules v3 point 7's names mapped onto them, who publishes each and who listens. Systems never call each other: dialogue, the town, the journal and the teacher log subscribe. 'now' = fired in this build; 'later' = defined, fired when its scene comes (slices b, c).",
+  "rows": [
+    { "id": "EVT_LIGHT_ON_TARGET", "v3": "EVT_LIGHT_ON_TARGET", "by": "light rule (src/open/lightevents.js)", "listen": "dialogue, town, journal", "when": "now (valley)" },
+    { "id": "EVT_LIGHT_OFF_TARGET", "v3": "EVT_LIGHT_OFF_TARGET", "by": "light rule", "listen": "dialogue, town", "when": "now (valley)" },
+    { "id": "EVT_SPOT_MOVED", "v3": "EVT_SPOT_MOVED", "by": "light rule", "listen": "dialogue, teacher log", "when": "now (valley)" },
+    { "id": "EVT_MIRROR_LIT", "v3": "EVT_MIRROR_LIT, EVT_SUN_REACHES", "by": "light rule (the sun reaches a big mirror)", "listen": "dialogue, town", "when": "now (valley)" },
+    { "id": "EVT_MIRROR_SHADED", "v3": "EVT_MIRROR_SHADED, EVT_SUN_LEAVES", "by": "light rule (the mountain hides the sun from a mirror)", "listen": "dialogue, town", "when": "now (valley)" },
+    { "id": "EVT_SUN_MOVED", "v3": "-", "by": "clock", "listen": "town", "when": "now" },
+    { "id": "EVT_ICE_MELTED", "v3": "EVT_FROST_CLEARED", "by": "light rule", "listen": "dialogue, town", "when": "later" },
+    { "id": "EVT_DAZZLED", "v3": "EVT_DAZZLED", "by": "light rule", "listen": "town (mischief), dialogue", "when": "later (slice c)" },
+    { "id": "EVT_NEW_DAY", "v3": "EVT_NEW_DAY", "by": "day loop", "listen": "dialogue (seeds town randomness), town", "when": "now" },
+    { "id": "EVT_SOURCE_OFF", "v3": "-", "by": "café (her hand switches the bulbs off)", "listen": "town, teacher log", "when": "now" },
+    { "id": "EVT_REFLECTOR_LIT", "v3": "EVT_LIGHT_ON_TARGET", "by": "café (her torch on the cat's eyes)", "listen": "town, teacher log", "when": "now" },
+    { "id": "EVT_TRANSFER", "v3": "-", "by": "square (her torch on the road sign, unasked)", "listen": "teacher log", "when": "now" },
+    { "id": "EVT_BELIEF_STATED", "v3": "EVT_BELIEF_STATED", "by": "talks (src/hub/talk.js: a bet or a guess reply)", "listen": "dialogue (pred, bet, catBet), journal (predictions per idea), teacher log", "when": "now" },
+    { "id": "EVT_DEED", "v3": "EVT_DEED", "by": "café (the world showed the result of her own act)", "listen": "dialogue, journal (guess against result), teacher log, town", "when": "now" },
+    { "id": "EVT_IDLE", "v3": "EVT_IDLE", "by": "café (quiet past the person's idleAfter)", "listen": "dialogue (the offer), teacher log", "when": "now" },
+    { "id": "EVT_HELP", "v3": "-", "by": "dialogue (a hint or a demonstration was given)", "listen": "teacher log (alone / hinted / shown)", "when": "now" },
+    { "id": "EVT_LINE", "v3": "-", "by": "dialogue (a person said a line: act, line id, why)", "listen": "debug panel, teacher log", "when": "now" }
+  ]
+}

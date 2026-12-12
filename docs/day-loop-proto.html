@@ -1,0 +1,932 @@
+<title>יום אחד בריוקן</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+/* Layout: phone = one column (clock and bag, the valley map, the place panel). Wide = map on one side, clock and panel on the other. The map is the board; its south edge is the clock. */
+:root{
+  --navy:#17365e; --cyan:#00aeef; --green:#b0bc22; --sun:#f6c445;
+  --bg:#e6eef6; --fg:#17365e; --card:#ffffff; --muted:#55708f; --line:#c4d3e3; --soft:#eef4fa; --ok:#6f7a10; --btnfg:#ffffff; --edge:#17365e;
+  --font:"Heebo","Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1b30; --fg:#eef3f8; --card:#17365e; --muted:#b9c8da; --line:#35547c; --soft:#1f4372; --ok:#d3de57; --btnfg:#ffffff; --edge:#5d7fae; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1b30; --fg:#eef3f8; --card:#17365e; --muted:#b9c8da; --line:#35547c; --soft:#1f4372; --ok:#d3de57; --btnfg:#ffffff; --edge:#5d7fae; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:auto}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:17px;line-height:1.4;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px 28px}
+.app{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.hud{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center;min-width:0}
+.clock{display:flex;flex-direction:column;line-height:1.05}
+.clock .day{font-size:.8rem;font-weight:800;color:var(--muted)}
+.clock .time{font-size:1.7rem;font-weight:800;font-variant-numeric:tabular-nums}
+.bag{display:flex;gap:6px;justify-content:center}
+.slot{width:50px;height:50px;border-radius:12px;border:2px dashed var(--line);background:transparent;color:var(--fg);display:grid;place-items:center;padding:0;font:inherit}
+.slot.full{border:2px solid var(--navy);background:var(--card);cursor:pointer}
+.slot svg,.jbtn svg,.thing svg,.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.jbtn{min-height:50px;border-radius:12px;border:2px solid var(--navy);background:var(--card);color:var(--fg);font:inherit;font-weight:800;display:flex;align-items:center;gap:6px;padding:0 12px;cursor:pointer}
+.jbtn b{background:var(--green);color:#17365e;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:.85rem}
+.left{grid-column:1/-1;font-size:.92rem;font-weight:600;color:var(--muted);display:flex;gap:8px;align-items:center;justify-content:space-between;min-width:0}
+.left .late{color:var(--fg)}
+.foot{display:flex;justify-content:center}
+.jbtn span{font-size:.92rem;line-height:1.1}
+.aimname{display:none;font-weight:800;font-size:24px;fill:#fff;paint-order:stroke;stroke:#17365e;stroke-width:6px;stroke-linejoin:round}
+#map.aiming .aimname{display:block}
+#map.aiming #places,#map.aiming #people,#map.aiming #token,#map.aiming #trail{display:none}
+.link{background:none;border:0;color:var(--muted);font:inherit;font-size:.85rem;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 6px;flex:none}
+.mapbox{border-radius:16px;overflow:hidden;border:2px solid var(--line);background:#eaf1f7;aspect-ratio:1000/960;max-width:100%}
+#map{display:block;width:100%;height:100%;font-family:var(--font)}
+.place{cursor:pointer;outline:none}
+#people{pointer-events:none}
+.place .name{font-weight:800;font-size:40px;fill:#fff;paint-order:stroke;stroke:#17365e;stroke-width:9px;stroke-linejoin:round}
+.place .cost{font-weight:800;font-size:36px;fill:#fff}
+.place .disc{fill:#17365e;stroke:#fff;stroke-width:6}
+.place.lit .disc{stroke:#f6c445;stroke-width:9}
+.place.here .disc{fill:#6f7a10}
+.place .icon{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.place:focus-visible .disc{stroke:#00aeef;stroke-width:12}
+#map.locked .place{cursor:default}
+#map.locked .badge{opacity:0}
+.tick{font-size:36px;font-weight:800;fill:#17365e}
+.flagname{font-size:32px;font-weight:800;fill:#17365e;paint-order:stroke;stroke:#bfe0f5;stroke-width:8px}
+.num{font-size:42px;font-weight:800;fill:#17365e;paint-order:stroke;stroke:#fff;stroke-width:8px}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.ptitle{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ptitle h2{margin:0;font-size:1.25rem;font-weight:800;text-wrap:balance}
+.panel>h2{margin:0;font-size:1.35rem;font-weight:800}
+.chip{font-size:.82rem;font-weight:800;border-radius:999px;padding:3px 10px;border:2px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip.sunny{border-color:var(--sun);color:var(--fg)}
+.desc{margin:0;color:var(--muted);font-size:1rem}
+.who{font-weight:800;color:var(--cyan);font-size:.95rem}
+.txt{font-size:1.15rem;font-weight:600;margin:0;text-wrap:pretty}
+.tag{font-size:.8rem;font-weight:800;color:var(--muted);letter-spacing:.02em}
+.acts{display:flex;flex-direction:column;gap:8px}
+.btn{width:100%;min-height:52px;border:2px solid var(--edge);border-radius:12px;background:var(--navy);color:var(--btnfg);font:inherit;font-weight:800;font-size:1rem;padding:8px 14px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:start}
+.btn.alt{background:transparent;color:var(--fg);border-color:var(--line)}
+.btn.go{background:var(--green);border-color:var(--green);color:#17365e}
+.btn .c{flex:none;font-size:.82rem;font-weight:800;background:rgba(255,255,255,.18);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.btn.alt .c{background:var(--soft)}
+.btn.go .c{background:rgba(23,54,94,.14)}
+.btn .k{flex:none;font-size:.75rem;font-weight:800;color:#17365e;background:var(--green);border-radius:999px;padding:1px 8px;margin-inline-start:auto}
+.btn:focus-visible,.slot:focus-visible,.jbtn:focus-visible,.link:focus-visible,.round:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.info{margin:0;font-size:.92rem;color:var(--muted);border-inline-start:4px solid var(--line);padding-inline-start:10px}
+.thing{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 10px}
+.thing .n{font-weight:800}
+.thing .d{font-size:.88rem;color:var(--muted)}
+.thing .btn{width:auto;min-height:48px;min-width:72px;justify-content:center}
+.art{background:var(--soft);border-radius:12px;overflow:hidden}
+.art svg{display:block;width:100%;height:auto}
+.film{background:#0d1d33;border-radius:12px;padding:10px;color:#eef3f8;display:flex;flex-direction:column;gap:8px}
+.film .ft{font-size:.8rem;font-weight:800;color:#f6c445}
+.film svg{display:block;width:100%;height:auto;border-radius:8px}
+.aim{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center;direction:ltr}
+.round{width:52px;height:52px;border-radius:50%;border:2px solid var(--navy);background:var(--card);color:var(--fg);display:grid;place-items:center;cursor:pointer;padding:0}
+.round svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+input[type=range]{width:100%;height:44px;accent-color:var(--cyan);margin:0}
+.overlay{position:fixed;inset:0;z-index:30;background:rgba(12,27,48,.72);display:flex;align-items:flex-end;justify-content:center;
+  padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet{width:100%;max-width:560px;max-height:100%;overflow:auto;background:var(--card);border:3px solid var(--navy);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.sheet h2{margin:0;font-size:1.35rem;font-weight:800;text-wrap:balance}
+.mission{font-size:1.2rem;font-weight:800;margin:0;border-inline-start:6px solid var(--sun);padding-inline-start:10px}
+.rules{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.rules li{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start;font-weight:600}
+.rules svg{width:26px;height:26px;fill:none;stroke:var(--cyan);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.idea{border:2px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px}
+.idea.known{border-color:var(--green)}
+.idea .l{font-weight:800}
+.idea .s{font-size:.85rem;color:var(--muted)}
+.idea .st{font-size:.82rem;font-weight:800;color:var(--ok)}
+.idea .sn{font-size:.82rem;font-weight:600;color:var(--muted)}
+.idea .btn,.note .btn{min-height:46px;margin-top:4px}
+.note{font-size:.95rem;margin:0;display:flex;flex-direction:column;gap:4px}
+@media (max-width:380px){.slot{width:44px;height:44px}.jbtn{padding:0 8px;min-height:46px}.hud{gap:6px}}
+.sum{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.sum li{font-size:.98rem}
+.sum b{font-weight:800}
+.dr{text-decoration:underline dotted var(--green) 2px;text-underline-offset:3px}
+.toast{position:fixed;inset-inline:0;top:calc(10px + env(safe-area-inset-top,0px));z-index:40;display:flex;justify-content:center;pointer-events:none}
+.toast span{background:var(--green);color:#17365e;font-weight:800;border-radius:999px;padding:8px 16px;box-shadow:0 6px 18px rgba(23,54,94,.3)}
+@media (min-width:900px){
+  .foot{grid-column:2}
+  .app{grid-template-columns:minmax(0,1fr) 420px;grid-template-rows:auto 1fr;align-items:start}
+  .mapbox{grid-row:1/3;max-height:calc(100vh - 44px);margin-inline:auto;width:min(100%,calc((100vh - 44px)*1000/960))}
+  .overlay{align-items:center}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="app" dir="rtl" lang="he">
+  <header class="hud">
+    <div class="clock"><span class="day" id="dayN"></span><span class="time" id="timeV">9:00</span></div>
+    <div class="bag" id="bag"></div>
+    <button class="jbtn" id="jbtn" type="button"></button>
+    <div class="left"><span id="leftV"></span></div>
+  </header>
+  <div class="mapbox"><svg id="map" viewBox="0 0 1000 960" role="group"></svg></div>
+  <section class="panel" id="panel" aria-live="polite"></section>
+  <footer class="foot"><button class="link" id="resetBtn" type="button"></button></footer>
+</div>
+<div class="overlay" id="overlay" dir="rtl" lang="he" hidden><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast" dir="rtl" hidden><span id="toastT"></span></div>
+
+<script>
+/* =====================================================================
+   TEXTS. Every line the player reads is here.
+   Second item = where it comes from:
+     "V3:<path>"  word for word from C:\Dev\rjukan-v3-3d\flow\content\*.json
+     "OLD:<path>" word for word from C:\Dev\rjukan-light\content\rjukan.content.json
+     "V3~" / "OLD~" a real line, cut shorter (no word changed)
+     "D"          DRAFT, written for this prototype. For Nitzan to review.
+   Open the page with #drafts at the end of the address to see drafts underlined.
+   ===================================================================== */
+const T={
+  /* frame */
+  "title":["יום אחד ברָיּוּקָן","D"],
+  "thor":["ת'וֹר","V3:ui.thor"],
+  "intro.hi":["היי! הפתעה! אני ת'וֹר, טרול ההרים של רָיּוּקָן.","V3:p1.intro[0].t"],
+  "intro.mission":["המשימה: להביא אור שמש לכיכר, לפני שהשמש עוזבת את מדף המראות.","D"],
+  "intro.r1":["כל דרך וכל שיחה לוקחות דקות מהיום. לקרוא ולקחת לא עולה זמן.","D"],
+  "intro.r2":["בתיק יש מקום לשלושה דברים.","D"],
+  "intro.r3":["אם היום נגמר בלי אור בכיכר, מתחילים יום חדש. מה שהבנו נשאר ביומן.","D"],
+  "intro.go":["בואו נתחיל","V3:p0.bigQ.btn"],
+  "map.aria":["מפת העמק. מקישים על מקום כדי ללכת אליו.","OLD:ui.open.radar.aria"],
+  "day":["יום {n}","D"],
+  "min":["{n} דק'","D"],
+  "free":["לא עולה זמן","D"],
+  "left":["נשארו {t} שעות עד שהשמש עוזבת את המראות","D"],
+  "left.min":["נשארו {n} דקות עד שהשמש עוזבת את המראות","D"],
+  "left.late":["השמש כבר עזבה את המראות היום","D"],
+  "here.sun":["כאן: שמש","OLD:ui.open.here.sun"],
+  "here.shade":["כאן: צל","OLD:ui.open.here.shade"],
+  "next":["הלאה","V3:ui.next"],
+  "back":["חזרה","V3:ui.back"],
+  "close":["סגירה","V3:ui.close"],
+  "saved":["נשמר ביומן המסע","V3:ui.savedJ"],
+  "newIdea":["רעיון חדש ביומן:","D"],
+  "inJournal":["ביומן","D"],
+  "restart":["להתחיל מההתחלה","V3:ui.restart"],
+  "restart.ask":["להתחיל מההתחלה? היומן יימחק.","D"],
+  "restart.yes":["כן, להתחיל מחדש","V3:ui.restartYes"],
+  "restart.no":["לא, לחזור","V3:ui.restartNo"],
+  "guessTag":["השערה: מה יקרה?","V3:ui.guessTag"],
+  "whyTag":["למה זה עוזר?","D"],
+  "why.ok":["נכון! נשמר ביומן: עבד, ויודעים למה.","D"],
+  "why.no":["זה עבד בכל זאת. ביומן נרשם: עבד, עדיין בלי סיבה.","D"],
+  "tick.leave":["השמש עוזבת","D"],
+
+  /* places */
+  "p.home":["הבית האדום","V3:p1.hub.roam[house].label"],
+  "p.home.s":["הבית","D"],
+  "p.home.d":["הבית האדום. בחלון למעלה יש אור חיוור.","V3:p1.hub.roam[house].text"],
+  "p.square":["הכיכר","OLD:ui.open.place.square"],
+  "p.square.s":["הכיכר","OLD:ui.open.place.square"],
+  "p.square.d":["הכיכר בצל כל החורף.","V3~:p4.valley.lead"],
+  "p.cellar":["מרתף המכולת","D"],
+  "p.cellar.s":["המרתף","D"],
+  "p.cellar.d":["חלון קטן ומלוכלך. כמעט שום אור לא נכנס דרכו.","V3:p2.roam[window].text"],
+  "p.vemork":["תחנת הכוח ומורק","OLD:ui.open.place.vemork"],
+  "p.vemork.s":["תחנת הכוח","D"],
+  "p.vemork.d":["ב־1911 נבנתה ליד ריוקן תחנת הכוח ומורק. באותה תקופה זו הייתה תחנת הכוח המימית הגדולה בעולם.","OLD:p1.vemork.body[0]"],
+  "p.cable":["התחנה העליונה של הרכבל","OLD:ui.open.place.cable"],
+  "p.cable.s":["הרכבל","D"],
+  "p.cable.d":["ב־1928 בנתה חברת נורסק הידרו רכבל בשם קרוסובאנן, מתנה לתושבי העיר.","OLD:p2.kross.body[0]"],
+  "p.ledge":["מדף המראות","D"],
+  "p.ledge.s":["מדף המראות","D"],
+  "p.ledge.d":["שלוש מראות גדולות על ההר הצפוני, גבוה מעל הכיכר.","D"],
+  "p.ridge":["הרכס הדרומי","OLD:ui.open.place.ridge"],
+  "p.ridge.s":["הרכס הדרומי","OLD:ui.open.place.ridge"],
+  "p.ridge.d":["הרכס הדרומי. מכאן רואים את כל העמק.","D"],
+
+  /* things */
+  "t.mirror":["מראה קטנה","D"],
+  "t.mirror.d":["מראה קטנה על השידה.","V3~:p1.room.mirror.text"],
+  "t.mirror.b":["מראה קטנה מהבית.","D"],
+  "t.torch":["פנס","V3:tools.torch.label"],
+  "t.torch.d":["פנס. מפיק אור בעצמו, מסוללה.","D"],
+  "t.scraper":["מגרד קרח","D"],
+  "t.scraper.d":["מגרד קרח לחלונות.","D"],
+  "t.cloth":["מפת שולחן לבנה","D"],
+  "t.cloth.d":["מפת שולחן לבנה ונקייה.","D"],
+  "t.lens":["זכוכית מגדלת","D"],
+  "t.lens.d":["זכוכית מגדלת מהמעבדה של תחנת הכוח.","D"],
+  "t.wrench":["מפתח שוודי","D"],
+  "t.wrench.d":["המפתח השוודי של האינסטלטור.","D"],
+  "take":["לקחת","D"],
+  "things.here":["מה יש כאן","D"],
+  "bag.aria":["התיק: {n} מתוך 3","D"],
+  "bag.full":["התיק מלא. מה נשאיר כאן?","D"],
+  "bag.keep":["לא לקחת","D"],
+  "bag.try":["לנסות כאן","D"],
+  "bag.leave":["להשאיר כאן","D"],
+
+  /* home */
+  "a.moon":["להסתכל על הירח מהחדר","V3:p1.hub.enter.moon"],
+  "moon.1":["הירח, גבוה מעל ההרים.","V3:p1.hub.roam[moon].text"],
+  "moon.q":["למה אנחנו רואים את הירח מאיר?","V3:p1.items.moon.why.q"],
+  "moon.o1":["הירח מפיק אור בעצמו","V3:p1.items.moon.why.options[1]"],
+  "moon.o2":["הירח מחזיר את אור השמש","V3:p1.items.moon.why.options[0]"],
+  "moon.o3":["הירח עשוי מאש","V3:p1.items.moon.why.options[2]"],
+  "moon.ok":["נכון! הירח לא מפיק אור. הוא מחזיר את אור השמש.","V3:p1.items.moon.why.ok"],
+  "moon.no":["הירח לא מפיק אור. הוא מחזיר את אור השמש.","V3~:p1.items.moon.why.ok"],
+  "i.moonGone":["הירח כבר ירד מאחורי ההרים. מהחדר רואים אותו רק עד 10:00.","D"],
+
+  /* plumber (cellar in the morning, square at noon) */
+  "who.plumber":["האינסטלטור","V3:p2.end[0].who"],
+  "a.tool":["לבקש מהאינסטלטור כלי","D"],
+  "a.pipeAsk":["לשאול את האינסטלטור על אור בצינור","D"],
+  "pl.1":["הצינורות האלה מביאים מים למכולת.","V3:p2.show[0].t"],
+  "pl.2":["בלילה המים בתוכם קפאו. מים שקופאים מתרחבים, ובּוּם: הצינור התפוצץ!","V3:p2.show[1].t"],
+  "pl.lend":["צריכים כלי? קחו את המפתח השוודי. הוא משחרר כל בורג קפוא.","D"],
+  "pl.take":["לקחת את המפתח השוודי","D"],
+  "pl.q":["איפה כדאי לשים מראה קטנה כדי שהאור ייצא מהצינור המכופף?","V3:p2.pipes.bent.challenge.q"],
+  "pl.o1":["בפתח הצינור","V3:p2.pipes.bent.challenge.options[1]"],
+  "pl.o2":["בתוך הכיפוף","V3:p2.pipes.bent.challenge.options[0]"],
+  "pl.o3":["בקצה השני","V3:p2.pipes.bent.challenge.options[2]"],
+  "pl.ok":["נכון! מראה בכיפוף מחזירה את האור להמשך הצינור.","V3:p2.pipes.bent.challenge.ok"],
+  "pl.no":["מראה בכיפוף מחזירה את האור להמשך הצינור.","V3~:p2.pipes.bent.challenge.ok"],
+  "i.plumberHere":["כאן עכשיו: האינסטלטור.","D"],
+  "i.plumberNoon":["האינסטלטור יצא מהמרתף. בצהריים הוא אוכל בכיכר.","D"],
+  "i.plumberHome":["האינסטלטור כבר הלך הביתה.","D"],
+
+  /* cellar pipe */
+  "a.pipe":["להאיר בפנס לתוך הצינור המכופף","D"],
+  "pipe.dark1":["חשוך כאן! איך נדע מה קרה לאור בתוך כל צינור?","V3:p2.thor"],
+  "pipe.dark2":["אולי משהו מהבית יעזור לנו לראות בחושך?","D"],
+  "pipe.q":["ומה יקרה לאור בצינור המכופף?","V3~:p2.pipes.bent.draw"],
+  "pipe.o1":["האור ייצא מהצד השני","D"],
+  "pipe.o2":["האור ייעצר בכיפוף","D"],
+  "pipe.res":["האור נכנס לצינור המכופף ונעצר בדופן בכיפוף. האור לא מתכופף!","V3:p4.notes.bentStop"],
+
+  /* square */
+  "a.peaks":["להסתכל על פסגות ההרים","D"],
+  "peaks.1":["פסגות ההרים צבועות זהב. שם למעלה יש שמש!","V3:p1.hub.roam[peaks].text"],
+  "peaks.q":["הכיכר נשארת בצל, כי…","OLD:p2.why.text"],
+  "peaks.o1":["האור מתעייף באמצע הדרך","OLD:p2.why.options[1]"],
+  "peaks.o2":["בחורף השמש לא זורחת בכלל","OLD:p2.why.options[2]"],
+  "peaks.o3":["האור נע בקו ישר, וההר עומד בדרך","OLD:p2.why.options[0]"],
+  "peaks.ok":["בדיוק. קו ישר, ההר בדרך, ומאחוריו צל.","OLD:p2.why.ok"],
+  "peaks.no":["קו ישר, ההר בדרך, ומאחוריו צל.","OLD~:p2.why.ok"],
+
+  /* Vemork */
+  "i.films":["לוח הסרטים באולם: עד 11:30 \"האור מתקדם בקו ישר\". מ־11:30 \"מראות על ההר\".","D"],
+  "a.filmA":["לראות את הסרט: האור מתקדם בקו ישר","D"],
+  "a.filmB":["לראות את הסרט: מראות על ההר","D"],
+  "filmA.t":["האור מתקדם בקו ישר","V3:journal.films[8].title"],
+  "filmA.1":["האור מתקדם בקו ישר ולכל הכיוונים.","V3:end.film.beats[4].lines[1]"],
+  "filmA.2":["וההר? הוא גוף אטום ענק. האור לא עובר דרכו, ובגלל שהאור מתקדם בקו ישר הוא גם לא מתכופף סביבו. לכן העיירה בצל.","V3:p3.concl.text[3]"],
+  "filmB.t":["מראות על ההר","V3:map.stops[p4].title"],
+  "filmB.1":["סם איידה הקים את העיר ריוקן. ב־1913 הוא הציע לשים מראות ענק על ההר, כדי שיחזירו את השמש אל העיר.","OLD:p3.eyde.body[0]"],
+  "filmB.2":["במראות האמיתיות יש מחשב ומנוע. כל כמה שניות הם מזיזים את המראה קצת, ועוקבים אחרי השמש.","OLD:p3.real-mirrors.text"],
+
+  /* cable-car top */
+  "a.look":["להסתכל על העמק מלמעלה","D"],
+  "look.sun1":["בשמש! למעלה ההר כבר לא מסתיר. אבל רק מי שעולה ברכבל נהנה ממנה.","OLD:p2.in-sun.text"],
+  "look.sun2":["הרכבל עולה בצלע הצפונית, כדי שאנשים יוכלו לעלות לשבת בשמש באמצע החורף.","OLD:p2.kross.body[1]"],
+  "look.shade":["גם כאן עדיין צל. אולי בשעה אחרת?","D"],
+  "who.operator":["מפעיל הרכבל","D"],
+  "a.operator":["לדבר עם מפעיל הרכבל","D"],
+  "op.1":["כל שעה אני מזיז את הספסל של המטיילים. השמש זזה בשמיים, וכתם השמש זז איתה.","D"],
+  "i.operatorHere":["כאן עכשיו: מפעיל הרכבל.","D"],
+  "i.operatorGone":["מפעיל הרכבל יצא להפסקה. הוא כאן עד 13:00.","D"],
+
+  /* ridge */
+  "a.side":["להסתכל על העמק מהצד","D"],
+  "side.1":["זה העמק מהצד. השמש בדרום, מאחורי הרכס.","OLD~:p2.side-view.text"],
+  "side.q":["בחורף השמש נמוכה יותר בשמיים. הצל של ההר יהיה…","OLD:p2.shadow-predict.text"],
+  "side.o1":["קצר יותר","OLD:p2.shadow-predict.options[1]"],
+  "side.o2":["ארוך יותר","OLD:p2.shadow-predict.options[0]"],
+  "side.o3":["אותו דבר","OLD:p2.shadow-predict.options[2]"],
+  "side.res":["ארוך יותר. שמש נמוכה עושה צל ארוך, והכיכר כולה בתוכו.","D"],
+  "a.bend":["לעקוב אחרי קצה הצל","D"],
+  "bend.q":["אולי האור יכול להתכופף מעל ההר ולרדת אל הכיכר?","OLD:p2.bend-predict.text"],
+  "bend.o1":["כן, האור יכול להתכופף","OLD:p2.bend-predict.options[0]"],
+  "bend.o2":["לא, האור נע רק בקו ישר","OLD:p2.bend-predict.options[1]"],
+  "bend.ok":["נכון! האור נע בקו ישר. ההר עומד בדרך, ולכן מאחוריו יש צל.","OLD:p2.ray-seen.right.text"],
+  "bend.no":["הקרן לא התכופפה. היא נסעה בקו ישר ונעצרה בהר. מאחורי ההר נשאר צל.","OLD:p2.ray-seen.wrong.text"],
+
+  /* trying things from the bag */
+  "try.mirror.q":["קרן שמש פוגעת במראה בזווית של 30 מעלות. באיזו זווית היא תצא?","OLD:p4.ch-mirror.text"],
+  "try.mirror.o1":["60 מעלות","D"],
+  "try.mirror.o2":["30 מעלות","D"],
+  "try.mirror.o3":["90 מעלות","D"],
+  "try.mirror.ok":["נכון! הקרן יוצאת באותה זווית שבה פגעה. כך מכוונים את האור אל הכיכר.","OLD:p4.ch-mirror.ok"],
+  "try.mirror.no":["הקרן יוצאת באותה זווית שבה פגעה.","OLD~:p4.ch-mirror.ok"],
+  "try.mirror.small":["אבל המראה הקטנה מחזירה רק כתם קטן. לכיכר שלמה צריך מראות ענק.","D"],
+  "try.mirror.shade":["המראה הזו בצל של ההר, ואין לה אור להחזיר.","V3~:p4.notes.dark"],
+  "try.torch":["הפנס מפיק אור בעצמו, אבל האור שלו מתרחב ונחלש מהר. על השלג נשאר רק עיגול קטן וחיוור.","D"],
+  "try.lens.sun":["הזכוכית המגדלת אוספת את אור השמש לנקודה אחת קטנה וחמה, קרוב אליה. היא לא שולחת אור רחוק.","D"],
+  "try.lens.shade":["אין כאן אור שמש לאסוף. זכוכית מגדלת לא מפיקה אור.","D"],
+  "try.cloth.sun":["מפת השולחן הלבנה מחזירה אור, אבל מפזרת אותו לכל הכיוונים, כמו השלג. לכיכר הרחוקה לא מגיע כתם.","D"],
+  "try.cloth.shade":["לבן מחזיר כל אור שמגיע אליו. כאן, בצל, כמעט לא מגיע אליו אור.","D"],
+  "try.scraper":["אין כאן כפור לגרד.","D"],
+  "try.wrench":["אין כאן בורג קפוא לשחרר.","D"],
+  "try.asleep":["המראות עוד לא התעוררו. קודם מדברים עם ת'וֹר.","D"],
+  "n.mirror":["מראה קטנה: מחזירה אור, אבל רק כתם קטן.","D"],
+  "n.torch":["פנס: לא עזר. האור שלו מתרחב ונחלש מהר.","D"],
+  "n.lens":["זכוכית מגדלת: לא עזרה. היא אוספת אור לנקודה קרובה, ולא שולחת אותו רחוק.","D"],
+  "n.cloth":["מפת שולחן לבנה: לא עזרה. היא מפזרת את האור לכל הכיוונים.","D"],
+  "n.scraper.ok":["מגרד קרח: עזר, ויודעים למה. כפור מפזר את האור.","D"],
+  "n.scraper.no":["מגרד קרח: עזר, עדיין בלי סיבה.","D"],
+  "n.wrench.ok":["מפתח שוודי: עזר, ויודעים למה. הזווית של המראה קובעת לאן האור יגיע.","D"],
+  "n.wrench.no":["מפתח שוודי: עזר, עדיין בלי סיבה.","D"],
+
+  /* the mirror ledge */
+  "a.thor":["לדבר עם ת'וֹר","D"],
+  "thor.gate":["המראות האלה נרדמו לכל החורף. אעיר אותן למי שיודע שלושה דברים: למה הכיכר בצל, איך האור מתקדם, ומה מראה עושה לאור.","D"],
+  "thor.miss":["עוד חסר ביומן:","D"],
+  "thor.miss.blocks":["למה הכיכר בצל. מגלים את זה במקום גבוה, או בכיכר עצמה.","D"],
+  "thor.miss.straight":["איך האור מתקדם. מגלים את זה למטה בעיירה, בתחנת הכוח או על הרכס.","D"],
+  "thor.miss.reflect":["מה מראה עושה לאור. מגלים את זה עם מראה קטנה בשמש, או אצל מי שמכיר צינורות.","D"],
+  "thor.q":["למה המראות עומדות דווקא כאן, על ההר הצפוני?","D"],
+  "thor.o1":["כי ההר הזה קרוב יותר לשמש","V3:p4.guess.reasons[1]"],
+  "thor.o2":["כי שם השמש פוגעת, ומשם אפשר להחזיר אותה למטה","V3:p4.guess.reasons[0]"],
+  "thor.o3":["כי ההר הזה גבוה יותר","V3:p4.guess.reasons[2]"],
+  "thor.open":["המראות מתעוררות. עכשיו הן שלכם.","D"],
+  "thor.no":["לא בדיוק, אבל המראות מתעוררות בכל זאת. ביומן נרשם: עדיין בלי סיבה.","D"],
+  "check.hit":["המראה מחזירה את אור השמש אל הכיכר.","V3:p4.mountain.lit"],
+  "thor.known":["אתם כבר יודעים למה. המראות ערות.","D"],
+  "a.check":["לבדוק את המראה","D"],
+  "check.shade":["המראה הזו בצל של ההר, ואין לה אור להחזיר.","V3~:p4.notes.dark"],
+  "check.sun":["השמש פוגעת במראה, והמראה מחזירה את האור. אבל הוא נופל על היער.","OLD~:p3.mirror-intro.text"],
+  "a.scrape":["לגרד את הכפור מהמראה","D"],
+  "a.wipe":["לנגב את הכפור בכפפה","D"],
+  "clean.done":["המראה נקייה.","D"],
+  "scr.q":["גירדנו את הכפור, והמראה מבריקה. למה זה עוזר?","D"],
+  "scr.o1":["הכפור עושה את המראה כבדה מדי","D"],
+  "scr.o2":["מראה נקייה מפיקה יותר אור","D"],
+  "scr.o3":["מראה נקייה מחזירה את האור לכיוון אחד. כפור מפזר אותו לכל הכיוונים","D"],
+  "a.loosen":["לשחרר את הציר הקפוא במפתח השוודי","D"],
+  "loose.done":["הציר משוחרר. עכשיו כל ניסיון כיוון לוקח 5 דקות במקום 20.","D"],
+  "wr.q":["הציר מסתובב עכשיו בקלות. למה זה עוזר?","D"],
+  "wr.o1":["הזווית של המראה קובעת לאן האור יגיע, אז היא צריכה להסתובב בקלות","D"],
+  "wr.o2":["המפתח מושך את האור אל המראה","D"],
+  "wr.o3":["מראה משוחררת מפיקה יותר אור","D"],
+  "a.aim":["לכוון את המראה","D"],
+  "aim.how":["נסובב את המראה עם החצים, עד שכתם האור ינחת בכיכר.","V3:p4.kit.aim"],
+  "aim.stiff":["הציר קפוא. כל ניסיון לוקח 20 דקות.","D"],
+  "aim.send":["לשלוח אור","D"],
+  "aim.left":["לסובב שמאלה","D"],
+  "aim.right":["לסובב ימינה","D"],
+  "aim.slider":["סיבוב המראה","D"],
+  "aim.frost":["האור מתפזר לכל הכיוונים. הכפור על המראה מפזר אותו, ולכיכר לא מגיע כתם.","D"],
+  "aim.miss":["הכתם נחת ליד הכיכר, לא בתוכה. נסובב עוד קצת.","D"],
+  "aim.far":["הכתם נחת רחוק מהכיכר. נסובב את המראה עוד.","D"],
+  "aim.dark":["השמש זזה, הכתם ברח מהכיכר, ואז הצל הגיע גם אל המראות.","D"],
+  "aim.hit":["יש! אור שמש בכיכר!","V3:p4.notes.lit"],
+  "ref.q":["למה האור הגיע דווקא לכיכר?","D"],
+  "ref.o1":["המראה מושכת אליה את האור","D"],
+  "ref.o2":["מראה מחזירה את האור באותה זווית שבה הוא פגע בה","OLD~:p3.idea.text"],
+  "ref.o3":["המראה מפיקה אור בעצמה","D"],
+  "aim.time":["אבל השמש זזה בשמיים. בואו נזיז את השעה ונראה מה קורה לכתם האור.","V3:p4.notes.timeAsk"],
+  "aim.wait":["להזיז את השעה","D"],
+  "aim.lost":["הכתם ברח מהכיכר! השמש זזה, והאור מוחזר עכשיו למקום אחר.","V3~:p4.notes.lost"],
+  "aim.lost2":["מה נעשה? נכוון מחדש את המראות, או נוסיף להן מנוע שעוקב אחרי השמש.","V3~:p4.notes.lost"],
+  "aim.hand":["כיוונו ביד! אבל השמש תמשיך לזוז. בואו נפעיל את המנוע, שיסובב את המראות בשבילנו.","V3:p4.mountain.hand"],
+  "a.motor":["להפעיל את המנוע","V3:p4.kit.motorOn"],
+  "mot.q":["למה המראות ברָיּוּקָן צריכות להסתובב?","V3:p4.practice.qs[0].q"],
+  "mot.o1":["כדי לנקות את השלג","V3:p4.practice.qs[0].options[1]"],
+  "mot.o2":["כדי להפיק יותר אור","V3:p4.practice.qs[0].options[2]"],
+  "mot.o3":["כי השמש זזה בשמיים, והאור יוחזר למקום אחר","V3:p4.practice.qs[0].options[0]"],
+  "win.1":["המנוע מסובב את המראה לאט, יחד עם השמש. הכתם נשאר בכיכר.","V3:p4.mountain.motor"],
+
+  /* ideas (journal lines) */
+  "j.title":["יומן מסע","V3:journal.title"],
+  "j.ideas":["רעיונות","V3:journal.tabs.idea"],
+  "j.tried":["דברים שניסינו","D"],
+  "j.none":["עוד לא ניסינו שום דבר מהתיק.","D"],
+  "j.unknown":["עוד לא גילינו. אפשר לגלות את זה ב־{n} מקומות.","D"],
+  "j.where":["גילינו: {p}, יום {d}","D"],
+  "j.st.no":["עבד, עדיין בלי סיבה","D"],
+  "j.st.ok":["עבד, ויודעים למה","D"],
+  "j.seen":["ראינו. עוד לא השתמשנו בזה במשימה.","D"],
+  "j.blind":["המנוע עבד, עדיין בלי סיבה.","D"],
+  "j.retry":["לנסות שוב להסביר","D"],
+  "j.retry.no":["עדיין לא. אפשר לנסות שוב מתי שרוצים.","D"],
+  "id.straight":["האור מתקדם בקו ישר.","V3~:p2.concl.text[0]"],
+  "id.blocks":["בחורף השמש נמוכה, והקו הישר ממנה אל הכיכר נתקע בהר.","V3:p4.valley.summary.lines[0]"],
+  "id.reflect":["מראה מחזירה את האור באותה זווית שבה הוא פגע בה.","OLD:p3.idea.text"],
+  "id.moves":["השמש זזה, ולכן המראה צריכה לעקוב אחריה.","V3~:p4.practice.qs[0].ok"],
+  "id.returns":["יש מי שמפיק אור, ויש מי שרק מחזיר אותו.","OLD:p1.idea.text"],
+
+  /* day end, late, end */
+  "late.1":["השמש עזבה את מדף המראות. היום כבר אי אפשר להאיר את הכיכר.","D"],
+  "late.go":["להמשיך לחקור עד 15:00","D"],
+  "late.end":["לסיים את היום","D"],
+  "late.info":["היום כבר אי אפשר להאיר את הכיכר. אפשר עוד לאסוף רעיונות למחר.","D"],
+  "end.day":["השמש ירדה מאחורי הרכס, והכיכר נשארה בצל.","D"],
+  "end.new":["הבוקר עוד לא ידענו, ועכשיו כן:","D"],
+  "end.none":["היום לא נוסף רעיון ליומן. מחר שווה לנסות מקום אחר.","D"],
+  "end.tomorrow":["מחר מתחילים שוב מהבית. הדברים חוזרים למקומם, והיומן נשאר.","D"],
+  "end.go":["יום חדש","D"],
+  "fin.title":["הדרך שלנו","D"],
+  "fin.days":["ימים עד שהכיכר הוארה:","D"],
+  "fin.day":["יום {n}:","D"],
+  "fin.took":["לקחנו:","D"],
+  "fin.left":["ראינו ולא לקחנו:","D"],
+  "fin.skipped":["מקומות שלא היינו בהם:","D"],
+  "fin.nothing":["כלום","D"],
+  "fin.real":["כמאה שנה אחרי הרעיון הראשון הוצבו על ההר הצפוני שלוש מראות גדולות. מנוע מסובב אותן אחרי השמש, והן מחזירות את אורה אל הכיכר.","V3:p4.real.beats[2].t"],
+  "fin.journal":["לפתוח את היומן","D"]
+};
+
+/* =====================================================================
+   WORLD DATA
+   ===================================================================== */
+/* d = metres north of the south crest, h = metres above the valley floor */
+const PLACES={
+  home:  {x:735,y:415,d:1440,h:0},
+  square:{x:500,y:352,d:1700,h:0},
+  cellar:{x:340,y:415,d:1440,h:0},
+  vemork:{x:105,y:350,d:1700,h:0},
+  cable: {x:235,y:100,d:2750,h:562.5},
+  ledge: {x:520,y:136,d:2600,h:450},
+  ridge: {x:640,y:735,sun:true}
+};
+const ORDER=['home','square','cellar','vemork','cable','ledge','ridge'];
+const EDGES=[['home','square',5],['home','cellar',10],['square','cellar',5],['square','vemork',25],['cellar','vemork',20],
+  ['square','cable',40],['vemork','cable',40],['cable','ledge',20],['square','ridge',50],['home','ridge',50]];
+const THINGS={mirror:'home',torch:'home',scraper:'home',cloth:'cellar',lens:'vemork',wrench:'plumber'};
+const IDEAS=['straight','blocks','reflect','moves','returns'];
+const IDEA_PLACES={straight:3,blocks:3,reflect:2,moves:3,returns:3};
+const DAY0=540, DAY_END=900;
+
+const ICON={
+  home:'<path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>',
+  square:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/>',
+  cellar:'<path d="M3 6h9a6 6 0 0 1 6 6v9M3 11h8a2 2 0 0 1 2 2v8"/>',
+  vemork:'<path d="M3 20V10l6 4v-4l6 4V5h4v15z"/>',
+  cable:'<path d="M2 5l20-3M12 4v4M6 8h12v9H6zM6 12h12"/>',
+  ledge:'<path d="M7 3h10v13H7zM12 16v5M8 21h8M10 6l4 4"/>',
+  ridge:'<path d="M2 20l7-12 4 6 3-4 6 10z"/>',
+  mirror:'<circle cx="12" cy="9" r="6"/><path d="M12 15v7M9 7l3 3"/>',
+  torch:'<path d="M8 3h8l-2 6v12h-4V9zM10 13h4"/>',
+  scraper:'<path d="M5 4h14l-2 6H7zM12 10v11"/>',
+  cloth:'<path d="M4 5h16v11l-4 3-4-3-4 3-4-3z"/>',
+  lens:'<circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/>',
+  wrench:'<path d="M15 4a5 5 0 0 0-4 7l-7 7 2 2 7-7a5 5 0 0 0 7-4l-3 2-2-2z"/>',
+  journal:'<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 8h6M9 12h6"/>',
+  person:'<circle cx="12" cy="7" r="3"/><path d="M6 21v-4a6 6 0 0 1 12 0v4"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  bag:'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',
+  loop:'<path d="M4 12a8 8 0 0 1 14-5l2-2v6h-6l2-2a5 5 0 1 0 1 6"/>',
+  left:'<path d="M9 4L4 9l5 5M4 9h9a6 6 0 0 1 6 6v4"/>',
+  right:'<path d="M15 4l5 5-5 5M20 9h-9a6 6 0 0 0-6 6v4"/>'
+};
+
+/* =====================================================================
+   SUN: real geometry, kept simple.
+   Rjukan, latitude 59.88 N, late January (the sun 20 degrees south of the equator).
+   The valley runs east to west and is the same all along, so the ridge's shadow edge
+   is a straight east-west line on the map. A point is in the sun when it stands
+   higher than the line from the sun over the crest (800 m above the valley floor).
+   One map liberty: the sun's east-west swing is drawn at 0.72 of the real angle so it
+   stays on the map; the mirror follows the law of reflection exactly in the map plane.
+   ===================================================================== */
+const RAD=Math.PI/180, LAT=59.88*RAD, DEC=-20*RAD, AZK=0.72;
+const RIDGE_H=800, WALL_D=2000, WALL_K=0.75;
+function sunAt(min){
+  const H=(min/60-12)*15*RAD;
+  const up=Math.sin(LAT)*Math.sin(DEC)+Math.cos(LAT)*Math.cos(DEC)*Math.cos(H);
+  const south=Math.cos(DEC)*Math.cos(H)*Math.sin(LAT)-Math.sin(DEC)*Math.cos(LAT);
+  const west=Math.cos(DEC)*Math.sin(H);
+  return {up,tp:up/south,am:Math.atan2(west,south)*AZK};
+}
+function litAt(id,min){const p=PLACES[id],s=sunAt(min);if(s.up<=0)return false;if(p.sun)return true;return p.h>RIDGE_H-p.d*s.tp;}
+function edgeD(min){const s=sunAt(min);return (RIDGE_H+WALL_D*WALL_K)/(WALL_K+Math.max(s.tp,0));}
+const yOfD=d=>760-0.24*d;
+const TRACK_Y=900, LX=PLACES.ledge.x, LY=PLACES.ledge.y, SQX=PLACES.square.x, SQY=PLACES.square.y;
+const sunX=min=>LX-(TRACK_Y-LY)*Math.tan(sunAt(min).am);
+let LIT_FROM=0,LIT_TO=0;
+for(let m=DAY0;m<=DAY_END;m+=5){if(litAt('ledge',m)){if(!LIT_FROM)LIT_FROM=m;LIT_TO=m;}}
+const TARGET=Math.atan2(SQX-LX,SQY-LY);
+const needYaw=min=>(TARGET-sunAt(min).am)/2/RAD;
+function landing(min,yaw){const r=2*yaw*RAD+sunAt(min).am;if(Math.cos(r)<0.25)return {x:LX+Math.sin(r)*520,y:LY+Math.cos(r)*520,far:true};return {x:LX+(SQY-LY)*Math.tan(r),y:SQY,far:false};}
+const HIT_R=14;
+
+/* travel minutes: shortest way along the roads, the cable car and the paths */
+const DIST={};ORDER.forEach(a=>{DIST[a]={};ORDER.forEach(b=>DIST[a][b]=a===b?0:1e9);});
+EDGES.forEach(([a,b,m])=>{DIST[a][b]=m;DIST[b][a]=m;});
+ORDER.forEach(k=>ORDER.forEach(i=>ORDER.forEach(j=>{if(DIST[i][k]+DIST[k][j]<DIST[i][j])DIST[i][j]=DIST[i][k]+DIST[k][j];})));
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+const $=id=>document.getElementById(id);
+const DR=location.hash==='#drafts';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches||location.hash==='#fast'||!window.gsap;
+function h(k,v){const e=T[k];if(!e){console.error('missing text '+k);return k;}let s=e[0];if(v)for(const a in v)s=s.replace('{'+a+'}',v[a]);return DR&&e[1]==='D'?'<span class="dr">'+s+'</span>':s;}
+const plain=(k,v)=>{const e=T[k];let s=e?e[0]:k;if(v)for(const a in v)s=s.replace('{'+a+'}',v[a]);return s;};
+const svgI=(k,cls)=>'<svg viewBox="0 0 24 24" aria-hidden="true"'+(cls?' class="'+cls+'"':'')+'>'+ICON[k]+'</svg>';
+const fmt=min=>{const m=Math.floor(min+1e-6);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0');};
+const dur=min=>{const m=Math.max(0,Math.round(min));return Math.floor(m/60)+':'+String(m%60).padStart(2,'0');};
+
+let S, busy=false, mode='intro', shownT=DAY0, guard=0;
+const arm=()=>{guard=performance.now()+350;};
+function freshDay(){return {t:DAY0,at:'home',bag:[],loc:Object.assign({},THINGS),late:false,newToday:[],m:{open:false,clean:false,loose:false,yaw:-20,shown:false,frost:false,hit:false,motor:false}};}
+function fresh(){S=Object.assign({day:1,ideas:{},notes:{},thingWhy:{},took:[],seen:[],visited:['home'],routes:[['home']],films:[],won:false},freshDay());}
+const knows=id=>!!S.ideas[id];
+const inBag=k=>S.bag.includes(k);
+function gain(id){if(S.ideas[id])return false;S.ideas[id]={day:S.day,at:S.at,why:null};S.newToday.push(id);toast(plain('saved'));hud();return true;}
+function note(thing,key){S.notes[thing]=key;}
+const plumberAt=()=>S.t<690?'cellar':S.t<780?'square':null;
+const operatorHere=()=>S.t<780;
+
+/* =====================================================================
+   MAP
+   ===================================================================== */
+const map=$('map');
+function buildMap(){
+  let s='';
+  s+='<rect width="1000" height="960" fill="#eaf1f7"/>';
+  s+='<rect y="0" width="1000" height="280" fill="#fbf4d9"/>';           /* north wall, the sunny side */
+  s+='<rect y="280" width="1000" height="168" fill="#dbe6f0"/>';         /* valley floor */
+  s+='<rect y="448" width="1000" height="312" fill="#e9f0f6"/>';         /* south slope */
+  s+='<rect y="760" width="1000" height="200" fill="#bfe0f5"/>';         /* beyond the crest: open sky side */
+  for(const y of [40,95,150,205,255, 480,535,590,645,700]){let d='M0 '+y;for(let x=0;x<=1000;x+=50)d+=' Q'+(x+25)+' '+(y+(x/50%2?9:-9))+' '+(x+50)+' '+y;s+='<path d="'+d+'" fill="none" stroke="#c3d1df" stroke-width="3" opacity=".45"/>';}
+  s+='<path d="M0 372 Q160 392 330 368 T640 372 T1000 360" fill="none" stroke="#00aeef" stroke-width="9" opacity=".55" stroke-linecap="round"/>';
+  for(const [x,y] of [[560,330],[610,372],[430,330],[665,410],[800,400],[275,390],[420,418],[590,420]])s+='<rect x="'+x+'" y="'+y+'" width="26" height="20" rx="3" fill="#b03a3a" opacity=".75"/>';
+  s+='<line x1="235" y1="330" x2="235" y2="100" stroke="#17365e" stroke-width="4" stroke-dasharray="4 10"/>';
+  s+='<line x1="235" y1="330" x2="500" y2="352" stroke="#17365e" stroke-width="4" stroke-dasharray="2 12" opacity=".5"/>';
+  let pk='0,790 ';for(let x=0;x<=1000;x+=40)pk+=x+','+(x/40%2?742:772)+' ';pk+='1000,790';
+  s+='<rect id="shadow" x="0" width="1000" y="100" height="660" fill="#17365e" opacity=".3"/>';
+  s+='<line id="edge" x1="0" x2="1000" y1="100" y2="100" stroke="#17365e" stroke-width="3" stroke-dasharray="14 10" opacity=".7"/>';
+  s+='<polygon points="'+pk+'" fill="#4c6886"/><polyline points="'+pk.replace('0,790 ','').replace(' 1000,790','')+'" fill="none" stroke="#eef3f8" stroke-width="7" stroke-linejoin="round"/>';
+  s+='<line id="ray" stroke="#f6c445" stroke-width="7" stroke-linecap="round" opacity=".9"/>';
+  s+='<circle id="block" r="11" fill="#17365e" stroke="#f6c445" stroke-width="5"/>';
+  s+='<line x1="60" x2="985" y1="'+TRACK_Y+'" y2="'+TRACK_Y+'" stroke="#17365e" stroke-width="4" opacity=".45"/>';
+  s+='<line x1="'+sunX(LIT_TO)+'" x2="'+sunX(LIT_FROM)+'" y1="'+TRACK_Y+'" y2="'+TRACK_Y+'" stroke="#f6c445" stroke-width="16" stroke-linecap="round"/>';
+  for(let hr=9;hr<=15;hr++){const x=sunX(hr*60);s+='<line x1="'+x+'" x2="'+x+'" y1="'+(TRACK_Y-12)+'" y2="'+(TRACK_Y+12)+'" stroke="#17365e" stroke-width="4"/><text class="tick" x="'+x+'" y="'+(TRACK_Y+46)+'" text-anchor="middle">'+hr+'</text>';}
+  const fx=sunX(LIT_TO);s+='<path d="M'+fx+' '+(TRACK_Y+12)+'V'+(TRACK_Y-46)+'h34l-10 11 10 11h-34" fill="#17365e" stroke="#17365e" stroke-width="4" stroke-linejoin="round"/><text class="flagname" x="'+(fx-14)+'" y="'+(TRACK_Y-22)+'" text-anchor="start">'+plain('tick.leave')+'</text>';
+  s+='<polyline id="trail" fill="none" stroke="#00aeef" stroke-width="6" stroke-dasharray="3 12" stroke-linecap="round" opacity=".9"/>';
+  s+='<g id="routes"></g>';
+  s+='<g id="beams"><line id="rin" stroke="#ffe59a" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 8"/><g id="fan"></g><line id="rout" stroke="#f6c445" stroke-width="7" stroke-linecap="round"/><circle id="ring" cx="'+SQX+'" cy="'+SQY+'" r="17" fill="none" stroke="#f6c445" stroke-width="5" stroke-dasharray="6 6"/><circle id="spot" r="11" fill="#f6c445" stroke="#17365e" stroke-width="3"/><line id="mir" stroke="#00aeef" stroke-width="11" stroke-linecap="round"/><text class="aimname" x="'+SQX+'" y="'+(SQY+52)+'" text-anchor="middle">'+plain('p.square.s')+'</text><text class="aimname" x="'+LX+'" y="'+(LY-46)+'" text-anchor="middle">'+plain('p.ledge.s')+'</text></g>';
+  s+='<circle id="glow" cx="'+SQX+'" cy="'+SQY+'" r="84" fill="#f6c445" opacity="0"/>';
+  s+='<g id="places">';
+  ORDER.forEach(id=>{const p=PLACES[id],bx=p.x<200?p.x+15:p.x-125;
+    s+='<g class="place" data-place="'+id+'" tabindex="0" role="button"><rect class="hit" x="'+(p.x-70)+'" y="'+(p.y-70)+'" width="140" height="140" fill="transparent"/><circle class="disc" cx="'+p.x+'" cy="'+p.y+'" r="56"/><g class="icon" transform="translate('+(p.x-36)+' '+(p.y-36)+') scale(3)">'+ICON[id]+'</g><text class="name" x="'+p.x+'" y="'+(p.y+100)+'" text-anchor="middle">'+plain('p.'+id+'.s')+'</text><g class="badge"><rect x="'+bx+'" y="'+(p.y-84)+'" width="110" height="46" rx="23" fill="#17365e" stroke="#fff" stroke-width="4"/><text class="cost" x="'+(bx+55)+'" y="'+(p.y-49)+'" text-anchor="middle"></text></g></g>';});
+  s+='</g><g id="people"></g>';
+  s+='<g id="token"><circle r="27" fill="#b0bc22" stroke="#17365e" stroke-width="5"/><g transform="translate(-18 -19) scale(1.5)" fill="none" stroke="#17365e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+ICON.person+'</g></g>';
+  s+='<g id="sun"><circle r="46" fill="#f6c445" opacity=".3"/><circle r="25" fill="#f6c445" stroke="#fff" stroke-width="5"/></g>';
+  map.innerHTML=s;map.setAttribute('aria-label',plain('map.aria'));
+  map.querySelectorAll('.place').forEach(g=>{const go=()=>travel(g.dataset.place);g.addEventListener('click',go);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});});
+}
+const tokenPos=id=>({x:PLACES[id].x+62,y:PLACES[id].y+44});
+function setToken(x,y){$('token').setAttribute('transform','translate('+x+' '+y+')');}
+function drawTime(t){
+  shownT=t;const s=sunAt(t),sx=sunX(t);
+  $('sun').setAttribute('transform','translate('+sx+' '+TRACK_Y+')');
+  const ey=yOfD(edgeD(t));
+  $('shadow').setAttribute('y',ey);$('shadow').setAttribute('height',Math.max(0,760-ey));
+  $('edge').setAttribute('y1',ey);$('edge').setAttribute('y2',ey);
+  const lit=litAt('ledge',t),ray=$('ray'),bl=$('block');
+  ray.setAttribute('x1',sx);ray.setAttribute('y1',TRACK_Y);
+  if(lit){ray.setAttribute('x2',LX);ray.setAttribute('y2',LY);bl.setAttribute('opacity',0);}
+  else{const k=(TRACK_Y-764)/(TRACK_Y-LY);const bx=sx+(LX-sx)*k;ray.setAttribute('x2',bx);ray.setAttribute('y2',764);bl.setAttribute('cx',bx);bl.setAttribute('cy',764);bl.setAttribute('opacity',1);}
+  ORDER.forEach(id=>map.querySelector('[data-place="'+id+'"]').classList.toggle('lit',litAt(id,t)));
+  $('timeV').textContent=fmt(t);
+  $('leftV').innerHTML=S.won?'':t<=LIT_TO?(LIT_TO-t>=60?h('left',{t:dur(LIT_TO-t)}):h('left.min',{n:Math.round(LIT_TO-t)})):'<span class="late">'+h('left.late')+'</span>';
+  drawBeams(t);
+}
+function drawBeams(t){
+  const m=S.m,on=S.at==='ledge'&&(mode==='aim'||m.shown||m.motor)||S.won;
+  $('beams').setAttribute('opacity',on?1:0);if(!on){$('glow').setAttribute('opacity',0);return;}
+  if(m.motor)m.yaw=needYaw(t);
+  const a=m.yaw*RAD,ax=Math.cos(a)*36,ay=-Math.sin(a)*36;
+  $('mir').setAttribute('x1',LX-ax);$('mir').setAttribute('y1',LY-ay);$('mir').setAttribute('x2',LX+ax);$('mir').setAttribute('y2',LY+ay);
+  const lit=litAt('ledge',t),am=sunAt(t).am,rin=$('rin');
+  rin.setAttribute('opacity',lit?1:0);rin.setAttribute('x1',LX-Math.sin(am)*900);rin.setAttribute('y1',LY+Math.cos(am)*900);rin.setAttribute('x2',LX);rin.setAttribute('y2',LY);
+  const show=lit&&(m.shown||m.motor),L=landing(t,m.yaw);
+  $('rout').setAttribute('opacity',show&&!m.frost?1:0);$('spot').setAttribute('opacity',show&&!m.frost&&!L.far?1:0);
+  $('rout').setAttribute('x1',LX);$('rout').setAttribute('y1',LY);$('rout').setAttribute('x2',L.x);$('rout').setAttribute('y2',L.y);
+  $('spot').setAttribute('cx',L.x);$('spot').setAttribute('cy',L.y);
+  const onSq=m.motor||S.won||(show&&!m.frost&&!L.far&&Math.abs(L.x-SQX)<=HIT_R);if(!onSq||reduce)$('glow').setAttribute('opacity',onSq?.55:0);
+  let f='';if(show&&m.frost){for(let i=-3;i<=3;i++){const r=i*0.42;f+='<line x1="'+LX+'" y1="'+LY+'" x2="'+(LX+Math.sin(r)*70)+'" y2="'+(LY+Math.cos(r)*70)+'" stroke="#f6c445" stroke-width="4" stroke-linecap="round" opacity=".7"/>';}}
+  $('fan').innerHTML=f;
+}
+function drawPlaces(){
+  ORDER.forEach(id=>{const g=map.querySelector('[data-place="'+id+'"]');const here=id===S.at;g.classList.toggle('here',here);
+    g.querySelector('.badge').style.display=here?'none':'';g.querySelector('.cost').textContent=here?'':plain('min',{n:DIST[S.at][id]});
+    g.setAttribute('aria-label',plain('p.'+id)+(here?'':', '+plain('min',{n:DIST[S.at][id]})));});
+  let p='';const dot=(id,c,ic)=>{const q=PLACES[id];p+='<g transform="translate('+(q.x-64)+' '+(q.y+46)+')"><circle r="21" fill="'+c+'" stroke="#fff" stroke-width="4"/><g transform="translate(-13 -13) scale(1.1)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+ICON[ic]+'</g></g>';};
+  const pl=plumberAt();if(pl)dot(pl,'#d9772b','wrench');if(operatorHere())dot('cable','#7a4fb5','person');
+  $('people').innerHTML=p;
+  const r=S.routes[S.routes.length-1];$('trail').setAttribute('points',r.map(id=>PLACES[id].x+','+PLACES[id].y).join(' '));
+}
+function zoom(on){map.classList.toggle('aiming',!!on);const v=on?'280 60 480 461':'0 0 1000 960';if(reduce){map.setAttribute('viewBox',v);return;}gsap.to(map,{attr:{viewBox:v},duration:.6,ease:'power2.inOut'});}
+function lockMap(on){map.classList.toggle('locked',on);}
+
+/* =====================================================================
+   TIME
+   ===================================================================== */
+function spend(min,then){
+  if(min<=0){then&&then();return;}
+  busy=true;const o={t:S.t},to=S.t+min;
+  const fin=()=>{S.t=to;drawTime(to);drawPlaces();busy=false;then&&then();};
+  if(reduce){fin();return;}
+  gsap.to(o,{t:to,duration:Math.min(1.6,.5+min/45),ease:'power1.inOut',onUpdate:()=>drawTime(o.t),onComplete:fin});
+}
+function travel(to){
+  if(busy||mode!=='hub'||to===S.at||S.won)return;
+  const from=S.at,cost=DIST[from][to],a=tokenPos(from),b=tokenPos(to);
+  panelHTML('<p class="who">'+h('p.'+to)+'</p>');lockMap(true);
+  S.m.shown=false;S.m.hit=false;
+  if(!reduce){const o={x:a.x,y:a.y};gsap.to(o,{x:b.x,y:b.y,duration:Math.min(1.6,.5+cost/45),ease:'power1.inOut',onUpdate:()=>setToken(o.x,o.y)});}
+  spend(cost,()=>{S.at=to;setToken(b.x,b.y);S.routes[S.routes.length-1].push(to);if(!S.visited.includes(to))S.visited.push(to);hub();});
+}
+
+/* =====================================================================
+   PANEL: cards
+   ===================================================================== */
+function panelHTML(html){$('panel').innerHTML=html;}
+function btnHTML(b,i){const c=b.cost===undefined?'':'<span class="c">'+(b.cost?h('min',{n:b.cost}):h('free'))+'</span>';
+  return '<button type="button" class="btn'+(b.cls?' '+b.cls:'')+'" data-i="'+i+'"'+(b.id?' data-act="'+b.id+'"':'')+(b.ok!==undefined?' data-ok="'+(b.ok?1:0)+'"':'')+'><span>'+b.l+'</span>'+(b.known?'<span class="k">'+h('inJournal')+'</span>':'')+c+'</button>';}
+function wire(root,btns){root.querySelectorAll('button[data-i]').forEach(el=>{el.onclick=()=>{if(busy||performance.now()<guard)return;btns[+el.dataset.i].f();};});}
+function card(o){
+  mode='card';lockMap(true);
+  let s='';if(o.tag)s+='<div class="tag">'+o.tag+'</div>';if(o.who)s+='<div class="who">'+o.who+'</div>';
+  if(o.art)s+=o.art;if(o.text)s+='<p class="txt">'+o.text+'</p>';if(o.extra)s+=o.extra;
+  s+='<div class="acts">'+o.btns.map(btnHTML).join('')+'</div>';
+  panelHTML(s);wire($('panel'),o.btns);arm();
+  if(!reduce)gsap.fromTo('#panel',{y:14,opacity:.4},{y:0,opacity:1,duration:.3,ease:'power2.out'});
+}
+function seq(cards,then){let i=0;(function nx(){if(i>=cards.length){then();return;}const c=cards[i++];card(Object.assign({},c,{btns:[{l:h('next'),f:nx}]}));})();}
+/* a question; whatever the answer, the world answers and the play goes on */
+function ask(o){card({tag:o.tag===false?'':(o.tag||h('guessTag')),who:o.who,art:o.art,text:o.q,btns:o.options.map(op=>({l:h(op[0]),ok:!!op[1],cls:'alt',f:()=>o.then(!!op[1])}))});}
+function ideaLine(id,isNew){return isNew?'<p class="info"><b>'+h('newIdea')+'</b> '+h('id.'+id)+'</p>':'';}
+const WHY={blocks:['thor.q',[['thor.o1'],['thor.o2',1],['thor.o3']]],reflect:['ref.q',[['ref.o1'],['ref.o2',1],['ref.o3']]],moves:['mot.q',[['mot.o1'],['mot.o2'],['mot.o3',1]]],scraper:['scr.q',[['scr.o1'],['scr.o2'],['scr.o3',1]]],wrench:['wr.q',[['wr.o1',1],['wr.o2'],['wr.o3']]]};
+function why(id,then,noKey){const W=WHY[id];card({tag:h('whyTag'),text:h(W[0]),btns:W[1].map(op=>({l:h(op[0]),ok:!!op[1],cls:'alt',f:()=>{const ok=!!op[1];card({who:h('thor'),text:h(ok?'why.ok':(noKey||'why.no')),btns:[{l:h('next'),f:()=>then(ok)}]});}}))});}
+
+/* =====================================================================
+   PLACE PANEL
+   ===================================================================== */
+function hub(){
+  mode='hub';
+  if(S.won){finish();return;}
+  if(S.t>=DAY_END){endDay();return;}
+  if(S.t>LIT_TO&&!S.late){S.late=true;S.m.shown=false;S.m.hit=false;zoom(false);card({who:h('thor'),text:h('late.1'),btns:[{l:h('late.go'),id:'late-go',f:hub},{l:h('late.end'),id:'late-end',cls:'alt',f:endDay}]});return;}
+  zoom(false);lockMap(false);drawTime(S.t);drawPlaces();hud();
+  const p=S.at,lit=litAt(p,S.t),acts=actionsHere();
+  let s='<div class="ptitle"><h2>'+h('p.'+p)+'</h2><span class="chip'+(lit?' sunny':'')+'">'+h(lit?'here.sun':'here.shade')+'</span></div><p class="desc">'+h('p.'+p+'.d')+'</p>';
+  const btns=[];let list='';
+  acts.forEach(a=>{if(a.info){list+='<p class="info">'+h(a.info)+'</p>';return;}btns.push({l:h(a.key),cost:a.cost,id:a.id,known:a.idea&&knows(a.idea),cls:a.cls,f:a.f});list+=btnHTML(btns[btns.length-1],btns.length-1);});
+  if(S.late){list='<p class="info">'+h('late.info')+'</p>'+list;btns.push({l:h('late.end'),cost:0,id:'end-day',cls:'alt',f:endDay});list+=btnHTML(btns[btns.length-1],btns.length-1);}
+  s+='<div class="acts">'+list+'</div>';
+  const here=Object.keys(S.loc).filter(k=>S.loc[k]===p);
+  if(here.length){s+='<div class="tag">'+h('things.here')+'</div>';here.forEach(k=>{if(!S.seen.includes(k))S.seen.push(k);s+='<div class="thing">'+svgI(k)+'<div><div class="n">'+h('t.'+k)+'</div><div class="d">'+h(S.loc[k]!==THINGS[k]&&T['t.'+k+'.b']?'t.'+k+'.b':'t.'+k+'.d')+'</div></div><button type="button" class="btn go" data-take="'+k+'"><span>'+h('take')+'</span></button></div>';});}
+  panelHTML(s);wire($('panel'),btns);
+  $('panel').querySelectorAll('[data-take]').forEach(el=>el.onclick=()=>{if(!busy)take(el.dataset.take,hub);});
+}
+function actionsHere(){
+  const p=S.at,t=S.t,A=[],add=(id,key,cost,f,o)=>A.push(Object.assign({id,key,cost,f},o||{})),info=k=>A.push({info:k});
+  if(p==='home'){if(t<600)add('moon','a.moon',5,doMoon,{idea:'returns'});else info('i.moonGone');}
+  if(p==='cellar'||p==='square'){
+    if(plumberAt()===p){info('i.plumberHere');if(S.loc.wrench==='plumber')add('tool','a.tool',10,doTool);add('pipeAsk','a.pipeAsk',10,doPipeAsk,{idea:'reflect'});}
+    else if(p==='cellar')info(t<780?'i.plumberNoon':'i.plumberHome');
+    else if(t>=780)info('i.plumberHome');
+  }
+  if(p==='cellar')add('pipe','a.pipe',inBag('torch')?5:0,doPipe,{idea:'straight'});
+  if(p==='square')add('peaks','a.peaks',5,doPeaks,{idea:'blocks'});
+  if(p==='vemork'){info('i.films');if(t<690)add('filmA','a.filmA',20,doFilmA,{idea:'straight'});else add('filmB','a.filmB',20,doFilmB,{idea:'moves'});}
+  if(p==='cable'){add('look','a.look',5,doLook,{idea:'blocks'});if(operatorHere()){info('i.operatorHere');add('operator','a.operator',10,doOperator,{idea:'moves'});}else info('i.operatorGone');}
+  if(p==='ridge'){add('side','a.side',5,doSide,{idea:'blocks'});add('bend','a.bend',5,doBend,{idea:'straight'});}
+  if(p==='ledge'){
+    const m=S.m;
+    if(!m.open)add('thor','a.thor',5,doThor);
+    add('check','a.check',5,doCheck,{idea:'returns'});
+    if(m.open){
+      if(!m.clean){if(inBag('scraper'))add('scrape','a.scrape',5,()=>doClean(true));else add('wipe','a.wipe',30,()=>doClean(false));}
+      if(!m.loose&&inBag('wrench'))add('loosen','a.loosen',5,doLoosen);
+      if(m.hit&&knows('moves'))add('motor','a.motor',5,doMotor,{cls:'go'});
+      add('aim','a.aim',0,aimPanel,{cls:m.hit?'alt':'go'});
+    }
+  }
+  return A;
+}
+
+/* ---- encounters ---- */
+function doMoon(){spend(5,()=>seq([{art:artMoon(),text:h('moon.1')}],()=>ask({tag:false,q:h('moon.q'),options:[['moon.o1'],['moon.o2',1],['moon.o3']],then:ok=>{const n=gain('returns');card({text:h(ok?'moon.ok':'moon.no'),extra:ideaLine('returns',n),btns:[{l:h('next'),f:hub}]});}})));}
+function doTool(){spend(10,()=>seq([{who:h('who.plumber'),text:h('pl.1')},{who:h('who.plumber'),text:h('pl.2')}],()=>{if(!S.seen.includes('wrench'))S.seen.push('wrench');card({who:h('who.plumber'),text:h('pl.lend'),btns:[{l:h('pl.take'),id:'take-wrench',cls:'go',f:()=>take('wrench',hub)},{l:h('bag.keep'),cls:'alt',f:hub}]});}));}
+function doPipeAsk(){spend(10,()=>ask({tag:false,who:h('who.plumber'),art:artPipe(false),q:h('pl.q'),options:[['pl.o1'],['pl.o2',1],['pl.o3']],then:ok=>{const n=gain('reflect');card({who:h('who.plumber'),art:artPipe(true),text:h(ok?'pl.ok':'pl.no'),extra:ideaLine('reflect',n),btns:[{l:h('next'),f:hub}]});}}));}
+function doPipe(){
+  if(!inBag('torch')){seq([{who:h('thor'),text:h('pipe.dark1')},{who:h('thor'),text:h('pipe.dark2')}],hub);return;}
+  spend(5,()=>ask({art:artPipe(false),q:h('pipe.q'),options:[['pipe.o1'],['pipe.o2',1]],then:()=>{const n=gain('straight');card({art:artPipe(false,true),text:h('pipe.res'),extra:ideaLine('straight',n),btns:[{l:h('next'),f:hub}]});}}));
+}
+function doPeaks(){spend(5,()=>seq([{text:h('peaks.1')}],()=>ask({tag:false,q:h('peaks.q'),options:[['peaks.o1'],['peaks.o2'],['peaks.o3',1]],then:ok=>{const n=gain('blocks');card({art:artSide(S.t),text:h(ok?'peaks.ok':'peaks.no'),extra:ideaLine('blocks',n),btns:[{l:h('next'),f:hub}]});}})));}
+function film(title,art,lines,idea){if(!S.films.includes(title))S.films.push(title);let i=0;(function nx(){if(i>=lines.length){hub();return;}const last=i===lines.length-1,n=last?gain(idea):false;card({art:'<div class="film"><div class="ft">'+h(title)+'</div>'+art+'</div>',text:h(lines[i++]),extra:ideaLine(idea,n),btns:[{l:h('next'),f:nx}]});})();}
+function doFilmA(){spend(20,()=>film('filmA.t',artSide(720,true),['filmA.1','filmA.2'],'straight'));}
+function doFilmB(){spend(20,()=>film('filmB.t',artTrack(),['filmB.1','filmB.2'],'moves'));}
+function doLook(){spend(5,()=>{if(!litAt('cable',S.t)){card({text:h('look.shade'),btns:[{l:h('next'),f:hub}]});return;}const n=gain('blocks');seq([{art:artSide(S.t),text:h('look.sun1')}],()=>card({text:h('look.sun2'),extra:ideaLine('blocks',n),btns:[{l:h('next'),f:hub}]}));});}
+function doOperator(){spend(10,()=>{const n=gain('moves');card({who:h('who.operator'),text:h('op.1'),extra:ideaLine('moves',n),btns:[{l:h('next'),f:hub}]});});}
+function doSide(){spend(5,()=>seq([{art:artSide(S.t),text:h('side.1')}],()=>ask({q:h('side.q'),options:[['side.o1'],['side.o2',1],['side.o3']],then:()=>{const n=gain('blocks');card({art:artSide(S.t),text:h('side.res'),extra:ideaLine('blocks',n),btns:[{l:h('next'),f:hub}]});}})));}
+function doBend(){spend(5,()=>ask({tag:false,art:artSide(S.t),q:h('bend.q'),options:[['bend.o1'],['bend.o2',1]],then:ok=>{const n=gain('straight');card({art:artSide(S.t,true),text:h(ok?'bend.ok':'bend.no'),extra:ideaLine('straight',n),btns:[{l:h('next'),f:hub}]});}}));}
+
+/* ---- the bag ---- */
+function take(k,then){
+  const put=()=>{S.bag.push(k);S.loc[k]='bag';if(!S.took.includes(k))S.took.push(k);hud();then();};
+  if(S.bag.length<3){put();return;}
+  card({text:h('bag.full'),btns:S.bag.map(b=>({l:h('t.'+b),cls:'alt',id:'swap-'+b,f:()=>{S.bag=S.bag.filter(x=>x!==b);S.loc[b]=S.at;put();}})).concat([{l:h('bag.keep'),id:'swap-none',f:then}])});
+}
+function thingCard(k){
+  if(busy||mode!=='hub')return;
+  card({who:h('t.'+k),text:h(T['t.'+k+'.b']?'t.'+k+'.b':'t.'+k+'.d'),btns:[{l:h('bag.try'),id:'try',cost:5,f:()=>tryThing(k)},{l:h('bag.leave'),id:'leave',cost:0,cls:'alt',f:()=>{S.bag=S.bag.filter(x=>x!==k);S.loc[k]=S.at;hud();hub();}},{l:h('back'),id:'back',cls:'alt',f:hub}]});
+}
+function tryThing(k){
+  const lit=litAt(S.at,S.t),say=(key,extra)=>card({text:h(key),extra:extra||'',btns:[{l:h('next'),f:hub}]});
+  if(S.at==='ledge'&&S.m.open&&k==='scraper'&&!S.m.clean){doClean(true);return;}
+  if(S.at==='ledge'&&S.m.open&&k==='wrench'&&!S.m.loose){doLoosen();return;}
+  if(S.at==='cellar'&&k==='torch'){doPipe();return;}
+  spend(5,()=>{
+    if(k==='mirror'){
+      if(!lit){const n=gain('returns');say('try.mirror.shade',ideaLine('returns',n));return;}
+      ask({art:artAngle(false),q:h('try.mirror.q'),options:[['try.mirror.o1'],['try.mirror.o2',1],['try.mirror.o3']],then:ok=>{const n=gain('reflect');note('mirror','n.mirror');card({art:artAngle(true),text:h(ok?'try.mirror.ok':'try.mirror.no'),extra:ideaLine('reflect',n),btns:[{l:h('next'),f:()=>say('try.mirror.small')}]});}});
+    }
+    else if(k==='torch'){note('torch','n.torch');say('try.torch');}
+    else if(k==='lens'){note('lens','n.lens');say(lit?'try.lens.sun':'try.lens.shade');}
+    else if(k==='cloth'){note('cloth','n.cloth');say(lit?'try.cloth.sun':'try.cloth.shade');}
+    else if(S.at==='ledge'&&!S.m.open)say('try.asleep');
+    else say(k==='scraper'?'try.scraper':'try.wrench');
+  });
+}
+
+/* ---- the mirror ledge ---- */
+function doThor(){spend(5,thorTalk);}
+function thorTalk(){
+  const miss=['blocks','straight','reflect'].filter(i=>!knows(i));
+  if(miss.length){card({who:h('thor'),text:h('thor.gate'),extra:'<p class="info"><b>'+h('thor.miss')+'</b></p>'+miss.map(i=>'<p class="info">'+h('thor.miss.'+i)+'</p>').join(''),btns:[{l:h('next'),f:hub}]});return;}
+  const open=key=>{S.m.open=true;card({who:h('thor'),text:h(key),btns:[{l:h('next'),f:hub}]});};
+  if(S.ideas.blocks.why==='ok'){open('thor.known');return;}
+  card({who:h('thor'),text:h('thor.gate'),btns:[{l:h('next'),f:()=>why('blocks',ok=>{S.ideas.blocks.why=ok?'ok':'no';open('thor.open');},'thor.no')}]});
+}
+function doCheck(){spend(5,()=>{if(litAt('ledge',S.t)){card({text:h(S.m.hit||S.m.motor?'check.hit':'check.sun'),btns:[{l:h('next'),f:hub}]});return;}const n=gain('returns');card({text:h('check.shade'),extra:ideaLine('returns',n),btns:[{l:h('next'),f:hub}]});});}
+function doClean(tool){
+  spend(tool?5:30,()=>{S.m.clean=true;S.m.frost=false;S.m.shown=false;
+    if(!tool){card({text:h('clean.done'),btns:[{l:h('next'),f:hub}]});return;}
+    if(S.thingWhy.scraper==='ok'){note('scraper','n.scraper.ok');card({text:h('clean.done'),btns:[{l:h('next'),f:hub}]});return;}
+    why('scraper',ok=>{S.thingWhy.scraper=ok?'ok':'no';note('scraper',ok?'n.scraper.ok':'n.scraper.no');card({text:h('clean.done'),btns:[{l:h('next'),f:hub}]});});});
+}
+function doLoosen(){
+  spend(5,()=>{S.m.loose=true;
+    if(S.thingWhy.wrench==='ok'){note('wrench','n.wrench.ok');card({text:h('loose.done'),btns:[{l:h('next'),f:hub}]});return;}
+    why('wrench',ok=>{S.thingWhy.wrench=ok?'ok':'no';note('wrench',ok?'n.wrench.ok':'n.wrench.no');card({text:h('loose.done'),btns:[{l:h('next'),f:hub}]});});});
+}
+function aimPanel(){
+  mode='aim';lockMap(true);zoom(true);const m=S.m,cost=m.loose?5:20;drawBeams(S.t);
+  let s='<div class="who">'+h('p.ledge')+'</div><p class="txt">'+h('aim.how')+'</p>';
+  if(!m.loose)s+='<p class="info">'+h('aim.stiff')+'</p>';
+  s+='<div class="aim"><button type="button" class="round" id="yawL" aria-label="'+plain('aim.left')+'">'+svgI('left')+'</button><input type="range" id="yaw" min="-30" max="30" step="1" value="'+Math.round(m.yaw)+'" aria-label="'+plain('aim.slider')+'"><button type="button" class="round" id="yawR" aria-label="'+plain('aim.right')+'">'+svgI('right')+'</button></div>';
+  const btns=[{l:h('aim.send'),id:'send',cost:cost,cls:'go',f:()=>send(cost)},{l:h('back'),id:'aim-back',cls:'alt',f:hub}];
+  s+='<div class="acts">'+btns.map(btnHTML).join('')+'</div>';panelHTML(s);wire($('panel'),btns);
+  const set=v=>{m.yaw=Math.max(-30,Math.min(30,v));m.shown=false;m.hit=false;$('yaw').value=Math.round(m.yaw);drawBeams(S.t);};
+  $('yaw').oninput=e=>set(+e.target.value);$('yawL').onclick=()=>set(Math.round(m.yaw)-1);$('yawR').onclick=()=>set(Math.round(m.yaw)+1);
+}
+function send(cost){
+  const m=S.m;
+  if(!litAt('ledge',S.t)){card({who:h('thor'),text:h('check.shade'),btns:[{l:h('next'),f:hub}]});return;}
+  spend(cost,()=>{
+    if(S.t>LIT_TO){hub();return;}
+    m.shown=true;m.frost=!m.clean;m.hit=false;
+    if(m.frost){drawBeams(S.t);card({text:h('aim.frost'),btns:[{l:h('next'),f:hub}]});return;}
+    const L=landing(S.t,m.yaw);
+    if(L.far||Math.abs(L.x-SQX)>HIT_R){drawBeams(S.t);card({text:h(L.far||Math.abs(L.x-SQX)>90?'aim.far':'aim.miss'),btns:[{l:h('next'),f:aimPanel}]});return;}
+    m.yaw=needYaw(S.t);m.hit=true;drawBeams(S.t);pulse();
+    const after=()=>{
+      if(knows('moves')){card({who:h('thor'),text:h('aim.hand'),btns:[{l:h('a.motor'),id:'motor',cost:5,cls:'go',f:doMotor},{l:h('back'),cls:'alt',f:hub}]});return;}
+      card({who:h('thor'),text:h('aim.time'),btns:[{l:h('aim.wait'),id:'wait',cost:40,f:()=>spend(40,()=>{m.hit=false;const n=gain('moves');if(S.t>LIT_TO){card({text:h('aim.dark'),extra:ideaLine('moves',n),btns:[{l:h('next'),f:hub}]});return;}card({text:h('aim.lost'),extra:ideaLine('moves',n),btns:[{l:h('next'),f:()=>card({who:h('thor'),text:h('aim.lost2'),btns:[{l:h('next'),f:aimPanel}]})}]});})},{l:h('a.motor'),id:'motor',cost:5,cls:'alt',f:doMotor}]});
+    };
+    card({text:h('aim.hit'),btns:[{l:h('next'),f:()=>{const first=gain('reflect');if(S.ideas.reflect.why==='ok'){after();return;}why('reflect',ok=>{S.ideas.reflect.why=ok?'ok':'no';after();});}}]});
+  });
+}
+function doMotor(){
+  const m=S.m;if(!m.hit||!litAt('ledge',S.t)){hub();return;}
+  spend(5,()=>{
+    if(S.t>LIT_TO){hub();return;}
+    m.motor=true;drawBeams(S.t);
+    const done=()=>{S.won=true;pulse();card({who:h('thor'),text:h('win.1'),btns:[{l:h('next'),id:'to-end',cls:'go',f:hub}]});};
+    if(S.ideas.moves&&S.ideas.moves.why==='ok'){done();return;}
+    why('moves',ok=>{if(!S.ideas.moves){S.ideas.moves={day:S.day,at:S.at,why:null,blind:true};S.newToday.push('moves');}if(ok)S.ideas.moves.blind=false;S.ideas.moves.why=ok?'ok':'no';hud();done();});
+  });
+}
+function pulse(){$('glow').setAttribute('opacity',.55);if(!reduce)gsap.fromTo('#glow',{attr:{r:20},opacity:.9},{attr:{r:84},opacity:.55,duration:.8,ease:'power2.out'});}
+
+/* =====================================================================
+   DAY END, END
+   ===================================================================== */
+function endDay(){
+  mode='end';lockMap(true);zoom(false);
+  const news=S.newToday.map(i=>'<li>'+h('id.'+i)+'</li>').join('');
+  sheet('<div class="who">'+h('thor')+'</div><h2>'+h('end.day')+'</h2>'+(news?'<p class="note"><b>'+h('end.new')+'</b></p><ul class="sum" id="newList">'+news+'</ul>':'<p class="note" id="newList">'+h('end.none')+'</p>')+'<p class="note">'+h('end.tomorrow')+'</p>',
+    [{l:h('end.go'),id:'new-day',cls:'go',f:()=>{const keep={day:S.day+1};Object.assign(S,freshDay(),keep);S.routes.push(['home']);closeSheet();const b=tokenPos('home');setToken(b.x,b.y);$('glow').setAttribute('opacity',0);hub();}}]);
+}
+function finish(){
+  mode='fin';lockMap(true);zoom(false);S.m.motor=true;drawTime(S.t);drawPlaces();$('trail').setAttribute('points','');
+  let r='';S.routes.forEach((rt,i)=>{const last=i===S.routes.length-1,off=(i-(S.routes.length-1))*7;
+    r+='<polyline points="'+rt.map(id=>(PLACES[id].x+off)+','+(PLACES[id].y+off)).join(' ')+'" fill="none" stroke="'+(last?'#6f7a10':'#00aeef')+'" stroke-width="'+(last?9:5)+'" stroke-linejoin="round" stroke-linecap="round" opacity="'+(last?.95:.55)+'"'+(last?'':' stroke-dasharray="4 12"')+'/>';
+    if(last){const seen={};rt.forEach((id,n)=>{(seen[id]=seen[id]||[]).push(n+1);});Object.keys(seen).forEach(id=>{r+='<text class="num" x="'+(PLACES[id].x+62)+'" y="'+(PLACES[id].y-40)+'" text-anchor="middle">'+seen[id].join(' · ')+'</text>';});}});
+  $('routes').innerHTML=r;$('token').setAttribute('opacity',0);map.querySelectorAll('.badge').forEach(b=>b.style.display='none');
+  const names=a=>a.length?a.map(k=>plain(k)).join(', '):plain('fin.nothing');
+  let s='<h2>'+h('fin.title')+'</h2><p class="txt">'+h('aim.hit')+'</p><ul class="sum" id="finSum"><li><b>'+h('fin.days')+'</b> '+S.day+'</li>';
+  S.routes.forEach((rt,i)=>{s+='<li><b>'+h('fin.day',{n:i+1})+'</b> '+rt.map(id=>plain('p.'+id+'.s')).join(', ')+'</li>';});
+  s+='<li><b>'+h('fin.took')+'</b> '+names(S.took.map(k=>'t.'+k))+'</li>';
+  s+='<li><b>'+h('fin.left')+'</b> '+names(S.seen.filter(k=>!S.took.includes(k)).map(k=>'t.'+k))+'</li>';
+  const sk=ORDER.filter(id=>!S.visited.includes(id));if(sk.length)s+='<li><b>'+h('fin.skipped')+'</b> '+names(sk.map(id=>'p.'+id))+'</li>';
+  s+='</ul><p class="info">'+h('fin.real')+'</p>';
+  const btns=[{l:h('fin.journal'),id:'fin-journal',cls:'alt',f:journal},{l:h('restart'),id:'fin-restart',cls:'alt',f:restart}];
+  s+='<div class="acts">'+btns.map(btnHTML).join('')+'</div>';panelHTML(s);wire($('panel'),btns);hud();
+}
+function restart(){fresh();closeSheet();$('routes').innerHTML='';$('token').setAttribute('opacity',1);$('glow').setAttribute('opacity',0);const b=tokenPos('home');setToken(b.x,b.y);drawTime(S.t);drawPlaces();hud();intro();}
+
+/* =====================================================================
+   HUD, JOURNAL, OVERLAYS
+   ===================================================================== */
+function hud(){
+  $('dayN').innerHTML=h('day',{n:S.day});
+  let b='';for(let i=0;i<3;i++){const k=S.bag[i];b+=k?'<button type="button" class="slot full" data-bag="'+k+'" aria-label="'+plain('t.'+k)+'">'+svgI(k)+'</button>':'<span class="slot" aria-hidden="true"></span>';}
+  $('bag').innerHTML=b;$('bag').setAttribute('aria-label',plain('bag.aria',{n:S.bag.length}));
+  $('bag').querySelectorAll('[data-bag]').forEach(el=>el.onclick=()=>thingCard(el.dataset.bag));
+  $('jbtn').innerHTML=svgI('journal')+'<span>'+h('j.title')+'</span><b id="jn">'+Object.keys(S.ideas).length+'</b>';
+  $('resetBtn').innerHTML=h('restart');
+}
+function sheet(html,btns){const s=$('sheet');s.innerHTML=html+'<div class="acts">'+btns.map(btnHTML).join('')+'</div>';wire(s,btns);arm();$('overlay').hidden=false;s.scrollTop=0;if(!reduce)gsap.fromTo(s,{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:'power2.out'});}
+function closeSheet(){$('overlay').hidden=true;}
+function journal(){
+  if(busy)return;
+  const retry=id=>'<button type="button" class="btn alt" data-retry="'+id+'"><span>'+h('j.retry')+'</span></button>';
+  let s='<h2>'+h('j.title')+'</h2><div class="tag">'+h('j.ideas')+'</div>';
+  IDEAS.forEach(id=>{const e=S.ideas[id];
+    if(!e){s+='<div class="idea"><div class="s">'+h('j.unknown',{n:IDEA_PLACES[id]})+'</div></div>';return;}
+    s+='<div class="idea known" data-idea="'+id+'">'+(e.blind?'<div class="l">'+h('j.blind')+'</div>':'<div class="l">'+h('id.'+id)+'</div><div class="s">'+h('j.where',{p:plain('p.'+e.at),d:e.day})+'</div>')+
+      (e.blind?'':e.why?'<div class="st">'+h(e.why==='ok'?'j.st.ok':'j.st.no')+'</div>':'<div class="sn">'+h('j.seen')+'</div>')+(e.why==='no'?retry(id):'')+'</div>';});
+  s+='<div class="tag">'+h('j.tried')+'</div>';
+  const ns=Object.keys(S.notes);s+=ns.length?ns.map(k=>'<div class="note" data-note="'+k+'"><span>'+h(S.notes[k])+'</span>'+(S.thingWhy[k]==='no'?retry(k):'')+'</div>').join(''):'<p class="note">'+h('j.none')+'</p>';
+  sheet(s,[{l:h('close'),id:'close',f:closeSheet}]);
+  $('sheet').querySelectorAll('[data-retry]').forEach(el=>el.onclick=()=>{if(performance.now()>=guard)retryWhy(el.dataset.retry);});
+}
+/* thinking again costs no time: a reason that was wrong can be tried again from the journal */
+function retryWhy(id){
+  const W=WHY[id],thing=!!THINGS[id];
+  sheet('<div class="tag">'+h('whyTag')+'</div><p class="txt">'+h(W[0])+'</p>',W[1].map(op=>({l:h(op[0]),ok:!!op[1],cls:'alt',f:()=>{
+    if(!op[1]){sheet('<p class="txt">'+h('j.retry.no')+'</p>',[{l:h('back'),id:'retry-back',f:journal}]);return;}
+    if(thing){S.thingWhy[id]='ok';S.notes[id]='n.'+id+'.ok';}else{S.ideas[id].why='ok';S.ideas[id].blind=false;}
+    toast(plain('saved'));journal();}})));
+}
+function intro(){
+  mode='intro';lockMap(true);panelHTML('<div class="ptitle"><h2>'+h('p.home')+'</h2></div><p class="desc">'+h('p.home.d')+'</p>');
+  sheet('<div class="who">'+h('thor')+'</div><h2>'+h('title')+'</h2><p class="note">'+h('intro.hi')+'</p><p class="mission" id="mission">'+h('intro.mission')+'</p><ul class="rules"><li>'+svgI('clock')+'<span>'+h('intro.r1')+'</span></li><li>'+svgI('bag')+'<span>'+h('intro.r2')+'</span></li><li>'+svgI('loop')+'<span>'+h('intro.r3')+'</span></li></ul>',
+    [{l:h('intro.go'),id:'start',cls:'go',f:()=>{closeSheet();hub();}}]);
+}
+function confirmRestart(){if(busy)return;sheet('<h2>'+h('restart.ask')+'</h2>',[{l:h('restart.yes'),id:'restart-yes',f:restart},{l:h('restart.no'),id:'restart-no',cls:'alt',f:closeSheet}]);}
+let toastTm;function toast(t){$('toastT').textContent=t;$('toast').hidden=false;clearTimeout(toastTm);toastTm=setTimeout(()=>{$('toast').hidden=true;},1600);}
+
+/* =====================================================================
+   SMALL PICTURES
+   ===================================================================== */
+/* the valley from the side, drawn from the same numbers the map uses */
+function artSide(t,ray){
+  const X=d=>40+d*0.078,Y=hh=>128-hh*0.105,s=sunAt(t),tp=Math.max(s.tp,0.01),ed=edgeD(t),eh=WALL_K*(ed-WALL_D);
+  const sx=X(-420),sy=Y(RIDGE_H+420*tp);
+  return '<div class="art"><svg viewBox="0 0 320 150" aria-hidden="true"><rect width="320" height="150" fill="#bfe0f5"/>'+
+    '<polygon points="'+X(0)+','+Y(800)+' '+X(ed)+','+Y(eh)+' '+X(2000)+','+Y(0)+' '+X(1300)+','+Y(0)+'" fill="#17365e" opacity=".3"/>'+
+    '<polygon points="0,150 0,'+Y(520)+' '+X(0)+','+Y(800)+' '+X(1300)+','+Y(0)+' '+X(2000)+','+Y(0)+' '+X(3400)+','+Y(1050)+' 320,150" fill="#eef3f8" stroke="#4c6886" stroke-width="2"/>'+
+    '<line x1="'+sx+'" y1="'+sy+'" x2="'+X(ed)+'" y2="'+Y(eh)+'" stroke="#f6c445" stroke-width="'+(ray?4:2.5)+'" stroke-linecap="round"/>'+
+    '<circle cx="'+sx+'" cy="'+sy+'" r="9" fill="#f6c445" stroke="#fff" stroke-width="2"/>'+
+    '<circle cx="'+X(1700)+'" cy="'+Y(0)+'" r="5" fill="#17365e"/><rect x="'+(X(2600)-5)+'" y="'+(Y(450)-5)+'" width="10" height="10" fill="#00aeef" stroke="#17365e" stroke-width="1.5"/>'+
+    '</svg></div>';
+}
+function artPipe(mirror,stop){
+  return '<div class="art"><svg viewBox="0 0 320 120" aria-hidden="true"><rect width="320" height="120" fill="#1f3350"/>'+
+    '<path d="M30 30H200V110" fill="none" stroke="#8ea3bb" stroke-width="34" stroke-linejoin="miter"/><path d="M30 30H200V110" fill="none" stroke="#0d1d33" stroke-width="24"/>'+
+    '<line x1="34" y1="30" x2="'+(mirror?200:210)+'" y2="30" stroke="#f6c445" stroke-width="5" stroke-linecap="round"/>'+
+    (mirror?'<line x1="188" y1="18" x2="212" y2="42" stroke="#00aeef" stroke-width="6" stroke-linecap="round"/><line x1="200" y1="30" x2="200" y2="108" stroke="#f6c445" stroke-width="5" stroke-linecap="round"/>':'')+
+    (stop?'<circle cx="212" cy="30" r="7" fill="none" stroke="#f6c445" stroke-width="3"/>':'')+'</svg></div>';
+}
+function artAngle(out){
+  const c=Math.cos(30*RAD)*110,sn=Math.sin(30*RAD)*110;
+  return '<div class="art"><svg viewBox="0 0 320 120" aria-hidden="true"><rect width="320" height="120" fill="#eef4fa"/><line x1="40" y1="100" x2="280" y2="100" stroke="#00aeef" stroke-width="7" stroke-linecap="round"/>'+
+    '<line x1="'+(160-c)+'" y1="'+(100-sn)+'" x2="160" y2="100" stroke="#f6c445" stroke-width="5" stroke-linecap="round"/><text x="96" y="94" font-size="15" font-weight="800" fill="#17365e">30°</text>'+
+    (out?'<line x1="160" y1="100" x2="'+(160+c)+'" y2="'+(100-sn)+'" stroke="#f6c445" stroke-width="5" stroke-linecap="round"/><text x="200" y="94" font-size="15" font-weight="800" fill="#17365e">30°</text>':'<text x="214" y="70" font-size="26" font-weight="800" fill="#17365e">?</text>')+'</svg></div>';
+}
+function artMoon(){return '<div class="art"><svg viewBox="0 0 320 110" aria-hidden="true"><rect width="320" height="110" fill="#8fb2d6"/><polygon points="0,110 0,70 60,40 120,80 190,35 260,75 320,50 320,110" fill="#3f5f85"/><circle cx="232" cy="30" r="17" fill="#f4f7fa"/><circle cx="241" cy="26" r="15" fill="#8fb2d6"/></svg></div>';}
+/* three moments of one day: the mirror turned each time, the light stays on the square */
+function artTrack(){
+  let s='<svg viewBox="0 0 320 130" aria-hidden="true"><rect width="320" height="130" fill="#12294a"/>';
+  [[630,55],[720,160],[810,265]].forEach(([t,x])=>{const am=sunAt(t).am,y=needYaw(t)*RAD,mx=x,my=30,ax=Math.cos(y)*15,ay=-Math.sin(y)*15;
+    s+='<line x1="'+(mx-Math.sin(am)*80)+'" y1="'+(my+Math.cos(am)*80)+'" x2="'+mx+'" y2="'+my+'" stroke="#f6c445" stroke-width="3"/><line x1="'+mx+'" y1="'+my+'" x2="'+(mx-6)+'" y2="88" stroke="#f6c445" stroke-width="3"/><circle cx="'+(mx-6)+'" cy="90" r="7" fill="#f6c445"/><line x1="'+(mx-ax)+'" y1="'+(my-ay)+'" x2="'+(mx+ax)+'" y2="'+(my+ay)+'" stroke="#00aeef" stroke-width="5" stroke-linecap="round"/><text x="'+mx+'" y="124" text-anchor="middle" font-size="13" font-weight="800" fill="#eef3f8">'+fmt(t)+'</text>';});
+  return s+'</svg>';
+}
+
+/* =====================================================================
+   BOOT
+   ===================================================================== */
+document.documentElement.setAttribute('dir','rtl');document.documentElement.setAttribute('lang','he');
+fresh();buildMap();
+{const b=tokenPos('home');setToken(b.x,b.y);}
+drawTime(S.t);drawPlaces();hud();
+$('jbtn').onclick=journal;$('resetBtn').onclick=confirmRestart;
+$('overlay').addEventListener('click',e=>{if(e.target===$('overlay')&&mode!=='intro'&&mode!=='end')closeSheet();});
+window.__g={get S(){return S;},get busy(){return busy||performance.now()<guard;},get mode(){return mode;},T,DIST,sunAt,litAt,needYaw,landing,LIT_FROM,LIT_TO};
+intro();
+</script>

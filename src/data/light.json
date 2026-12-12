@@ -1,0 +1,14 @@
+{
+  "_about": "The light rule's numbers (src/open/light-core.js and src/open/light.js read them; no light number lives in code). Change a value only with a note in _changes: who and why. Units: 1 game unit = 10 m.",
+  "_changes": [
+    "2026-11-30 step 1 (Claude, Jonatan's yes): moved here from world.js, day.js and light.js with the same values, so nothing in the game changes."
+  ],
+  "place": { "latDeg": 59.88, "_lat": "Rjukan, 59.88 N (the brief rounds it to 59.9)." },
+  "day": { "doy": 20, "_doy": "The game's one day: 20 January (Jonatan, 2026-11-30). Other dates only through the season dial." },
+  "sunlit": { "maxDist": 700, "skyY": 260, "defaultStep": 1.5, "_about": "A point is in the sun if the straight line to the sun never dips under the terrain: march from 1 to 700 units, stop above y 260." },
+  "longThrow": { "max": 1200, "start": 1, "step": 0.5, "litStep": 2, "_about": "The big mirrors' reflected ray: starts 1 unit out, marches the terrain in 0.5-unit steps up to 1200 units (12 km)." },
+  "shortRay": { "step": 0.02, "start": 0.02, "far": 40, "farStep": 0.5, "_about": "Her tools' rays: 10 cm steps; a ray longer than 40 units uses the long step." },
+  "sunOnReach": { "max": 6, "start": 0.03, "_about": "Direct sun at a point also checks walls and people within 60 m toward the sun." },
+  "torch": { "cone": 0.12, "reach": 3, "_cone": "The torch's patch: 0.02 + 0.12 per unit of distance." },
+  "mirrorPatch": { "r": 1.5, "dy": 1, "blockReach": 3, "_about": "A point is inside a big mirror's lit patch within 1.5 units of where its ray lands (height within 1 unit), unless a small thing (the cart, a person) stands within 3 units toward the mirror." }
+}

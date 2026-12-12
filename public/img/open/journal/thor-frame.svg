@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <!-- Round 8, E: Thor's storybook frame (the source of thor-frame.webp, a 9-slice border image: slice 52 at 192 px; a raster, because an SVG filter in a border image is drawn again every frame). Paper tint, a hand-inked double line, small corner marks. -->
+  <defs>
+    <filter id="w" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
+    <filter id="p"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="9" result="n"/><feColorMatrix in="n" values="0 0 0 0 .55  0 0 0 0 .45  0 0 0 0 .3  0 0 0 .07 0"/><feComposite in2="SourceGraphic" operator="in"/><feBlend in2="SourceGraphic" mode="multiply"/></filter>
+  </defs>
+  <rect x="5" y="5" width="86" height="86" rx="9" fill="#f6ecd2" filter="url(#p)"/>
+  <g fill="none" stroke="#3b2f22" stroke-linecap="round" stroke-linejoin="round" filter="url(#w)">
+    <rect x="5" y="5" width="86" height="86" rx="9" stroke-width="2.6"/>
+    <rect x="11" y="11" width="74" height="74" rx="5" stroke-width="1.1" opacity=".75"/>
+    <path d="M14 20 q4 -6 10 -6 M82 76 q-4 6 -10 6 M76 14 q6 4 6 10 M20 82 q-6 -4 -6 -10" stroke-width="1.3" opacity=".8"/>
+  </g>
+  <g fill="#b0bc22" stroke="#3b2f22" stroke-width=".8"><circle cx="11" cy="11" r="2.4"/><circle cx="85" cy="11" r="2.4"/><circle cx="11" cy="85" r="2.4"/><circle cx="85" cy="85" r="2.4"/></g>
+</svg>

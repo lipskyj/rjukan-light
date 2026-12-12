@@ -1,0 +1,332 @@
+<title>ריוקן הפתוחה</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+/* Layout: one column. Scene on top (side view of the valley), goal chips, clock controls, a bottom sheet for dialogue. AMIT palette + snow + sun. */
+:root{
+  --navy:#17365e; --cyan:#00aeef; --green:#b0bc22; --sun:#f6c445; --snow:#f2f6fa;
+  --bg:#e3ecf5; --fg:#17365e; --card:#ffffff; --muted:#5b7290; --line:#c9d6e5;
+  --sky:#bfe0f5; --sky2:#7cc4ec; --rock:#4c6886; --rock2:#2e4a6b; --ground:#dfe8f0;
+  --font:"Heebo","Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1d33; --fg:#eef3f8; --card:#17365e; --muted:#b8c7d9; --line:#2d4a70; --snow:#d7e2ee; --ground:#9fb3c8; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1d33; --fg:#eef3f8; --card:#17365e; --muted:#b8c7d9; --line:#2d4a70; --snow:#d7e2ee; --ground:#9fb3c8; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:17px;line-height:1.4;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px 170px}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+h1{font-size:1.25rem;margin:0;font-weight:800;text-wrap:balance}
+.goal{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.goal .g{font-weight:600;color:var(--muted);font-size:.95rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:2px solid var(--line);font-size:.9rem;font-weight:600;color:var(--muted);background:var(--card)}
+.chip svg{width:16px;height:16px;flex:none}
+.chip.done{border-color:var(--green);color:var(--fg)}
+.chip.done svg path{stroke:var(--green)}
+.scene{position:relative;width:100%;max-width:100%;aspect-ratio:1000/560;border-radius:14px;overflow:hidden;background:var(--sky);border:2px solid var(--line)}
+.scene svg{width:100%;height:100%;display:block}
+.place{cursor:pointer}
+.place text{font-family:var(--font);font-weight:700;font-size:17px;fill:#ffffff;paint-order:stroke;stroke:#17365e;stroke-width:4px;stroke-linejoin:round}
+.place:hover .post, .place:focus .post{fill:var(--cyan)}
+.place.here .post{fill:var(--green)}
+.controls{display:grid;grid-template-columns:1fr;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px}
+.controls{min-width:0}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;max-width:100%}
+.row label{font-weight:700;min-width:70px}
+.months{display:flex;gap:4px;overflow-x:auto;flex:1;min-width:0;padding-bottom:2px}
+.months button{flex:none;border:2px solid var(--line);background:transparent;color:var(--fg);border-radius:8px;padding:6px 9px;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;min-width:44px}
+.months button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+input[type=range]{flex:1;min-width:120px;accent-color:var(--cyan);height:32px}
+.val{font-weight:800;min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
+#mirrorRow{display:none}
+#mirrorRow.show{display:flex}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:env(safe-area-inset-bottom,0px);pointer-events:none}
+.card{pointer-events:auto;max-width:980px;margin:0 auto 10px;background:var(--card);border:3px solid var(--navy);border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px rgba(23,54,94,.25);display:none}
+.card.show{display:block}
+.who{font-weight:800;color:var(--cyan);font-size:.95rem;margin-bottom:4px}
+.txt{font-size:1.15rem;font-weight:600;text-align:center;margin:0 0 12px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.btn{border:0;border-radius:12px;background:var(--navy);color:#fff;font:inherit;font-weight:800;font-size:1rem;padding:12px 20px;cursor:pointer;min-height:48px}
+.btn.alt{background:transparent;color:var(--fg);border:2px solid var(--line)}
+.btn:focus-visible,.months button:focus-visible,.place:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.tiny{color:var(--muted);font-size:.85rem}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.link{background:none;border:0;color:var(--muted);font:inherit;text-decoration:underline;cursor:pointer;padding:4px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap" dir="rtl" lang="he">
+  <div class="toolbar">
+    <h1>ריוקן הפתוחה</h1>
+    <button class="link" id="resetBtn">להתחיל מחדש</button>
+  </div>
+  <div class="goal"><span class="g">המטרה: להביא שמש לכיכר בחורף.</span></div>
+  <div class="chips" id="chips">
+    <span class="chip" data-k="peak"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3 3 7-7" stroke="#c9d6e5" stroke-width="2.2" stroke-linecap="round"/></svg>לעלות להר</span>
+    <span class="chip" data-k="clock"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3 3 7-7" stroke="#c9d6e5" stroke-width="2.2" stroke-linecap="round"/></svg>לגלות מתי השמש חוזרת</span>
+    <span class="chip" data-k="idea"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3 3 7-7" stroke="#c9d6e5" stroke-width="2.2" stroke-linecap="round"/></svg>למצוא את הרעיון</span>
+    <span class="chip" data-k="mirror"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3 3 7-7" stroke="#c9d6e5" stroke-width="2.2" stroke-linecap="round"/></svg>לכוון את המראה</span>
+  </div>
+
+  <div class="scene" id="scene">
+    <svg viewBox="0 0 1000 560" id="svg" aria-label="עמק ריוקן">
+      <defs>
+        <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ec"/><stop offset="1" stop-color="#dcefFA"/></linearGradient>
+        <radialGradient id="sunG"><stop offset="0" stop-color="#fff6c8"/><stop offset=".45" stop-color="#f6c445"/><stop offset="1" stop-color="#f6c445" stop-opacity="0"/></radialGradient>
+        <clipPath id="clipScene"><rect x="0" y="0" width="1000" height="560"/></clipPath>
+      </defs>
+      <rect width="1000" height="560" fill="url(#skyG)"/>
+      <circle id="sun" cx="80" cy="380" r="26" fill="#f6c445"/>
+      <circle id="sunGlow" cx="80" cy="380" r="110" fill="url(#sunG)" opacity=".9"/>
+      <polygon id="shadow" points="" fill="#17365e" opacity=".32" clip-path="url(#clipScene)"/>
+      <!-- mountains -->
+      <polygon points="0,420 0,230 200,200 330,420" fill="#4c6886"/>
+      <polygon points="150,207 200,200 250,230 200,236" fill="#eef3f8"/>
+      <polygon points="620,420 1000,100 1000,420" fill="#5a7898"/>
+      <polygon points="880,201 1000,100 1000,160" fill="#eef3f8" opacity=".9"/>
+      <rect x="0" y="420" width="1000" height="140" fill="#dfe8f0"/>
+      <rect x="0" y="420" width="1000" height="6" fill="#ffffff"/>
+      <!-- square -->
+      <rect id="sq" x="430" y="412" width="100" height="10" rx="3" fill="#8aa0b8"/>
+      <rect x="470" y="372" width="6" height="42" fill="#2e4a6b"/><circle cx="473" cy="366" r="9" fill="#2e4a6b"/>
+      <!-- houses -->
+      <g id="house"><rect x="352" y="382" width="52" height="38" fill="#b03a3a"/><polygon points="346,384 378,356 410,384" fill="#eef3f8"/><rect x="372" y="398" width="12" height="22" fill="#17365e"/></g>
+      <g id="school"><rect x="548" y="372" width="60" height="48" fill="#e2b05a"/><polygon points="542,374 578,346 614,374" fill="#eef3f8"/><rect x="556" y="384" width="12" height="12" fill="#17365e"/><rect x="588" y="384" width="12" height="12" fill="#17365e"/></g>
+      <g id="vemork"><rect x="632" y="372" width="62" height="42" fill="#8e9bab"/><rect x="668" y="340" width="10" height="36" fill="#6b7788"/><rect x="640" y="384" width="10" height="14" fill="#17365e"/><rect x="656" y="384" width="10" height="14" fill="#17365e"/></g>
+      <g id="cable"><line x1="620" y1="418" x2="928" y2="162" stroke="#17365e" stroke-width="2"/><rect x="912" y="140" width="40" height="22" fill="#2e4a6b"/><rect x="760" y="292" width="18" height="14" fill="#b03a3a"/></g>
+      <!-- mirror -->
+      <g id="mirrorG"><rect x="786" y="262" width="28" height="12" fill="#eef3f8" id="mirrorCover"/><line id="mirrorLine" x1="800" y1="250" x2="800" y2="286" stroke="#00aeef" stroke-width="6" stroke-linecap="round"/><rect x="796" y="268" width="8" height="26" fill="#2e4a6b"/></g>
+      <line id="rayIn" x1="0" y1="0" x2="0" y2="0" stroke="#f6c445" stroke-width="4" opacity="0"/>
+      <line id="rayOut" x1="0" y1="0" x2="0" y2="0" stroke="#f6c445" stroke-width="4" opacity="0"/>
+      <circle id="hitDot" r="9" fill="#f6c445" opacity="0"/>
+      <circle id="guessDot" r="9" fill="none" stroke="#00aeef" stroke-width="4" opacity="0"/>
+      <!-- people -->
+      <g id="people"></g>
+      <g id="ingrid"><ellipse cx="0" cy="2" rx="12" ry="3" fill="#17365e" opacity=".25"/><rect x="-7" y="-30" width="14" height="22" rx="4" fill="#00aeef"/><circle cx="0" cy="-38" r="8" fill="#f1c9a5"/><path d="M-8,-40 q8,-12 16,0" fill="#b0bc22"/></g>
+      <!-- place signs -->
+      <g id="places"></g>
+    </svg>
+  </div>
+
+  <div class="controls">
+    <div class="row"><label for="monthRow">חודש</label><div class="months" id="monthRow" role="group" aria-label="חודש"></div></div>
+    <div class="row"><label for="hour">שעה</label><input type="range" id="hour" min="8" max="16" step="1" value="12" aria-label="שעה"><span class="val" id="hourV">12:00</span></div>
+    <div class="row" id="mirrorRow"><label for="tilt">המראה</label><input type="range" id="tilt" min="60" max="130" step="1" value="90" aria-label="הטיית המראה"><span class="val" id="tiltV">90°</span></div>
+    <div class="tiny" id="status">הכיכר בצל.</div>
+  </div>
+</div>
+
+<div class="sheet" dir="rtl"><div class="card" id="card"><div class="who" id="who"></div><p class="txt" id="txt"></p><div class="btns" id="btns"></div></div></div>
+
+<script>
+document.documentElement.setAttribute('dir','rtl');document.documentElement.setAttribute('lang','he');
+const $=id=>document.getElementById(id);
+const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const TMAX=[9,17,30,42,50,54,51,44,31,20,11,7];
+const WINTER=new Set([9,10,11,12,1,2,3]);
+const PEAK={x:200,y:200,h:220}, MIR={x:800,y:268,h:152}, GROUND=420, SQ=[430,530], SCH=[548,608];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let S={month:1,hour:12,tilt:90,at:'house',x:380,ideas:[],visited:[],measured:0,guessed:0,done:{},won:false,aim:null,clockMoves:0,bonus:false};
+try{const s=JSON.parse(localStorage.getItem('rjukan-open'));if(s&&s.month)S=Object.assign(S,s);}catch(e){}
+function save(){try{localStorage.setItem('rjukan-open',JSON.stringify(S));}catch(e){}}
+const has=k=>S.ideas.includes(k);
+function idea(k){if(!has(k)){S.ideas.push(k);save();}}
+function done(k){if(!S.done[k]){S.done[k]=true;save();renderChips();}}
+
+function terrainY(x){
+  if(x<0)return 230; if(x<=200)return 230-30*x/200; if(x<=330)return 200+(x-200)*220/130;
+  if(x<=620)return GROUND; if(x<=1000)return GROUND-(x-620)*320/380; return 100;
+}
+function elev(){const d=S.hour-12;if(Math.abs(d)>=4)return 0;return TMAX[S.month-1]*Math.cos(d/4*Math.PI/2);}
+function litAt(x,h){const t=elev();if(t<=0.3)return false;return h+(x-PEAK.x)*Math.tan(t*Math.PI/180)>PEAK.h;}
+function shadowEdge(){const t=elev();if(t<=0.3)return 9999;return PEAK.x+PEAK.h/Math.tan(t*Math.PI/180);}
+function squareSunlit(){return shadowEdge()<480;}
+function mirrorLit(){return litAt(MIR.x,MIR.h);}
+function reflect(){
+  const t=elev()*Math.PI/180, f=S.tilt*Math.PI/180;
+  const d={x:Math.cos(t),y:Math.sin(t)}, n={x:-Math.sin(f),y:-Math.cos(f)};
+  const k=2*(d.x*n.x+d.y*n.y); const r={x:d.x-k*n.x,y:d.y-k*n.y};
+  let x=MIR.x,y=MIR.y,tt=0; for(let i=0;i<400;i++){x+=r.x*4;y+=r.y*4;tt+=4;if(y>=terrainY(x)||x<-20||x>1020||y<-20)break;}
+  return {d,r,hit:{x,y},onFloor:Math.abs(y-GROUND)<6};
+}
+function mirrorHits(range){if(!mirrorLit())return false;const R=reflect();return R.onFloor&&R.hit.x>=range[0]&&R.hit.x<=range[1];}
+function mirrorOpen(){return has('mirror-idea')&&has('low-sun');}
+
+/* ---------- render ---------- */
+function render(){
+  const t=elev(), tr=t*Math.PI/180;
+  const sx=500-430*Math.cos(tr), sy=GROUND-430*Math.sin(tr);
+  gsap.to('#sun',{attr:{cx:sx,cy:sy},duration:reduce?0:.4,overwrite:true});
+  gsap.to('#sunGlow',{attr:{cx:sx,cy:sy},duration:reduce?0:.4,overwrite:true});
+  const E={x:PEAK.x+1600*Math.cos(tr),y:PEAK.y+1600*Math.sin(tr)};
+  $('shadow').setAttribute('points',t<=0.3?'0,0 1000,0 1000,560 0,560':`${PEAK.x},${PEAK.y} ${E.x},${E.y} ${E.x},1200 -100,1200 -100,${PEAK.y}`);
+  $('shadow').setAttribute('opacity',t<=0.3?'.5':'.32');
+  const sunSq=squareSunlit(), mirSq=mirrorHits(SQ);
+  $('sq').setAttribute('fill',(sunSq||mirSq)?'#f6c445':'#8aa0b8');
+  $('mirrorCover').style.display=mirrorOpen()?'none':'';
+  // mirror line perpendicular to normal
+  const f=S.tilt*Math.PI/180, n={x:-Math.sin(f),y:-Math.cos(f)}, along={x:-n.y,y:n.x};
+  $('mirrorLine').setAttribute('x1',MIR.x-along.x*20);$('mirrorLine').setAttribute('y1',MIR.y-along.y*20);
+  $('mirrorLine').setAttribute('x2',MIR.x+along.x*20);$('mirrorLine').setAttribute('y2',MIR.y+along.y*20);
+  $('mirrorLine').setAttribute('stroke',mirrorOpen()?'#00aeef':'#9fb3c8');
+  const showRay=mirrorOpen()&&mirrorLit()&&S.aim==='free';
+  if(showRay){const R=reflect();
+    $('rayIn').setAttribute('x1',MIR.x-R.d.x*900);$('rayIn').setAttribute('y1',MIR.y-R.d.y*900);$('rayIn').setAttribute('x2',MIR.x);$('rayIn').setAttribute('y2',MIR.y);
+    $('rayOut').setAttribute('x1',MIR.x);$('rayOut').setAttribute('y1',MIR.y);$('rayOut').setAttribute('x2',R.hit.x);$('rayOut').setAttribute('y2',R.hit.y);
+    $('hitDot').setAttribute('cx',R.hit.x);$('hitDot').setAttribute('cy',R.hit.y);
+    gsap.to('#rayIn,#rayOut,#hitDot',{opacity:1,duration:.2});
+  } else gsap.to('#rayIn,#rayOut,#hitDot',{opacity:0,duration:.2});
+  renderPeople(); renderPlaces();
+  $('hourV').textContent=`${S.hour}:00`; $('tiltV').textContent=`${S.tilt}°`;
+  [...$('monthRow').children].forEach((b,i)=>b.classList.toggle('on',i+1===S.month));
+  $('mirrorRow').classList.toggle('show',S.aim==='free');
+  $('status').textContent= t<=0.3?'השמש מתחת לאופק.': sunSq?`הכיכר בשמש. ${MONTHS[S.month-1]}, ${S.hour}:00.`: mirSq?`המראה מאירה את הכיכר. ${MONTHS[S.month-1]}, ${S.hour}:00.`:`הכיכר בצל. ${MONTHS[S.month-1]}, ${S.hour}:00. השמש בגובה ${Math.round(t)}°.`;
+  if(mirSq&&WINTER.has(S.month)&&!S.won&&S.aim==='free')win();
+  if(S.won&&S.bonus&&mirrorHits(SCH)&&!S.done.bonus){S.done.bonus=true;save();card('ת\'ור','גם בית הספר בשמש. אין דבר שעוצר אותך.',[{l:'תודה',f:()=>hide()}]);}
+}
+function person(x,color,hair){const y=terrainY(x);return `<g transform="translate(${x},${y})"><ellipse cy="2" rx="10" ry="3" fill="#17365e" opacity=".2"/><rect x="-6" y="-26" width="12" height="20" rx="4" fill="${color}"/><circle cy="-33" r="7" fill="#f1c9a5"/><path d="M-7,-35 q7,-10 14,0" fill="${hair}"/></g>`;}
+function peopleNow(){const h=S.hour,p=[];
+  p.push({id:'mom',x:366,c:'#b03a3a',h:'#5a3a1a'});
+  p.push({id:'plumber',x:h>=14?505:650,c:'#e2882a',h:'#2a2a2a'});
+  if(h>=12&&h<=13){p.push({id:'kid',x:455,c:'#b0bc22',h:'#3a2a1a'});p.push({id:'kid2',x:520,c:'#8e5bd1',h:'#1a1a1a'});}
+  else if(h<12){p.push({id:'kid',x:570,c:'#b0bc22',h:'#3a2a1a'});p.push({id:'kid2',x:590,c:'#8e5bd1',h:'#1a1a1a'});}
+  else {p.push({id:'kid',x:396,c:'#b0bc22',h:'#3a2a1a'});}
+  return p;}
+function renderPeople(){$('people').innerHTML=peopleNow().map(p=>person(p.x,p.c,p.h)).join('');}
+
+const PLACES=[
+ {id:'house',name:'הבית',x:380},
+ {id:'square',name:'הכיכר',x:480},
+ {id:'peak',name:'פסגת ההר',x:200},
+ {id:'vemork',name:'ורמורק',x:662},
+ {id:'mirror',name:'המראה',x:800},
+ {id:'cable',name:'הרכבל',x:930},
+];
+function renderPlaces(){
+  $('places').innerHTML=PLACES.map(p=>{const y=terrainY(p.x)-54;return `<g class="place ${S.at===p.id?'here':''}" data-id="${p.id}" tabindex="0" role="button" aria-label="ללכת אל ${p.name}"><rect class="post" x="${p.x-2}" y="${y+8}" width="4" height="28" fill="#17365e"/><rect x="${p.x-44}" y="${y-18}" width="88" height="30" rx="8" fill="#17365e" opacity=".85"/><text x="${p.x}" y="${y+3}" text-anchor="middle">${p.name}</text></g>`;}).join('');
+  $('places').querySelectorAll('.place').forEach(g=>{g.addEventListener('click',()=>go(g.dataset.id));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(g.dataset.id);}});});
+}
+function placeIngrid(x){const y=terrainY(x);$('ingrid').setAttribute('transform',`translate(${x},${y})`);}
+
+/* ---------- walking ---------- */
+let walking=false;
+function go(id){
+  if(walking||S.aim==='predict')return; const p=PLACES.find(q=>q.id===id); if(!p)return;
+  touch(); hide(); walking=true;
+  const o={x:S.x}; const dist=Math.abs(p.x-S.x);
+  gsap.to(o,{x:p.x,duration:reduce?0:Math.min(2.2,.4+dist/350),ease:'power1.inOut',onUpdate:()=>placeIngrid(o.x),onComplete:()=>{walking=false;S.x=p.x;S.at=id;if(!S.visited.includes(id))S.visited.push(id);save();renderPlaces();arrive(id);}});
+}
+
+/* ---------- encounters (the pool) ---------- */
+function arrive(id){
+  const lit=squareSunlit();
+  if(id==='house'){ card('אמא', has('low-sun')?'כבר הבנת למה השמש לא מגיעה. עכשיו צריך רעיון.':'אינגריד, כבר חודשיים שהשמש לא מגיעה לכיכר. כולם קפואים. תמצאי דרך?',[{l:'אני אנסה',f:hide}]); }
+  if(id==='square'){
+    if(lit) card('הכיכר',`הכיכר בשמש. ב${MONTHS[S.month-1]} בשעה ${S.hour}:00 השמש גבוהה מספיק לעבור מעל ההר.`,[{l:'יפה',f:hide}]);
+    else if(S.hour>=14) card('אולף השרברב','בקיץ בצהריים השמש מגיעה לכאן. בחורף היא מתחבאת מאחורי ההר. נסי לשנות את החודש בשעון.',[{l:'אנסה',f:hide}]);
+    else if(S.hour>=12&&S.hour<=13) card('הילדים','קר פה! מתי השמש תחזור? את יודעת?',[{l:'אני אברר',f:hide}]);
+    else card('הכיכר','ריקה וחשוכה. הצל של ההר מכסה אותה.',[{l:'המשך',f:hide}]);
+  }
+  if(id==='peak'){
+    done('peak'); idea('mountain-blocks');
+    if(elev()<=0.3) card('ת\'ור','חשוך. השמש מתחת לאופק. זיזי את השעה.',[{l:'בסדר',f:hide}]);
+    else if(has('low-sun')) card('ת\'ור','כאן למעלה תמיד יש שמש. למטה, ההר חוסם אותה כשהיא נמוכה.',[{l:'נכון',f:hide}]);
+    else card('ת\'ור','את עומדת בשמש! ולמטה, הכיכר בצל. ההר הדרומי חוסם את השמש כשהיא נמוכה.',[{l:'אז מתי היא תחזור?',f:askMonth}]);
+  }
+  if(id==='vemork'){
+    done('idea'); idea('mirror-idea');
+    card('סם אידה, 1913','המפעל שלי עובד, אבל העיר בצל. חשבתי על מראות גדולות על ההר שישלחו את השמש למטה. לא ידענו לבנות אותן. אולי את?',[{l:'אולי אני',f:()=>{hide();if(!has('low-sun'))setTimeout(()=>card('ת\'ור','יש לך רעיון. עכשיו תביני למה השמש לא מגיעה. עלי להר, או שחקי עם השעון.',[{l:'בסדר',f:hide}]),300);}}]);
+  }
+  if(id==='cable'){
+    idea('cablecar');
+    card('קרוסובאנן, 1928','אם השמש לא יורדת לאנשים, נעלה את האנשים לשמש. רכבל! מה קל יותר?',[{l:'להעלות אנשים',f:()=>card('ת\'ור','ככה פתרו ב-1928. אבל הכיכר נשארה בצל עוד 85 שנה.',[{l:'המשך',f:hide}])},{l:'להוריד את השמש',f:()=>card('ת\'ור','בדיוק מה שאידה חלם. בשביל זה צריך לדעת איך אור מוחזר.',[{l:'המשך',f:hide}])}]);
+  }
+  if(id==='mirror'){
+    if(!mirrorOpen()){
+      const miss=[]; if(!has('mirror-idea'))miss.push('מי חשב על הרעיון (ורמורק)'); if(!has('low-sun'))miss.push('למה השמש לא מגיעה (ההר, או השעון)');
+      card('ת\'ור', guesser()?`המראה מכוסה בשלג. חסר לך: ${miss.join(', ')}. לכי לשם, אל תנחשי.`:`המראה מכוסה בשלג. משהו עוד חסר לך: ${miss.join(', ')}.`,[{l:'בסדר',f:hide}]);
+    } else if(!S.done.mirror && S.aim!=='free'){ predictRay(); }
+    else { S.aim='free'; render(); card('ת\'ור','סובבי את המראה עד שהאור נופל על הכיכר. בחורף, בצהריים.',[{l:'קדימה',f:hide}]); }
+  }
+}
+function guesser(){return S.guessed>S.measured;}
+
+/* predict-commit 1: which month does the sun come back to the square */
+function askMonth(prev){
+  const before=prev??S.clockMoves;
+  card('ת\'ור','באיזה חודש השמש תחזור לכיכר בצהריים? אפשר לבדוק בשעון לפני שעונים.',[
+    {l:'פברואר',f:()=>checkMonth(2,before)},{l:'אפריל',f:()=>checkMonth(4,before)},{l:'יוני',f:()=>checkMonth(6,before)}]);
+}
+function checkMonth(m,before){
+  if(S.clockMoves>before)S.measured++; else S.guessed++; save();
+  S.month=m;S.hour=12;render();
+  const first=TMAX.findIndex(t=>t>38)+1;
+  if(m===first){idea('low-sun');done('clock');card('ת\'ור',S.clockMoves>before?'בדקת ונכון: באפריל השמש כבר גבוהה מספיק. מדענית.':'נכון, אפריל. בפעם הבאה בדקי בשעון, ככה יודעים ולא מנחשים.',[{l:'המשך',f:hide}]);}
+  else if(m<first) card('ת\'ור',`תסתכלי על הכיכר ב${MONTHS[m-1]}: עדיין בצל. השמש נמוכה מדי. נסי חודש אחר.`,[{l:'שוב',f:()=>askMonth(before)}]);
+  else {idea('low-sun');done('clock');card('ת\'ור',`ביוני יש שמש, נכון. אבל היא חוזרת כבר קודם. זיזי את השעון אחורה ותראי מתי.`,[{l:'המשך',f:hide}]);}
+}
+
+/* predict-commit 2: where will the light land when the mirror faces the sun */
+function predictRay(){
+  if(!WINTER.has(S.month)||!mirrorLit()){S.month=1;S.hour=12;}
+  S.tilt=90;S.aim='predict';render();
+  card('ת\'ור','המראה פונה ישר לשמש. לאן האור יגיע? לחצי על המקום בעמק.',[]);
+  $('svg').addEventListener('click',onGuess,{once:true});
+}
+function onGuess(e){
+  const pt=$('svg').createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform($('svg').getScreenCTM().inverse());
+  $('guessDot').setAttribute('cx',p.x);$('guessDot').setAttribute('cy',Math.min(p.y,terrainY(p.x)));gsap.to('#guessDot',{opacity:1,duration:.2});
+  S.aim='free';render();
+  const R=reflect(); const nearSq=R.onFloor&&R.hit.x>=SQ[0]&&R.hit.x<=SQ[1];
+  const close=Math.abs(p.x-R.hit.x)<70;
+  if(close)S.measured++;else S.guessed++; save(); idea('reflection-law');
+  setTimeout(()=>{gsap.to('#guessDot',{opacity:0,duration:.6});
+    card('ת\'ור',(close?'צדקת. ':'לא בדיוק. ')+'האור יוצא מהמראה באותה זווית שבה הוא נכנס. מראה שפונה ישר לשמש זורקת את האור מעל הכיכר, אל ההר. עכשיו סובבי אותה בעזרת הסליידר.',[{l:'אנסה',f:hide}]);},900);
+}
+
+/* ---------- win ---------- */
+function win(){
+  S.won=true;done('mirror');save();
+  gsap.fromTo('#sq',{scale:1},{scale:1.08,transformOrigin:'center',yoyo:true,repeat:3,duration:.25});
+  const prof=guesser()?'הפעם זה עבד. בפעם הבאה בדקי בשעון לפני שאת מנחשת.':'בדקת לפני שאמרת. ככה עובדת מדענית.';
+  card('ת\'ור',`השמש בכיכר! ב${MONTHS[S.month-1]}, בצהריים. כולם באים. ביקרת ב-${S.visited.length} מקומות, בדקת ${S.measured} פעמים, ניחשת ${S.guessed}. ${prof}`,[{l:'אתגר נוסף',f:()=>{S.bonus=true;save();card('ת\'ור','ב-11:00 הילדים עוד בבית הספר, וגם שם קר. כווני את המראה לשם.',[{l:'קדימה',f:()=>{S.hour=11;render();hide();}}]);}},{l:'מספיק להיום',f:hide}]);
+}
+
+/* ---------- cards ---------- */
+function card(who,text,btns){
+  $('who').textContent=who;$('txt').textContent=text;
+  $('btns').innerHTML='';btns.forEach((b,i)=>{const el=document.createElement('button');el.className='btn'+(i?' alt':'');el.textContent=b.l;el.onclick=()=>{touch();b.f();};$('btns').appendChild(el);});
+  const c=$('card'); if(!c.classList.contains('show')){c.classList.add('show');gsap.fromTo(c,{y:40,opacity:0},{y:0,opacity:1,duration:reduce?0:.35,ease:'power2.out'});}
+}
+function hide(){$('card').classList.remove('show');}
+
+/* ---------- never stuck ---------- */
+let last=Date.now(); function touch(){last=Date.now();}
+setInterval(()=>{ if(S.won||S.aim==='predict'||$('card').classList.contains('show'))return;
+  if(Date.now()-last<45000)return; touch();
+  let t='';
+  if(!S.done.peak)t=guesser()?'עלי לפסגת ההר. לחצי על השלט "פסגת ההר".':'מה רואים מלמעלה? נסי את פסגת ההר.';
+  else if(!has('low-sun'))t='בשעון: זיזי חודשים וראי מתי הכיכר נצבעת.';
+  else if(!has('mirror-idea'))t=guesser()?'הרעיון מחכה בורמורק, המפעל בצד ימין.':'מישהו בעמק חשב על זה לפני מאה שנה. תחפשי במפעל.';
+  else t='המראה פתוחה. בחורף בצהריים, סובבי אותה עד שהאור נופל על הכיכר.';
+  card('ת\'ור',t,[{l:'תודה',f:hide}]);
+},5000);
+
+/* ---------- controls ---------- */
+MONTHS.forEach((m,i)=>{const b=document.createElement('button');b.textContent=m;b.id='m'+(i+1);b.onclick=()=>{S.month=i+1;S.clockMoves++;touch();save();render();if(S.visited.length>1&&!S.done.clock&&squareSunlit()&&!has('low-sun')&&!$('card').classList.contains('show'))card('ת\'ור',`ב${m} הכיכר בשמש. שמת לב מתי זה מתחיל? זה מה שצריך לדעת.`,[{l:'שמתי לב',f:hide}]);};$('monthRow').appendChild(b);});
+$('hour').addEventListener('input',e=>{S.hour=+e.target.value;S.clockMoves++;touch();save();render();});
+$('tilt').addEventListener('input',e=>{S.tilt=+e.target.value;touch();save();render();});
+$('resetBtn').onclick=()=>{try{localStorage.removeItem('rjukan-open');}catch(e){}location.reload();};
+function renderChips(){document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('done',!!S.done[c.dataset.k]));}
+
+/* ---------- boot ---------- */
+$('hour').value=S.hour;$('tilt').value=S.tilt;
+renderChips();placeIngrid(S.x);render();
+if(S.visited.length===0){
+  card('אמא','אינגריד, כבר חודשיים שהשמש לא מגיעה לכיכר. כולם קפואים. תמצאי דרך?',[{l:'אני אנסה',f:()=>card('ת\'ור','לוחצים על שלט כדי ללכת לשם. השעון למטה מזיז את השמש. אפשר ללכת לכל מקום, בכל סדר.',[{l:'יאללה',f:()=>{S.visited.push('house');save();hide();}}])}]);
+}
+</script>

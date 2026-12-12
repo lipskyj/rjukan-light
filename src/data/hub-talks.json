@@ -1,0 +1,66 @@
+{
+  "_note": "Square hub talks (docs/hub-round2_2026-12-01.md, section 2). A node: who (cook | engineer), mood, say (a content key under open.day.), replies. A reply: say, kind (bet | guess | why | stance), value, react (the person's answer to that very reply), then next (another node, the react leads it) or end (the caller's next step). type 'why' = retried until right: right replies close it, wrong ones get their own react and are struck out; support = the 'what did we see?' node after two misses in a row (or when the level is weak), challenge = the harder one after two first-try hits. tag: chal | sup.",
+  "intro1": { "who": "thor", "mood": "point", "say": "hub.intro.1", "replies": [
+    { "say": "hub.intro.1.r.a", "kind": "stance", "value": "a", "react": "hub.intro.1.re.a", "end": "next" },
+    { "say": "hub.intro.1.r.b", "kind": "stance", "value": "b", "react": "hub.intro.1.re.b", "end": "next" } ] },
+  "intro2": { "who": "thor", "mood": "cheer", "say": "hub.intro.2", "replies": [
+    { "say": "hub.intro.2.r.a", "kind": "stance", "value": "a", "react": "hub.intro.2.re.a", "end": "next" },
+    { "say": "hub.intro.2.r.b", "kind": "stance", "value": "b", "react": "hub.intro.2.re.b", "end": "next" } ] },
+  "intro3": { "who": "thor", "mood": "think", "say": "hub.intro.3", "replies": [
+    { "say": "hub.intro.3.r.a", "kind": "stance", "value": "a", "react": "hub.intro.3.re.a", "end": "start" },
+    { "say": "hub.intro.3.r.b", "kind": "stance", "value": "b", "react": "hub.intro.3.re.b", "end": "start" } ] },
+  "meet": { "who": "cook", "mood": "worried", "say": "hub.cafe.meet", "replies": [
+    { "say": "hub.t.meet.r.keep", "kind": "bet", "value": "keep", "react": "hub.t.meet.re.keep", "next": "meet2" },
+    { "say": "hub.t.meet.r.out", "kind": "bet", "value": "out", "react": "hub.t.meet.re.out", "next": "meet2" },
+    { "say": "hub.t.meet.r.later", "kind": "stance", "value": "later", "react": "hub.t.meet.re.later", "end": "later" } ] },
+  "meet2": { "who": "cook", "mood": "curious", "say": "hub.t.meet2", "replies": [
+    { "say": "hub.t.meet2.r.what", "kind": "stance", "value": "what", "react": "hub.t.meet2.re.what", "end": "fetch" },
+    { "say": "hub.t.meet2.r.go", "kind": "stance", "value": "go", "react": "hub.t.meet2.re.go", "end": "fetch" } ] },
+  "give": { "who": "engineer", "mood": "pleased", "say": "hub.t.give", "replies": [
+    { "say": "hub.t.give.r.what", "kind": "stance", "value": "what", "react": "hub.t.give.re.what", "next": "give2" },
+    { "say": "hub.t.give.r.why", "kind": "stance", "value": "why", "react": "hub.t.give.re.why", "next": "give2" } ] },
+  "give2": { "who": "engineer", "mood": "curious", "say": "hub.t.give2", "replies": [
+    { "say": "hub.t.give2.r.ok", "kind": "stance", "value": "ok", "react": "hub.t.give2.re.ok", "end": "take" },
+    { "say": "hub.t.give2.r.why", "kind": "stance", "value": "why", "react": "hub.t.give2.re.why", "end": "take" } ] },
+  "predict": { "who": "cook", "mood": "curious", "say": "hub.t.predict", "replies": [
+    { "say": "hub.t.predict.r.some", "kind": "guess", "value": "some", "react": "hub.t.predict.re.some", "end": "unplug" },
+    { "say": "hub.t.predict.r.zero", "kind": "guess", "value": "zero", "react": "hub.t.predict.re.zero", "end": "unplug" },
+    { "say": "hub.t.predict.r.same", "kind": "guess", "value": "same", "react": "hub.t.predict.re.same", "end": "unplug" } ] },
+  "why": { "type": "why", "who": "cook", "mood": "curious", "say": "hub.q.candle.q", "support": "whySup", "replies": [
+    { "say": "hub.q.candle.o0", "kind": "why", "right": true, "react": "hub.q.candle.ok" },
+    { "say": "hub.q.candle.o1", "kind": "why", "react": "hub.t.why.re.reflect" },
+    { "say": "hub.q.candle.o2", "kind": "why", "react": "hub.t.why.re.kept" } ] },
+  "whySup": { "type": "why", "tag": "sup", "who": "cook", "mood": "curious", "say": "hub.t.whySup.q", "replies": [
+    { "say": "hub.q.candleSup.o0", "kind": "why", "right": true, "react": "hub.q.candleSup.ok" },
+    { "say": "hub.q.candleSup.o1", "kind": "why", "react": "hub.t.whySup.re.no" } ] },
+  "bulbs": { "type": "why", "who": "cook", "mood": "pleased", "say": "hub.t.bulbs.q", "support": "bulbsSup", "challenge": "bulbsChal", "replies": [
+    { "say": "hub.t.bulbs.o0", "kind": "why", "right": true, "react": "hub.t.bulbs.ok" },
+    { "say": "hub.t.bulbs.o1", "kind": "why", "react": "hub.t.bulbs.re.o1" },
+    { "say": "hub.t.bulbs.o2", "kind": "why", "react": "hub.t.bulbs.re.o2" } ] },
+  "bulbsSup": { "type": "why", "tag": "sup", "who": "cook", "mood": "curious", "say": "hub.t.bulbsSup.q", "replies": [
+    { "say": "hub.t.bulbsSup.o0", "kind": "why", "right": true, "react": "hub.t.bulbsSup.ok" },
+    { "say": "hub.t.bulbsSup.o1", "kind": "why", "react": "hub.t.bulbsSup.re.no" },
+    { "say": "hub.t.bulbsSup.o2", "kind": "why", "react": "hub.t.bulbsSup.re.no" } ] },
+  "bulbsChal": { "type": "why", "tag": "chal", "who": "cook", "mood": "curious", "say": "hub.t.bulbsChal.q", "replies": [
+    { "say": "hub.t.bulbsChal.o0", "kind": "why", "right": true, "react": "hub.t.bulbsChal.ok" },
+    { "say": "hub.t.bulbsChal.o1", "kind": "why", "react": "hub.t.bulbsChal.re.o1" },
+    { "say": "hub.t.bulbsChal.o2", "kind": "why", "react": "hub.t.bulbsChal.re.o2" } ] },
+  "cat": { "who": "cook", "mood": "worried", "say": "hub.cafe.cat.ask", "replies": [
+    { "say": "hub.cafe.cat.bet.glow", "kind": "bet", "value": "glow", "react": "hub.t.cat.re.glow", "end": "catBet" },
+    { "say": "hub.cafe.cat.bet.lit", "kind": "bet", "value": "lit", "react": "hub.t.cat.re.lit", "end": "catBet" } ] },
+  "noTorch": { "who": "cook", "mood": "worried", "say": "hub.t.noTorch", "replies": [
+    { "say": "hub.t.noTorch.r.home", "kind": "stance", "value": "home", "react": "hub.t.noTorch.re.home", "end": "fetchTorch" },
+    { "say": "hub.t.noTorch.r.window", "kind": "stance", "value": "window", "react": "hub.t.noTorch.re.window", "end": "fetchTorch" } ] },
+  "catWhy": { "type": "why", "who": "cook", "mood": "curious", "say": "hub.q.cat.q", "support": "catSup", "challenge": "catChal", "replies": [
+    { "say": "hub.q.cat.o0", "kind": "why", "right": true, "react": "hub.q.cat.ok" },
+    { "say": "hub.q.cat.o1", "kind": "why", "react": "hub.t.catWhy.re.glow" },
+    { "say": "hub.q.cat.o2", "kind": "why", "react": "hub.t.catWhy.re.want" } ] },
+  "catSup": { "type": "why", "tag": "sup", "who": "cook", "mood": "curious", "say": "hub.q.catSup.q", "replies": [
+    { "say": "hub.q.catSup.o0", "kind": "why", "right": true, "react": "hub.q.catSup.ok" },
+    { "say": "hub.q.catSup.o1", "kind": "why", "react": "hub.t.catSup.re.no" },
+    { "say": "hub.q.catSup.o2", "kind": "why", "react": "hub.t.catSup.re.no" } ] },
+  "catChal": { "type": "why", "tag": "chal", "who": "cook", "mood": "curious", "say": "hub.q.catChal.q", "replies": [
+    { "say": "hub.q.catChal.o0", "kind": "why", "right": true, "react": "hub.q.catChal.ok" },
+    { "say": "hub.q.catChal.o1", "kind": "why", "react": "hub.q.catChal.hint" },
+    { "say": "hub.q.catChal.o2", "kind": "why", "react": "hub.q.catChal.hint" } ] }
+}

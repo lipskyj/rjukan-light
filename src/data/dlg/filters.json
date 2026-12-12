@@ -1,0 +1,19 @@
+{
+  "_tab": "Filters",
+  "_about": "Hard filters (Dialogue rules v2 section 2): when the condition holds, these acts are removed before any scoring. Not editable by tuning. A row with cond null is checked elsewhere (see 'where').",
+  "rows": [
+    { "id": "FIL_NAME_NEEDS_DEED", "who": "teach", "cond": "deed=no", "removes": "Name", "words": "no idea is named before she did the deed herself" },
+    { "id": "FIL_NO_RESULT_BEFORE_GUESS", "who": "teach", "cond": "guessOpen=yes", "removes": "Interpret", "words": "no result is said while her guess is still open" },
+    { "id": "FIL_HINT_NEEDS_ACTION", "who": "teach", "cond": "ev=hint; helpGiven>=1; changes=0", "removes": "Scaffold", "words": "a second hint only after she tried something; asking twice brings the offer, not a free hint" },
+    { "id": "FIL_LADDER_TOP", "who": "teach", "cond": "ev=hint; helpGiven>=2", "removes": "Scaffold", "words": "two hint levels in words; after that only the demonstration she chooses" },
+    { "id": "FIL_IDLE_ONLY_OFFERS", "who": "teach", "cond": "ev=wait", "removes": "Scaffold|Demonstrate|Notice|Interpret|Name", "words": "quiet time brings only an offer, never a hint by itself (no timer escalation)" },
+    { "id": "FIL_SHOW_ONLY_ASKED", "who": "teach", "cond": "ev!=show", "removes": "Demonstrate", "words": "the ring (being shown) only when she chose it" },
+    { "id": "FIL_OFFER_ONCE", "who": "teach", "cond": "ev=wait; offered=yes", "removes": "Offer", "words": "one offer per quiet stretch" },
+    { "id": "FIL_OFFER_STAYS", "who": "teach", "cond": "ev=wait; offerOpen=yes", "removes": "Offer", "words": "quiet never replaces an offer that is still open" },
+    { "id": "FIL_NO_SHOW_WHILE_RING", "who": "teach", "cond": "ringOn=yes", "removes": "Offer|Demonstrate", "words": "while the ring is showing nothing more is offered or shown; it already points" },
+    { "id": "FIL_TIME_RESPECTED", "who": "teach", "cond": "ev=wait; tookTime=yes", "removes": "Offer", "words": "she chose more time: no new offer until she changes something or a new step starts" },
+    { "id": "FIL_HELP_HANDS_ONLY", "who": "teach", "cond": "hands=no", "removes": "Scaffold|Offer|Demonstrate", "words": "help only while her hands have something to do" },
+    { "id": "FIL_COOLDOWN", "who": "*", "cond": null, "removes": "", "where": "src/dlg/engine.js: a line equal to the person's last line is skipped unless its row says again=yes", "words": "never the same line twice in a row" },
+    { "id": "FIL_NEVER_WRONG", "who": "*", "cond": null, "removes": "", "where": "tools/dlg-test.mjs: no line text contains a 'wrong' word", "words": "nobody tells the children they are wrong" }
+  ]
+}

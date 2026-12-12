@@ -1,0 +1,209 @@
+{
+  "group": "people2",
+  "figures": [
+    {
+      "name": "grandfather",
+      "file": "grandfather.webp",
+      "width": 623,
+      "height": 1505,
+      "figureHeight": 1495,
+      "shadowBelowFeet": 2,
+      "feetAnchor": {
+        "x": 311,
+        "y": 1498
+      }
+    },
+    {
+      "name": "cafe-owner",
+      "file": "cafe-owner.webp",
+      "width": 544,
+      "height": 1519,
+      "figureHeight": 1510,
+      "shadowBelowFeet": 1,
+      "feetAnchor": {
+        "x": 280,
+        "y": 1513
+      }
+    },
+    {
+      "name": "engineer",
+      "file": "engineer.webp",
+      "width": 572,
+      "height": 1514,
+      "figureHeight": 1505,
+      "shadowBelowFeet": 1,
+      "feetAnchor": {
+        "x": 279,
+        "y": 1508
+      }
+    },
+    {
+      "name": "ingrid-portrait",
+      "file": "ingrid-portrait.webp",
+      "width": 555,
+      "height": 1517,
+      "figureHeight": 1508,
+      "shadowBelowFeet": 1,
+      "feetAnchor": {
+        "x": 267,
+        "y": 1511
+      }
+    },
+    {
+      "name": "ingrid-rear",
+      "file": "ingrid-rear.webp",
+      "width": 573,
+      "height": 1518,
+      "figureHeight": 1509,
+      "shadowBelowFeet": 1,
+      "feetAnchor": {
+        "x": 287,
+        "y": 1512
+      }
+    },
+    {
+      "name": "lantern-keeper",
+      "file": "lantern-keeper.webp",
+      "width": 580,
+      "height": 1447,
+      "figureHeight": 1437,
+      "shadowBelowFeet": 2,
+      "feetAnchor": {
+        "x": 319,
+        "y": 1440
+      }
+    },
+    {
+      "name": "workshop-man",
+      "file": "workshop-man.webp",
+      "width": 535,
+      "height": 1438,
+      "figureHeight": 1428,
+      "shadowBelowFeet": 2,
+      "feetAnchor": {
+        "x": 465,
+        "y": 1431
+      }
+    },
+    {
+      "name": "mother-child",
+      "file": "mother-child.webp",
+      "width": 597,
+      "height": 1466,
+      "figureHeight": 1456,
+      "shadowBelowFeet": 2,
+      "feetAnchor": {
+        "x": 241,
+        "y": 1459
+      }
+    },
+    {
+      "name": "siblings-sled",
+      "file": "siblings-sled.webp",
+      "width": 901,
+      "height": 1410,
+      "figureHeight": 1400,
+      "shadowBelowFeet": 2,
+      "feetAnchor": {
+        "x": 227,
+        "y": 1403
+      }
+    },
+    {
+      "name": "friend",
+      "file": "friend.webp",
+      "width": 498,
+      "height": 1459,
+      "figureHeight": 1449,
+      "shadowBelowFeet": 2,
+      "feetAnchor": {
+        "x": 243,
+        "y": 1452
+      }
+    },
+    {
+      "name": "grandfather-side",
+      "file": "grandfather-side.webp",
+      "width": 459,
+      "height": 1507,
+      "figureHeight": 1495,
+      "shadowBelowFeet": 2,
+      "feetAnchor": {
+        "x": 217,
+        "y": 1500
+      },
+      "matchesFront": "grandfather",
+      "scaleFromSource": 1.7047
+    },
+    {
+      "name": "grandfather-back",
+      "file": "grandfather-back.webp",
+      "width": 623,
+      "height": 1505,
+      "figureHeight": 1495,
+      "shadowBelowFeet": 0,
+      "feetAnchor": {
+        "x": 299,
+        "y": 1500
+      },
+      "matchesFront": "grandfather",
+      "scaleFromSource": 1.7027
+    },
+    {
+      "name": "cafe-owner-side",
+      "file": "cafe-owner-side.webp",
+      "width": 444,
+      "height": 1520,
+      "figureHeight": 1510,
+      "shadowBelowFeet": 0,
+      "feetAnchor": {
+        "x": 257,
+        "y": 1515
+      },
+      "matchesFront": "cafe-owner",
+      "scaleFromSource": 1.7198
+    },
+    {
+      "name": "cafe-owner-back",
+      "file": "cafe-owner-back.webp",
+      "width": 519,
+      "height": 1520,
+      "figureHeight": 1510,
+      "shadowBelowFeet": 0,
+      "feetAnchor": {
+        "x": 255,
+        "y": 1515
+      },
+      "matchesFront": "cafe-owner",
+      "scaleFromSource": 1.7198
+    },
+    {
+      "name": "engineer-side",
+      "file": "engineer-side.webp",
+      "width": 357,
+      "height": 1515,
+      "figureHeight": 1505,
+      "shadowBelowFeet": 0,
+      "feetAnchor": {
+        "x": 170,
+        "y": 1510
+      },
+      "matchesFront": "engineer",
+      "scaleFromSource": 1.7141
+    },
+    {
+      "name": "engineer-back",
+      "file": "engineer-back.webp",
+      "width": 549,
+      "height": 1517,
+      "figureHeight": 1505,
+      "shadowBelowFeet": 2,
+      "feetAnchor": {
+        "x": 272,
+        "y": 1510
+      },
+      "matchesFront": "engineer",
+      "scaleFromSource": 1.7161
+    }
+  ]
+}

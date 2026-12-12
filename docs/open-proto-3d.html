@@ -1,0 +1,347 @@
+<title>ריוקן הפתוחה 3D</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap">
+<style>
+/* Layout: full-screen 3D view, HUD overlays in the GTA manner: objective top, radar bottom-right, joystick bottom-left, dialogue sheet bottom-center. */
+:root{--navy:#17365e;--cyan:#00aeef;--green:#b0bc22;--sun:#f6c445;--bg:#0d1d33;--fg:#eef3f8;--card:#ffffff;--cardfg:#17365e;--muted:#b8c7d9;--line:#2d4a70;--font:"Heebo","Segoe UI",Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:fixed;z-index:5;pointer-events:none}
+#top{top:0;left:0;right:0;padding:10px max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.obj{background:rgba(23,54,94,.82);border:2px solid var(--cyan);border-radius:10px;padding:6px 12px;font-weight:800;font-size:.95rem;pointer-events:auto}
+.obj small{display:block;font-weight:600;color:var(--muted);font-size:.8rem}
+.chips{display:flex;gap:6px;overflow-x:auto;max-width:100%;pointer-events:auto;padding-bottom:2px}
+.chip{flex:none;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;border:2px solid rgba(255,255,255,.25);background:rgba(23,54,94,.75);font-size:.8rem;font-weight:700;color:var(--muted)}
+.chip svg{width:14px;height:14px}
+.chip.done{border-color:var(--green);color:#fff}
+.chip.done path{stroke:var(--green)}
+#radar{right:max(14px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));width:132px;height:132px;border-radius:50%;border:3px solid rgba(255,255,255,.7);overflow:hidden;background:#17365e;pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#radar canvas{width:100%;height:100%;display:block}
+#stick{left:max(18px,env(safe-area-inset-left,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);pointer-events:auto}
+#knob{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:rgba(0,174,239,.85);border:2px solid #fff}
+#clockBtn{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(max(18px,env(safe-area-inset-bottom,0px)) + 142px);z-index:6;border:2px solid var(--cyan);background:rgba(23,54,94,.9);color:#fff;font:inherit;font-weight:800;border-radius:12px;padding:8px 12px;cursor:pointer}
+#clock{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(max(18px,env(safe-area-inset-bottom,0px)) + 190px);z-index:6;background:rgba(23,54,94,.94);border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:none;flex-direction:column;gap:8px;width:min(300px,calc(100vw - 32px))}
+#clock.show{display:flex}
+.row{display:flex;align-items:center;gap:8px}
+.row label{font-weight:700;min-width:54px;font-size:.9rem}
+select,input[type=range]{flex:1;min-width:0;font:inherit;accent-color:var(--cyan)}
+select{background:#0d1d33;color:#fff;border:1px solid var(--line);border-radius:8px;padding:6px}
+.val{font-weight:800;min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
+#status{font-size:.82rem;color:var(--muted)}
+#mirrorRows{display:none;flex-direction:column;gap:8px}
+#mirrorRows.show{display:flex}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:8;padding:0 max(14px,env(safe-area-inset-left,0px)) calc(max(18px,env(safe-area-inset-bottom,0px)) + 150px) max(14px,env(safe-area-inset-left,0px));pointer-events:none}
+.card{pointer-events:auto;max-width:620px;margin:0 auto;background:var(--card);color:var(--cardfg);border:3px solid var(--navy);border-radius:18px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.4);display:none;animation:up .3s ease-out}
+.card.show{display:block}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.who{font-weight:800;color:var(--cyan);font-size:.9rem;margin-bottom:2px}
+.txt{font-size:1.05rem;font-weight:600;text-align:center;margin:0 0 10px;line-height:1.4}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.btn{border:0;border-radius:12px;background:var(--navy);color:#fff;font:inherit;font-weight:800;font-size:.95rem;padding:10px 18px;cursor:pointer;min-height:44px}
+.btn.alt{background:transparent;color:var(--cardfg);border:2px solid #c9d6e5}
+#hint{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:4;color:#fff;font-weight:800;text-shadow:0 2px 8px #000;pointer-events:none;opacity:0;transition:opacity .4s;font-size:1.1rem;text-align:center}
+#hint.show{opacity:1}
+#reset{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:6;background:none;border:0;color:var(--muted);font:inherit;font-size:.75rem;text-decoration:underline;cursor:pointer}
+@media (max-width:520px){.obj{font-size:.85rem}#radar{width:108px;height:108px}#clockBtn{bottom:calc(max(18px,env(safe-area-inset-bottom,0px)) + 118px)}#clock{bottom:calc(max(18px,env(safe-area-inset-bottom,0px)) + 166px)}}
+@media (prefers-reduced-motion: reduce){.card{animation:none}}
+</style>
+
+<canvas id="c"></canvas>
+<div class="hud" id="top" dir="rtl" lang="he">
+  <div class="obj">המטרה: להביא שמש לכיכר בחורף<small id="where">הבית</small></div>
+  <div class="chips" id="chips">
+    <span class="chip" data-k="peak"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3 3 7-7" stroke="#8aa0b8" stroke-width="2.2" stroke-linecap="round"/></svg>לעלות לרכס</span>
+    <span class="chip" data-k="clock"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3 3 7-7" stroke="#8aa0b8" stroke-width="2.2" stroke-linecap="round"/></svg>מתי השמש חוזרת</span>
+    <span class="chip" data-k="idea"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3 3 7-7" stroke="#8aa0b8" stroke-width="2.2" stroke-linecap="round"/></svg>למצוא את הרעיון</span>
+    <span class="chip" data-k="mirror"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3 3 7-7" stroke="#8aa0b8" stroke-width="2.2" stroke-linecap="round"/></svg>לכוון את המראה</span>
+  </div>
+</div>
+<button id="reset">להתחיל מחדש</button>
+<div id="hint"></div>
+<div class="hud" id="radar"><canvas id="rc" width="264" height="264"></canvas></div>
+<div class="hud" id="stick"><div id="knob"></div></div>
+<button id="clockBtn" dir="rtl">השעון</button>
+<div id="clock" dir="rtl">
+  <div class="row"><label for="month">חודש</label><select id="month"></select></div>
+  <div class="row"><label for="hour">שעה</label><input type="range" id="hour" min="8" max="16" step="1" value="12"><span class="val" id="hourV">12:00</span></div>
+  <div id="mirrorRows">
+    <div class="row"><label for="tilt">הטיה</label><input type="range" id="tilt" min="-30" max="60" step="1" value="0"><span class="val" id="tiltV">0°</span></div>
+    <div class="row"><label for="yaw">סיבוב</label><input type="range" id="yaw" min="-45" max="45" step="1" value="0"><span class="val" id="yawV">0°</span></div>
+  </div>
+  <div id="status"></div>
+</div>
+<div id="sheet" dir="rtl"><div class="card" id="card"><div class="who" id="who"></div><p class="txt" id="txt"></p><div class="btns" id="btns"></div></div></div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+document.documentElement.setAttribute('lang','he');
+const $=id=>document.getElementById(id);
+const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const TMAX=[9,17,30,42,50,54,51,44,31,20,11,7];
+const WINTER=new Set([9,10,11,12,1,2,3]);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- state ---------- */
+let S={month:1,hour:12,tilt:0,yaw:0,at:'',ideas:[],visited:[],measured:0,guessed:0,done:{},won:false,aim:null,clockMoves:0,bonus:false,px:-26,pz:17};
+try{const s=JSON.parse(localStorage.getItem('rjukan-3d'));if(s&&s.month)S=Object.assign(S,s);}catch(e){}
+const save=()=>{try{localStorage.setItem('rjukan-3d',JSON.stringify(S));}catch(e){}};
+const has=k=>S.ideas.includes(k); const idea=k=>{if(!has(k)){S.ideas.push(k);save();}};
+const done=k=>{if(!S.done[k]){S.done[k]=true;save();renderChips();}};
+const guesser=()=>S.guessed>S.measured;
+const mirrorOpen=()=>has('mirror-idea')&&has('low-sun');
+
+/* ---------- terrain ---------- */
+function hash(x,z){const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s);}
+function vnoise(x,z){const xi=Math.floor(x),zi=Math.floor(z),xf=x-xi,zf=z-zi,u=xf*xf*(3-2*xf),v=zf*zf*(3-2*zf);const a=hash(xi,zi),b=hash(xi+1,zi),c=hash(xi,zi+1),d=hash(xi+1,zi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
+function H(x,z){let y=0;
+  if(z>18){const t=Math.min(1,(z-18)/90);y=75*Math.pow(t,1.4);if(z>108)y=75+(z-108)*.05;}
+  if(z<-18){const t=Math.min(1,(-z-18)/100);y=60*Math.pow(t,1.2);if(z<-118)y=60+(-z-118)*.05;}
+  const far=Math.min(1,Math.max(0,(Math.abs(z)-14)/12));
+  return y+far*(2.5*vnoise(x*.07,z*.07)+.8*vnoise(x*.25,z*.25));}
+const MZ=-100;
+const PL={home:[-22,10],square:[0,0],school:[24,9],vemork:[40,-30],mirror:[0,MZ],cable:[55,-110],ridge:[0,100]};
+const NAMES={home:'הבית',square:'הכיכר',school:'בית הספר',vemork:'ורמורק',mirror:'המראה',cable:'הרכבל',ridge:'הרכס'};
+const SQ=new THREE.Vector3(0,0,0), MIRP=()=>new THREE.Vector3(0,H(0,MZ)+4,MZ), SCHP=new THREE.Vector3(24,H(24,9),9);
+
+/* ---------- sun ---------- */
+function elev(){const d=S.hour-12;if(Math.abs(d)>=4)return 0;return TMAX[S.month-1]*Math.cos(d/4*Math.PI/2);}
+function sunDir(){const el=elev()*Math.PI/180,az=(S.hour-12)*15*Math.PI/180;return new THREE.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el));}
+function isLit(p,dir){if(elev()<=.3)return false;for(let s=1;s<500;s+=1.5){const x=p.x+dir.x*s,y=p.y+dir.y*s,z=p.z+dir.z*s;if(y<H(x,z))return false;if(y>140)return true;}return true;}
+function rayTerrain(o,d,max=500){let prev=0;for(let s=.5;s<max;s+=.75){const x=o.x+d.x*s,y=o.y+d.y*s,z=o.z+d.z*s;if(y<H(x,z)||y<-5)return o.clone().addScaledVector(d,(prev+s)/2);prev=s;}return null;}
+const squareSunlit=()=>isLit(new THREE.Vector3(0,.5,0),sunDir());
+const mirrorLit=()=>isLit(MIRP(),sunDir());
+function mirrorNormal(){const t=S.tilt*Math.PI/180,y=S.yaw*Math.PI/180;return new THREE.Vector3(Math.sin(y)*Math.cos(t),Math.sin(t),Math.cos(y)*Math.cos(t)).normalize();}
+function reflect(){const d=sunDir().negate(),n=mirrorNormal();const r=d.clone().sub(n.clone().multiplyScalar(2*d.dot(n)));return {d:d.negate(),r,hit:rayTerrain(MIRP(),r)};}
+function mirrorHits(target,rad){if(!mirrorLit())return false;const R=reflect();if(!R.hit)return false;return Math.hypot(R.hit.x-target.x,R.hit.z-target.z)<rad&&Math.abs(R.hit.y-target.y)<4;}
+
+/* ---------- scene ---------- */
+const canvas=$('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fd0f0);scene.fog=new THREE.Fog(0x9fd0f0,120,330);
+const cam=new THREE.PerspectiveCamera(55,1,.1,900);
+const hemi=new THREE.HemisphereLight(0xbfe0f5,0x6d7f94,.75);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff0d0,2.2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+const sc=sun.shadow.camera;sc.left=-140;sc.right=140;sc.top=140;sc.bottom=-140;sc.near=1;sc.far=600;sun.shadow.bias=-.0008;sun.shadow.normalBias=.6;
+scene.add(sun);scene.add(sun.target);
+const sunBall=new THREE.Mesh(new THREE.SphereGeometry(10,16,16),new THREE.MeshBasicMaterial({color:0xfff2b0,fog:false}));scene.add(sunBall);
+
+// terrain
+const SIZE=260,SEG=110;
+const tg=new THREE.PlaneGeometry(SIZE,SIZE,SEG,SEG);tg.rotateX(-Math.PI/2);
+{const p=tg.attributes.position,col=[];const snow=new THREE.Color(0xf4f7fb),rock=new THREE.Color(0x5a7898),dark=new THREE.Color(0x3c5673),pine=new THREE.Color(0xc9d8e6);
+ for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=H(x,z);p.setY(i,y);
+  const sl=Math.abs(H(x+1,z)-H(x-1,z))+Math.abs(H(x,z+1)-H(x,z-1));const c=snow.clone();
+  if(sl>1.9)c.lerp(rock,Math.min(1,(sl-1.9)/1.2));if(sl>3.2)c.lerp(dark,.5);if(Math.abs(z)<14)c.lerp(pine,.25);
+  col.push(c.r,c.g,c.b);}
+ tg.setAttribute('color',new THREE.Float32BufferAttribute(col,3));tg.computeVertexNormals();}
+const terrain=new THREE.Mesh(tg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0}));terrain.receiveShadow=true;terrain.castShadow=true;scene.add(terrain);
+
+// trees (instanced cones)
+{const g=new THREE.ConeGeometry(1.6,5,7);g.translate(0,2.5,0);const m=new THREE.MeshStandardMaterial({color:0x27503a,roughness:1,flatShading:true});
+ const inst=new THREE.InstancedMesh(g,m,420);inst.castShadow=true;inst.receiveShadow=true;const o=new THREE.Object3D();let n=0;
+ for(let i=0;i<4000&&n<420;i++){const x=(hash(i,7)-.5)*240,z=(hash(i,13)-.5)*240,y=H(x,z);
+  if(Math.abs(z)<16||y<1||y>42||Math.hypot(x-40,z+30)<10||Math.hypot(x,z-MZ)<9||Math.hypot(x-55,z+110)<9)continue;
+  o.position.set(x,y-.3,z);o.scale.setScalar(.7+hash(i,3)*.8);o.rotation.y=hash(i,5)*6;o.updateMatrix();inst.setMatrixAt(n++,o.matrix);}
+ inst.count=n;scene.add(inst);}
+
+function box(w,h,d,color,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:.85}));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;scene.add(m);return m;}
+function roof(w,d,color,x,y,z){const g=new THREE.CylinderGeometry(0,Math.max(w,d)*.72,2.6,4,1);g.rotateY(Math.PI/4);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,roughness:.9,flatShading:true}));m.position.set(x,y,z);m.scale.set(w/Math.max(w,d)*1.02,1,d/Math.max(w,d)*1.02);m.castShadow=true;scene.add(m);return m;}
+function house(x,z,w,d,h,wall,top){const y=H(x,z);box(w,h,d,wall,x,y+h/2,z);roof(w,d,top,x,y+h+1.3,z);}
+house(-22,10,7,6,3.6,0xb03a3a,0xeef3f8);house(-14,14,5,5,3,0xd9a066,0xeef3f8);house(-30,4,5,5,3,0x6b8fb3,0xeef3f8);
+house(24,9,10,7,4,0xe2b05a,0xeef3f8);house(14,-10,5,5,3,0xb03a3a,0xeef3f8);house(-8,-10,5,5,3,0x8e9bab,0xeef3f8);
+{const y=H(40,-30);box(14,7,9,0x8e9bab,40,y+3.5,-30);box(2,9,2,0x6b7788,46,y+7,-28);box(2,12,2,0x6b7788,43,y+8,-33);}
+// square: paving + lamp + gather ring
+const sqY=H(0,0);
+const paving=new THREE.Mesh(new THREE.CircleGeometry(9,40),new THREE.MeshStandardMaterial({color:0x8aa0b8,roughness:.8}));paving.rotation.x=-Math.PI/2;paving.position.y=sqY+.06;paving.receiveShadow=true;scene.add(paving);
+const glow=new THREE.Mesh(new THREE.CircleGeometry(9.5,40),new THREE.MeshBasicMaterial({color:0xf6c445,transparent:true,opacity:0,depthWrite:false}));glow.rotation.x=-Math.PI/2;glow.position.y=sqY+.1;scene.add(glow);
+box(.4,5,.4,0x2e4a6b,3,sqY+2.5,-3);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.6,10,10),new THREE.MeshStandardMaterial({color:0xfff2b0,emissive:0xffe08a,emissiveIntensity:.6}));lamp.position.set(3,sqY+5.2,-3);scene.add(lamp);
+const hitLight=new THREE.PointLight(0xffd36a,0,40,2);scene.add(hitLight);
+// cable car
+{const a=new THREE.Vector3(30,H(30,-20)+6,-20),b=new THREE.Vector3(55,H(55,-110)+6,-110);
+ const line=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,a.distanceTo(b),5),new THREE.MeshStandardMaterial({color:0x17365e}));line.position.copy(a).lerp(b,.5);line.lookAt(b);line.rotateX(Math.PI/2);scene.add(line);
+ box(1.4,6,1.4,0x2e4a6b,30,H(30,-20)+3,-20);box(6,4,5,0x2e4a6b,55,H(55,-110)+2,-110);const car=box(2.2,2,2,0xb03a3a,0,0,0);car.position.copy(a).lerp(b,.45).add(new THREE.Vector3(0,-1.6,0));}
+// mirror station
+const mirrorG=new THREE.Group();const mp=MIRP();mirrorG.position.copy(mp);scene.add(mirrorG);
+box(.6,4,.6,0x2e4a6b,mp.x,mp.y-2,mp.z);
+const mirror=new THREE.Mesh(new THREE.BoxGeometry(7,7,.4),new THREE.MeshStandardMaterial({color:0xd9ecff,metalness:.9,roughness:.15}));mirror.castShadow=true;mirrorG.add(mirror);
+const cover=new THREE.Mesh(new THREE.BoxGeometry(7.6,7.6,1.2),new THREE.MeshStandardMaterial({color:0xf4f7fb,roughness:1}));mirrorG.add(cover);
+const beamMat=new THREE.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
+const beamIn=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,1,8),beamMat);const beamOut=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,1,8),beamMat);scene.add(beamIn,beamOut);beamIn.visible=beamOut.visible=false;
+const hitDisc=new THREE.Mesh(new THREE.CircleGeometry(3.5,24),new THREE.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:.7,depthWrite:false}));hitDisc.rotation.x=-Math.PI/2;hitDisc.visible=false;scene.add(hitDisc);
+const guessRing=new THREE.Mesh(new THREE.RingGeometry(2.4,3.2,24),new THREE.MeshBasicMaterial({color:0x00aeef,side:THREE.DoubleSide,depthWrite:false}));guessRing.rotation.x=-Math.PI/2;guessRing.visible=false;scene.add(guessRing);
+function setBeam(m,a,b){m.position.copy(a).lerp(b,.5);m.scale.set(1,a.distanceTo(b),1);m.lookAt(b);m.rotateX(Math.PI/2);m.visible=true;}
+// mission markers (GTA-style light columns)
+const markers={};
+for(const k in PL){const [x,z]=PL[k];const y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);
+  const col=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,9,20,1,true),new THREE.MeshBasicMaterial({color:0xf6c445,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));col.position.y=4.5;g.add(col);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(2.4,2.9,28),new THREE.MeshBasicMaterial({color:0xf6c445,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.12;g.add(ring);
+  scene.add(g);markers[k]={g,col,ring};}
+
+// people
+function makePerson(body,hair){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.CapsuleGeometry(.55,1.1,4,10),new THREE.MeshStandardMaterial({color:body,roughness:.8}));b.position.y=1.15;b.castShadow=true;g.add(b);
+  const h=new THREE.Mesh(new THREE.SphereGeometry(.5,12,12),new THREE.MeshStandardMaterial({color:0xf1c9a5,roughness:.7}));h.position.y=2.3;h.castShadow=true;g.add(h);
+  const hr=new THREE.Mesh(new THREE.SphereGeometry(.52,12,8,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:hair,roughness:.9}));hr.position.y=2.38;g.add(hr);
+  scene.add(g);return g;}
+const ingrid=makePerson(0x00aeef,0xb0bc22);
+const NPC={mom:makePerson(0xb03a3a,0x5a3a1a),plumber:makePerson(0xe2882a,0x2a2a2a),kid:makePerson(0xb0bc22,0x3a2a1a),kid2:makePerson(0x8e5bd1,0x1a1a1a)};
+const npcTarget={};
+function routines(){const h=S.hour;const at=(k,x,z)=>npcTarget[k]=new THREE.Vector3(x,0,z);
+  at('mom',-19,13);at('plumber',...(h>=14?[4,3]:[36,-24]));
+  if(h>=12&&h<=13){at('kid',-3,3);at('kid2',3,-1);}else if(h<12){at('kid',21,13);at('kid2',27,13);}else{at('kid',-24,14);at('kid2',-16,16);}
+  if(S.won){at('mom',-4,-3);at('plumber',4,3);at('kid',-3,3);at('kid2',3,-1);}}
+routines();for(const k in NPC){NPC[k].position.set(npcTarget[k].x,H(npcTarget[k].x,npcTarget[k].z),npcTarget[k].z);}
+
+/* ---------- player + camera ---------- */
+let heading=Math.PI,camYaw=Math.PI,camPitch=.38,walking=false,waypoint=null,bob=0;
+ingrid.position.set(S.px,H(S.px,S.pz),S.pz);
+const stick={active:false,id:null,x:0,y:0};const keys={};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.startsWith('Arrow'))e.preventDefault();});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const stickEl=$('stick'),knob=$('knob');
+stickEl.addEventListener('pointerdown',e=>{stick.active=true;stick.id=e.pointerId;stickEl.setPointerCapture(e.pointerId);moveStick(e);});
+stickEl.addEventListener('pointermove',e=>{if(stick.active&&e.pointerId===stick.id)moveStick(e);});
+const endStick=e=>{if(e.pointerId===stick.id){stick.active=false;stick.x=stick.y=0;knob.style.left='37px';knob.style.top='37px';}};
+stickEl.addEventListener('pointerup',endStick);stickEl.addEventListener('pointercancel',endStick);
+function moveStick(e){const r=stickEl.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const L=Math.hypot(dx,dy),max=r.width/2-8;if(L>max){dx*=max/L;dy*=max/L;}stick.x=dx/max;stick.y=dy/max;knob.style.left=(r.width/2-25+dx)+'px';knob.style.top=(r.height/2-25+dy)+'px';touch();}
+// camera drag + tap on the 3D view
+let drag=null;
+canvas.addEventListener('pointerdown',e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;camYaw-=(e.clientX-drag.x)*.006;camPitch=Math.min(1.1,Math.max(.12,camPitch+(e.clientY-drag.y)*.004));drag.x=e.clientX;drag.y=e.clientY;touch();});
+canvas.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<8)tap(e);drag=null;}});
+const ray=new THREE.Raycaster();
+function tap(e){const v=new THREE.Vector2((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(v,cam);const h=ray.intersectObject(terrain)[0];if(!h)return;
+  if(S.aim==='predict'){onGuess(h.point);return;}
+  if(!$('card').classList.contains('show')){waypoint=h.point.clone();touch();}}
+// radar
+const rc=$('rc'),rg=rc.getContext('2d');const mapBase=document.createElement('canvas');mapBase.width=mapBase.height=132;
+{const g=mapBase.getContext('2d'),img=g.createImageData(132,132);for(let j=0;j<132;j++)for(let i=0;i<132;i++){const x=(i/132-.5)*240,z=(j/132-.5)*240,y=H(x,z);const k=(j*132+i)*4;const s=Math.min(1,y/50);img.data[k]=Math.round(230-120*s);img.data[k+1]=Math.round(238-110*s);img.data[k+2]=Math.round(245-90*s);img.data[k+3]=255;}g.putImageData(img,0,0);}
+$('radar').addEventListener('pointerdown',e=>{const r=$('radar').getBoundingClientRect();const u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;const wx=(u-.5)*240,wz=(v-.5)*240;let best=null,bd=1e9;for(const k in PL){const d=Math.hypot(PL[k][0]-wx,PL[k][1]-wz);if(d<bd){bd=d;best=k;}}
+  if(best&&bd<30){waypoint=new THREE.Vector3(PL[best][0],0,PL[best][1]);showHint('בדרך אל '+NAMES[best]);}else{waypoint=new THREE.Vector3(wx,0,wz);}touch();});
+function drawRadar(){rg.clearRect(0,0,264,264);rg.save();rg.scale(2,2);rg.drawImage(mapBase,0,0);
+  const px=k=>(k/240+.5)*132;
+  for(const k in PL){rg.beginPath();rg.arc(px(PL[k][0]),px(PL[k][1]),4,0,7);rg.fillStyle=(k===S.at)?'#b0bc22':blipDone(k)?'#ffffff':'#f6c445';rg.fill();rg.strokeStyle='#17365e';rg.lineWidth=1.2;rg.stroke();}
+  if(waypoint){rg.beginPath();rg.arc(px(waypoint.x),px(waypoint.z),5,0,7);rg.strokeStyle='#00aeef';rg.lineWidth=2;rg.stroke();}
+  const R=reflect();if(mirrorOpen()&&mirrorLit()&&S.aim==='free'&&R.hit){rg.beginPath();rg.arc(px(R.hit.x),px(R.hit.z),3,0,7);rg.fillStyle='#ffe27a';rg.fill();}
+  rg.translate(px(ingrid.position.x),px(ingrid.position.z));rg.rotate(-heading);rg.beginPath();rg.moveTo(0,-6);rg.lineTo(4,5);rg.lineTo(-4,5);rg.closePath();rg.fillStyle='#00aeef';rg.fill();rg.strokeStyle='#fff';rg.lineWidth=1.5;rg.stroke();rg.restore();}
+function blipDone(k){return {ridge:S.done.peak,vemork:S.done.idea,mirror:S.done.mirror}[k]||false;}
+
+/* ---------- world render per state ---------- */
+function applySun(){const d=sunDir(),el=elev();sun.position.copy(d).multiplyScalar(260);sun.target.position.set(0,0,0);sun.intensity=el>.3?2.2*Math.min(1,el/12):0;hemi.intensity=el>.3?.75:.45;
+  const warm=Math.min(1,Math.max(0,(14-el)/14));sun.color.setRGB(1,.94-.2*warm,.82-.4*warm);
+  const skyC=new THREE.Color(0x9fd0f0).lerp(new THREE.Color(0x3a5a85),el<=.3?1:warm*.35);scene.background=skyC;scene.fog.color=skyC;
+  sunBall.position.copy(d).multiplyScalar(600);sunBall.visible=el>-2;}
+function renderWorld(){applySun();routines();
+  const sunSq=squareSunlit(),mirSq=mirrorHits(SQ,9);
+  paving.material.color.set((sunSq||mirSq)?0xb9a978:0x8aa0b8);glow.material.opacity=mirSq?.45:0;
+  cover.visible=!mirrorOpen();
+  mirror.lookAt(mp.clone().add(mirrorNormal()));
+  const showRay=mirrorOpen()&&mirrorLit()&&S.aim==='free';
+  if(showRay){const R=reflect();setBeam(beamIn,mp.clone().addScaledVector(R.d,180),mp.clone().addScaledVector(R.d,3));
+    if(R.hit){setBeam(beamOut,mp,R.hit);hitDisc.position.copy(R.hit).add(new THREE.Vector3(0,.15,0));hitDisc.visible=true;hitLight.position.copy(R.hit).add(new THREE.Vector3(0,3,0));hitLight.intensity=60;}
+    else{setBeam(beamOut,mp,mp.clone().addScaledVector(R.r,300));hitDisc.visible=false;hitLight.intensity=0;}}
+  else{beamIn.visible=beamOut.visible=hitDisc.visible=false;hitLight.intensity=0;}
+  $('mirrorRows').classList.toggle('show',S.aim==='free'&&S.at==='mirror');
+  $('hourV').textContent=`${S.hour}:00`;$('tiltV').textContent=`${S.tilt}°`;$('yawV').textContent=`${S.yaw}°`;$('month').value=S.month;
+  const el=elev();$('status').textContent=el<=.3?'השמש מתחת לאופק.':sunSq?`הכיכר בשמש. ${MONTHS[S.month-1]}, ${S.hour}:00.`:mirSq?`המראה מאירה את הכיכר. ${MONTHS[S.month-1]}, ${S.hour}:00.`:`הכיכר בצל. ${MONTHS[S.month-1]}, ${S.hour}:00. השמש בגובה ${Math.round(el)}°.`;
+  if(mirSq&&WINTER.has(S.month)&&!S.won&&S.aim==='free')win();
+  if(S.won&&S.bonus&&mirrorHits(SCHP,7)&&!S.done.bonus){S.done.bonus=true;save();card('ת\'ור','גם בית הספר בשמש. אין דבר שעוצר אותך.',[{l:'תודה',f:hide}]);}
+}
+
+/* ---------- encounters ---------- */
+let inside='';
+function nearPlace(){for(const k in PL){if(Math.hypot(ingrid.position.x-PL[k][0],ingrid.position.z-PL[k][1])<3.2)return k;}return '';}
+function arrive(id){S.at=id;if(!S.visited.includes(id))S.visited.push(id);save();$('where').textContent=NAMES[id];waypoint=null;renderWorld();
+  const lit=squareSunlit();
+  if(id==='home')card('אמא',has('low-sun')?'כבר הבנת למה השמש לא מגיעה. עכשיו צריך רעיון.':'אינגריד, כבר חודשיים שהשמש לא מגיעה לכיכר. כולם קפואים. תמצאי דרך?',[{l:'אני אנסה',f:hide}]);
+  if(id==='square'){
+    if(lit)card('הכיכר',`הכיכר בשמש. ב${MONTHS[S.month-1]} בשעה ${S.hour}:00 השמש גבוהה מספיק לעבור מעל הרכס.`,[{l:'יפה',f:hide}]);
+    else if(S.hour>=14)card('אולף השרברב','בקיץ בצהריים השמש מגיעה לכאן. בחורף היא מתחבאת מאחורי הרכס. נסי לשנות את החודש בשעון.',[{l:'אנסה',f:hide}]);
+    else if(S.hour>=12&&S.hour<=13)card('הילדים','קר פה! מתי השמש תחזור? את יודעת?',[{l:'אני אברר',f:hide}]);
+    else card('הכיכר','ריקה וחשוכה. הצל של הרכס מכסה אותה.',[{l:'המשך',f:hide}]);}
+  if(id==='school')card('בית הספר',S.hour<12?'הילדים בכיתה. גם כאן קר וחשוך בבוקר.':'בית הספר ריק אחרי הצהריים.',[{l:'המשך',f:hide}]);
+  if(id==='ridge'){done('peak');idea('mountain-blocks');
+    if(elev()<=.3)card('ת\'ור','חשוך. השמש מתחת לאופק. זיזי את השעה.',[{l:'בסדר',f:hide}]);
+    else if(has('low-sun'))card('ת\'ור','כאן למעלה תמיד יש שמש. למטה, הרכס חוסם אותה כשהיא נמוכה.',[{l:'נכון',f:hide}]);
+    else card('ת\'ור','את עומדת בשמש! ולמטה, הכיכר בצל. הרכס הדרומי חוסם את השמש כשהיא נמוכה.',[{l:'אז מתי היא תחזור?',f:askMonth}]);}
+  if(id==='vemork'){done('idea');idea('mirror-idea');
+    card('סם אידה, 1913','המפעל שלי עובד, אבל העיר בצל. חשבתי על מראות גדולות על ההר שישלחו את השמש למטה. לא ידענו לבנות אותן. אולי את?',[{l:'אולי אני',f:()=>{hide();if(!has('low-sun'))setTimeout(()=>card('ת\'ור','יש לך רעיון. עכשיו תביני למה השמש לא מגיעה. עלי לרכס, או שחקי עם השעון.',[{l:'בסדר',f:hide}]),300);}}]);}
+  if(id==='cable'){idea('cablecar');
+    card('קרוסובאנן, 1928','אם השמש לא יורדת לאנשים, נעלה את האנשים לשמש. רכבל! מה קל יותר?',[{l:'להעלות אנשים',f:()=>card('ת\'ור','ככה פתרו ב-1928. אבל הכיכר נשארה בצל עוד 85 שנה.',[{l:'המשך',f:hide}])},{l:'להוריד את השמש',f:()=>card('ת\'ור','בדיוק מה שאידה חלם. בשביל זה צריך לדעת איך אור מוחזר.',[{l:'המשך',f:hide}])}]);}
+  if(id==='mirror'){
+    if(!mirrorOpen()){const miss=[];if(!has('mirror-idea'))miss.push('מי חשב על הרעיון (ורמורק)');if(!has('low-sun'))miss.push('למה השמש לא מגיעה (הרכס, או השעון)');
+      card('ת\'ור',guesser()?`המראה מכוסה בשלג. חסר לך: ${miss.join(', ')}. לכי לשם, אל תנחשי.`:`המראה מכוסה בשלג. משהו עוד חסר לך: ${miss.join(', ')}.`,[{l:'בסדר',f:hide}]);}
+    else if(!S.done.mirror&&S.aim!=='free')predictRay();
+    else{S.aim='free';renderWorld();openClock(true);card('ת\'ור','סובבי והטי את המראה עד שהאור נופל על הכיכר. בחורף, בצהריים.',[{l:'קדימה',f:hide}]);}}
+}
+function askMonth(prev){const before=prev??S.clockMoves;
+  card('ת\'ור','באיזה חודש השמש תחזור לכיכר בצהריים? אפשר לבדוק בשעון לפני שעונים.',[{l:'פברואר',f:()=>checkMonth(2,before)},{l:'אפריל',f:()=>checkMonth(4,before)},{l:'יוני',f:()=>checkMonth(6,before)}]);openClock(true);}
+function checkMonth(m,before){if(S.clockMoves>before)S.measured++;else S.guessed++;save();S.month=m;S.hour=12;renderWorld();
+  const first=(()=>{for(let i=1;i<=12;i++){const o=S.month;S.month=i;const ok=squareSunlit();S.month=o;if(ok)return i;}return 4;})();
+  if(m===first){idea('low-sun');done('clock');card('ת\'ור',S.clockMoves>before?'בדקת ונכון: באפריל השמש כבר גבוהה מספיק. מדענית.':'נכון, אפריל. בפעם הבאה בדקי בשעון, ככה יודעים ולא מנחשים.',[{l:'המשך',f:hide}]);}
+  else if(m<first)card('ת\'ור',`תסתכלי על הכיכר ב${MONTHS[m-1]}: עדיין בצל. השמש נמוכה מדי. נסי חודש אחר.`,[{l:'שוב',f:()=>askMonth(before)}]);
+  else{idea('low-sun');done('clock');card('ת\'ור','ביוני יש שמש, נכון. אבל היא חוזרת כבר קודם. זיזי את השעון אחורה ותראי מתי.',[{l:'המשך',f:hide}]);}}
+function predictRay(){if(!WINTER.has(S.month)||!mirrorLit()){S.month=1;S.hour=12;}S.tilt=0;S.yaw=0;S.aim='predict';renderWorld();
+  card('ת\'ור','המראה פונה ישר אל הכיכר. לאן האור יגיע? לחצי על המקום בעמק.',[]);showHint('לחצי על העמק');}
+function onGuess(p){guessRing.position.copy(p).add(new THREE.Vector3(0,.2,0));guessRing.visible=true;S.aim='free';renderWorld();showHint('');
+  const R=reflect();const close=R.hit&&Math.hypot(p.x-R.hit.x,p.z-R.hit.z)<14;if(close)S.measured++;else S.guessed++;save();idea('reflection-law');
+  setTimeout(()=>{guessRing.visible=false;openClock(true);card('ת\'ור',(close?'צדקת. ':'לא בדיוק. ')+'האור יוצא מהמראה באותה זווית שבה הוא נכנס. מראה שפונה ישר קדימה זורקת את האור מעל הכיכר, אל ההר. עכשיו הטי אותה.',[{l:'אנסה',f:hide}]);},1000);}
+function win(){S.won=true;done('mirror');save();routines();
+  const prof=guesser()?'הפעם זה עבד. בפעם הבאה בדקי בשעון לפני שאת מנחשת.':'בדקת לפני שאמרת. ככה עובדת מדענית.';
+  card('ת\'ור',`השמש בכיכר! ב${MONTHS[S.month-1]}, בצהריים. כולם באים. ביקרת ב-${S.visited.length} מקומות, בדקת ${S.measured} פעמים, ניחשת ${S.guessed}. ${prof}`,[{l:'אתגר נוסף',f:()=>{S.bonus=true;save();card('ת\'ור','ב-11:00 הילדים עוד בבית הספר, וגם שם קר. כווני את המראה לשם.',[{l:'קדימה',f:()=>{S.hour=11;renderWorld();hide();}}]);}},{l:'מספיק להיום',f:hide}]);}
+
+/* ---------- cards, hints, never stuck ---------- */
+function card(who,text,btns){$('who').textContent=who;$('txt').textContent=text;$('btns').innerHTML='';btns.forEach((b,i)=>{const el=document.createElement('button');el.className='btn'+(i?' alt':'');el.textContent=b.l;el.onclick=()=>{touch();b.f();};$('btns').appendChild(el);});$('card').classList.add('show');}
+function hide(){$('card').classList.remove('show');}
+let hintT;function showHint(t){$('hint').textContent=t;$('hint').classList.toggle('show',!!t);clearTimeout(hintT);if(t)hintT=setTimeout(()=>$('hint').classList.remove('show'),2500);}
+let last=Date.now();function touch(){last=Date.now();}
+setInterval(()=>{if(S.won||S.aim==='predict'||$('card').classList.contains('show'))return;if(Date.now()-last<45000)return;touch();let t='';
+  if(!S.done.peak)t=guesser()?'עלי לרכס הדרומי. לחצי על הנקודה הצהובה למטה במפה.':'מה רואים מלמעלה? נסי את הרכס.';
+  else if(!has('low-sun'))t='בשעון: זיזי חודשים וראי מתי הכיכר נצבעת.';
+  else if(!has('mirror-idea'))t=guesser()?'הרעיון מחכה בורמורק, המפעל ליד הרכבל.':'מישהו בעמק חשב על זה לפני מאה שנה. תחפשי במפעל.';
+  else t='המראה פתוחה. בחורף בצהריים, הטי אותה עד שהאור נופל על הכיכר.';
+  card('ת\'ור',t,[{l:'תודה',f:hide}]);},5000);
+function renderChips(){document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('done',!!S.done[c.dataset.k]));}
+function openClock(v){$('clock').classList.toggle('show',v);}
+
+/* ---------- controls ---------- */
+MONTHS.forEach((m,i)=>{const o=document.createElement('option');o.value=i+1;o.textContent=m;$('month').appendChild(o);});
+$('month').addEventListener('change',e=>{S.month=+e.target.value;S.clockMoves++;touch();save();renderWorld();if(S.visited.length>1&&!S.done.clock&&squareSunlit()&&!has('low-sun')&&!$('card').classList.contains('show'))card('ת\'ור',`ב${MONTHS[S.month-1]} הכיכר בשמש. שמת לב מתי זה מתחיל? זה מה שצריך לדעת.`,[{l:'שמתי לב',f:hide}]);});
+$('hour').addEventListener('input',e=>{S.hour=+e.target.value;S.clockMoves++;touch();save();renderWorld();});
+$('tilt').addEventListener('input',e=>{S.tilt=+e.target.value;touch();save();renderWorld();});
+$('yaw').addEventListener('input',e=>{S.yaw=+e.target.value;touch();save();renderWorld();});
+$('clockBtn').onclick=()=>{openClock(!$('clock').classList.contains('show'));touch();};
+$('reset').onclick=()=>{try{localStorage.removeItem('rjukan-3d');}catch(e){}location.reload();};
+
+/* ---------- loop ---------- */
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+let intro=S.visited.length===0?3.2:0,tPrev=performance.now();const tmp=new THREE.Vector3();
+function frame(now){const dt=Math.min(.05,(now-tPrev)/1000);tPrev=now;
+  // input
+  let mx=0,mz=0;if(stick.active){mx=stick.x;mz=stick.y;}
+  if(keys['w']||keys['arrowup'])mz-=1;if(keys['s']||keys['arrowdown'])mz+=1;if(keys['a']||keys['arrowleft'])mx-=1;if(keys['d']||keys['arrowright'])mx+=1;
+  const cardOpen=$('card').classList.contains('show');
+  let vx=0,vz=0;
+  if((mx||mz)&&!cardOpen&&S.aim!=='predict'){const L=Math.hypot(mx,mz);mx/=L;mz/=L;const cy=camYaw;vx=mx*Math.cos(cy)-mz*Math.sin(cy);vz=mx*Math.sin(cy)+mz*Math.cos(cy);waypoint=null;}
+  else if(waypoint&&!cardOpen){const dx=waypoint.x-ingrid.position.x,dz=waypoint.z-ingrid.position.z,L=Math.hypot(dx,dz);if(L<1.2)waypoint=null;else{vx=dx/L;vz=dz/L;}}
+  walking=!!(vx||vz);
+  if(walking){const sp=9;ingrid.position.x=Math.max(-118,Math.min(118,ingrid.position.x+vx*sp*dt));ingrid.position.z=Math.max(-118,Math.min(118,ingrid.position.z+vz*sp*dt));heading=Math.atan2(vx,vz);ingrid.rotation.y=heading;bob+=dt*14;S.px=ingrid.position.x;S.pz=ingrid.position.z;}
+  ingrid.position.y=H(ingrid.position.x,ingrid.position.z)+(walking?Math.abs(Math.sin(bob))*.18:0);
+  // place triggers
+  const np=nearPlace();if(np&&np!==inside){inside=np;arrive(np);}if(!np)inside='';
+  // npcs walk
+  for(const k in NPC){const t=npcTarget[k],o=NPC[k];const dx=t.x-o.position.x,dz=t.z-o.position.z,L=Math.hypot(dx,dz);if(L>.3){const s=Math.min(L,6*dt);o.position.x+=dx/L*s;o.position.z+=dz/L*s;o.rotation.y=Math.atan2(dx,dz);}o.position.y=H(o.position.x,o.position.z);}
+  // markers pulse
+  const pulse=reduce?1:1+Math.sin(now/400)*.08;for(const k in markers){markers[k].ring.scale.setScalar(pulse);markers[k].col.material.opacity=blipDone(k)?.1:.22+Math.sin(now/500)*.06;}
+  // camera
+  if(intro>0){intro-=dt;const t=1-intro/3.2;const from=new THREE.Vector3(60,120,140),to=tmp.set(ingrid.position.x-Math.sin(camYaw)*10,ingrid.position.y+5,ingrid.position.z-Math.cos(camYaw)*10);cam.position.lerpVectors(from,to,t*t*(3-2*t));cam.lookAt(ingrid.position.x,ingrid.position.y+1.5,ingrid.position.z);}
+  else if(S.at==='mirror'&&S.aim==='free'){const want=tmp.set(14,H(14,MZ-26)+12,MZ-26);cam.position.lerp(want,1-Math.pow(.001,dt));cam.lookAt(0,6,-30);}
+  else{const dist=10,h=dist*Math.sin(camPitch),r=dist*Math.cos(camPitch);const want=tmp.set(ingrid.position.x-Math.sin(camYaw)*r,ingrid.position.y+h,ingrid.position.z-Math.cos(camYaw)*r);
+    const gy=H(want.x,want.z)+1.2;if(want.y<gy)want.y=gy;cam.position.lerp(want,1-Math.pow(.001,dt));cam.lookAt(ingrid.position.x,ingrid.position.y+1.6,ingrid.position.z);}
+  drawRadar();renderer.render(scene,cam);requestAnimationFrame(frame);}
+renderChips();renderWorld();requestAnimationFrame(frame);
+if(S.visited.length===0){setTimeout(()=>card('אמא','אינגריד, כבר חודשיים שהשמש לא מגיעה לכיכר. כולם קפואים. תמצאי דרך?',[{l:'אני אנסה',f:()=>card('ת\'ור','הג\'ויסטיק משמאל מזיז אותך, וגרירה על המסך מסובבת את המצלמה. לחיצה על נקודה צהובה במפה שולחת אותך לשם. השעון מזיז את השמש. לכל מקום, בכל סדר.',[{l:'יאללה',f:()=>{if(!S.visited.includes('home'))S.visited.push('home');save();hide();}}])}]),3300);}
+window.T={S,PL,H,renderWorld,arrive,reflect,squareSunlit,mirrorLit,teleport:(k)=>{ingrid.position.set(PL[k][0],H(...PL[k]),PL[k][1]);},card:()=>({who:$('who').textContent,txt:$('txt').textContent,show:$('card').classList.contains('show')}),click:l=>{const b=[...document.querySelectorAll('#btns .btn')].find(x=>x.textContent===l);if(b){b.click();return true;}return false;},guess:p=>onGuess(new THREE.Vector3(p[0],H(p[0],p[1]),p[1]))};
+</script>

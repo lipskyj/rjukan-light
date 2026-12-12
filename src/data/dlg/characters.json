@@ -1,0 +1,10 @@
+{
+  "_tab": "Characters",
+  "_about": "Traits 0-100, 50 neutral: a factor that names a trait is multiplied by trait / 50. randomness 0 = deterministic (every teaching character); town characters get seeded randomness per day. idleAfter: seconds of quiet before the person offers help. No new characters (decision 2026-12-01).",
+  "rows": [
+    { "id": "cook", "name": "r5.job.cafe.who", "role": "teach", "warmth": 70, "sociability": 60, "fearOfSnow": 50, "curiosity": 60, "terseness": 30, "randomness": 0, "idleAfter": 20, "home": "LUG_CAFE", "acts": "Stay-silent|Invite|Ask-predict|Ask-why|Notice|Scaffold|Offer|Demonstrate|Interpret|Name|Challenge" },
+    { "id": "engineer", "name": "r5.job.ws.who", "role": "teach", "warmth": 50, "sociability": 40, "fearOfSnow": 30, "curiosity": 70, "terseness": 60, "randomness": 0, "idleAfter": 15, "home": "LUG_WORKSHOP", "acts": "Stay-silent|Invite|Notice" },
+    { "id": "thor", "name": "thor", "role": "teach", "warmth": 60, "sociability": 50, "fearOfSnow": 20, "curiosity": 50, "terseness": 70, "randomness": 0, "idleAfter": 20, "home": "LUG_LEDGE", "acts": "Stay-silent|Invite" },
+    { "id": "grandfather", "name": "grandfather", "role": "teach", "warmth": 30, "sociability": 70, "fearOfSnow": 80, "curiosity": 40, "terseness": 40, "randomness": 0, "idleAfter": 15, "home": "LUG_BENCH", "acts": "Stay-silent|Invite|Notice", "_note": "lines come in slice (b)" }
+  ]
+}

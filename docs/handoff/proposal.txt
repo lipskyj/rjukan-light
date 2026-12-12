@@ -1,0 +1,446 @@
+Rjukan game design and production proposal
+Six connected activities about light for a Hebrew learning game
+Version 1.0  |  24 November 2026
+The proposed experience
+We will build a compact, explorable Rjukan where Ingrid helps prepare a town celebration. Children use light to find a lost object, redirect it with a portable mirror, compare solar charging, test a valley model, operate a giant mirror and design stage lighting. These activities share equipment, places and characters, so progress changes what a familiar town lets the player do.
+The town is broadly accessible from arrival. The game offers two or three suggestions at a time and responds to what the player actually tries. The main story ends when sunlight has reached the square, a lighting design has been saved, and the player chooses to invite everyone. The smaller activities provide alternative ways to explore the science.
+Decision | 
+Proposed scope | 
+Audience and platform | 
+Age 11, grade 6 science; Hebrew; desktop browser with mouse and keyboard | 
+Playable content | 
+Six stations, four reusable environment kits, four speaking residents and Ingrid | 
+Session target | 
+A connected 35–45 minute experience, with shorter guided and longer exploratory routes | 
+Visual approach | 
+Manipulable 3D objects and geometry, with generated reference art, textures and portraits | 
+Content structure | 
+Authored state-based conversations, contextual hints and an optional notebook | 
+First implementation proof | 
+A complete workshop mirror interaction, followed by the same optical logic at the giant mirror | 
+Setting and historical consistency
+Use a fictional modern Rjukan with its older architecture. The real sun mirrors opened in 2013, so historic-looking buildings do not place the game in 1910. Transport routes, the calibration problem and this winter celebration are story adaptations. The initial weather and sun direction are authored for a clear winter scene. [R1]
+The station durations, resource values, production slots and performance targets in this proposal are design estimates. They will be tuned through a working prototype and observation on the intended school computers.
+How the town opens
+A station is an internal production unit. Children see a square, a workshop, a café and a mountain terrace. The workshop contains two activities, and the square hosts both the opening favour and the final celebration.
+Station | 
+What is open from arrival | 
+What changes later | 
+S01 Square and lane | 
+Grandfather, lost glove, lantern use | 
+A path-lighting favour replaces the completed search | 
+S02 Mirror and café | 
+Workshop mirror and a café conversation | 
+The mirror enables a new café arrangement | 
+S03 Sun terrace | 
+Travel, panel stand and charging | 
+Extra charge improves optional bright mode | 
+S04 Valley model | 
+Model controls and local experiments | 
+Saved trials inform later dialogue | 
+S05 Giant mirrors | 
+Viewing platform and supported controls | 
+A successful alignment changes the square | 
+S06 Festival | 
+Covered stage rehearsal and design tools | 
+The celebration is offered after sunlight and a saved design | 
+Rules for presenting options
+Display up to three suggestions. Keep one chosen activity visible and offer up to two alternatives. The notebook retains every discovered place even when it is not suggested.
+Trigger requests from location, conversation, equipment and world changes. Elapsed minutes do not open a gate or remove an opportunity.
+Let physical interactions work before their narrative invitation. If Ingrid finds the glove first, Grandfather acknowledges it. If a target is already illuminated, a later request becomes a reaction.
+Use local help after repeated ineffective attempts or when requested. Exploration, stopping to look around and choosing another activity are not failure.
+Make leaving an activity ordinary. Store relevant object poses and requests, and provide a local reset that does not erase the whole adventure.
+Pacing without a countdown
+A typical session might spend 3–5 minutes arriving, 10–15 minutes exploring selected branches, 5–8 minutes with the giant mirror and 5–8 minutes designing the celebration, with travel and conversation between them. These windows are targets for observation, not runtime locks. A player who reaches the mountain first can begin there.
+Routes through the experience
+The diagram shows common routes and the two results needed for the ending. Dashed links are possible transitions; they are not compulsory prerequisites. Players can visit S05 and the stage directly from arrival.
+Route | 
+One possible sequence | 
+What the route preserves | 
+Social | 
+S01 → S02 → café → S04 → S05 → S06 | 
+People introduce tools and opportunities | 
+Explorer | 
+S03 → S05 with optional guidance → S06 | 
+Early mountain travel remains meaningful | 
+Experimenter | 
+S04 → S02 → S06 rehearsal → S05 → celebration | 
+Early creative work is saved and used later | 
+S01, S03 and S04 are optional branches. The S02 workshop puzzle is also optional: S05 can introduce the needed control action locally. The ending requires the actual sunlight achievement, which may be independent or supported, plus a usable stage design. It never requires a quiz or all six completion badges.
+The repeated interaction pattern
+A resident or a visible situation gives a practical reason to act. The player manipulates a tool and immediately sees the consequence. A changed arrangement then gives a reason to reuse the idea. Optional explanation and hints sit beside the action. The resident reaction and notebook make the result persistent without declaring that one success proves learning.
+S01 The square and the missing glove
+Town square and adjoining covered lane  |  3–5 minutes  |  Open from arrival
+Grandfather has dropped a glove near a bench. Ingrid can help him, or find the glove before speaking to him. The small favour establishes a relationship and gives the lantern an immediate purpose.
+What the player does
+1. Arrive in a readable blue-grey winter square. Sunlit peaks contrast with the shaded town. Grandfather, an open workshop and the mountain route provide three visible directions.
+2. Talk to Grandfather or investigate the lane independently. Aim the lantern, walk around the bench and compare a reflective sled tag with the dark wool glove.
+3. Pick up the glove when it is reachable and visible. Return it to Grandfather. He thanks Ingrid and mentions the workshop and the coming celebration.
+4. Continue exploring with the same lantern. Later, help place a path lamp for arriving festival guests.
+Controls. Move with WASD or arrows, aim with the mouse, press E or click to interact. The first interaction shows a short Hebrew control cue. A keyboard aiming option is available.
+Activation and consequences
+The glove exists from the start. Finding it before accepting the request sets lostItemState to held and changes Grandfather’s next conversation.
+Visibility uses light contribution and an unobstructed camera-to-object path. Reach and line of sight govern pickup. The object is never rendered through the bench.
+Returning the glove completes the favour exactly once. Shining a light on it does not complete the social task.
+The initial battery covers the opening activity. A basic reserve mode keeps essential exploration possible; brighter optional use consumes charge.
+Learning opportunity. Observe that a lamp produces light while the glove and reflective tag return incoming light differently. Record the player’s aiming and viewpoint changes; a found glove alone is not proof of understanding. [R2]
+Assets. Town hub kit, covered lane and bench; glove and reflective tag meshes; solar lantern assembly; Grandfather world representation and portrait expressions; authored request, hint and thank-you lines; footsteps, switch and pickup sounds.
+Acceptance check. With the lamp off, the reflective tag must not behave like a glowing bulb. Recovering and returning the glove must work before and after the request, including after save and reload.
+Return visit. Grandfather offers a path-lighting variation. The original glove never respawns as a compulsory repeat.
+S02 The portable mirror and the café
+Workshop bench followed by a café alcove  |  5–8 minutes across two visits  |  Mirror available on first workshop visit
+The engineer needs light on a repair surface behind an obstacle. Ingrid borrows a mirror and discovers that moving the light is sometimes easier than moving the object. The café offers a different arrangement using the same tool.
+What the player does
+1. Enter the workshop and pick up the portable mirror. A fixed electric lamp illuminates part of the bench, while a board blocks its direct path to the repair surface.
+2. Place the mirror on a marked stand and rotate it in two axes. A patch of reflected light moves across nearby surfaces. The environment responds continuously.
+3. Hold useful light on the repair surface. The engineer can finish the repair and Ingrid keeps access to the mirror.
+4. At the café, redirect an existing electric display lamp onto a small dark display. Its source and target are positioned differently, so copying the earlier angle will not work.
+Controls. Select the mirror, place it on a compatible stand, drag to rotate, and use arrow buttons for fine adjustment. Reset restores the object only. Optional light-path lines can be toggled as an explanatory aid.
+Activation and consequences
+The source must be enabled and its light must reach the mirror. The reflected direction comes from the mirror’s actual world orientation.
+Check both source-to-mirror and mirror-to-receiver paths. The nearest opaque obstacle stops the contribution. A single bounce is the initial scope.
+A target is complete when sufficient valid coverage remains for a short configurable interval. The starting proposal is two seconds; tune it in playtests.
+Café availability depends on having access to the mirror, not completing the workshop puzzle. A café loan stand can introduce the same tool if the player arrives there first.
+Learning opportunity. The second arrangement tests whether the player can use reflection in a changed context. Log independent, hinted and demonstrated solutions separately. Smooth mirrors redirect light; they do not create it. [R2, R4]
+Assets. One portable mirror mesh with named optical surface and rotation pivot; workshop and café stands; source lamps; repair surface and display receivers; opaque board; engineer and café owner portraits and dialogue; reflected-patch renderer and optional path overlay.
+Acceptance check. Turning off or blocking the lamp must remove the spot immediately. A painted bright texture cannot trigger success. Leaving and returning must preserve equipment and completed requests.
+Return visit. After S05, a café sunlight variation can use a receiving pad genuinely reached by a heliostat, with the portable mirror as a second bounce. Keep this extension outside the initial single-bounce build.
+S03 The sun terrace and solar lantern
+Upper terrace above the shadow edge  |  3–5 minutes  |  Mountain route available from arrival
+Ingrid wants more bright-light time for exploration or festival decoration. The terrace provides direct sunlight independently of the giant mirrors, so the energy system cannot block the main story.
+What the player does
+1. Take a short path or scenic transition to the upper terrace. A working cable-car ride is an optional fictional presentation of that transition.
+2. Place the lantern’s solar panel on a stand. Move it between a shaded position and a sunlit position, then change its tilt.
+3. Compare a simple charging-rate indicator. The same panel charges more effectively in the favourable position.
+4. Take the lantern back to town. Improved charge enables a longer bright mode or an extra portable festival light.
+Controls. Place and retrieve the panel; drag or use buttons to change tilt. The readout uses labelled rates such as slow and faster plus a battery indicator. Charging time is compressed for gameplay.
+Activation and consequences
+The direct contribution depends on an unblocked path toward the sun and panel orientation. A small authored diffuse contribution represents skylight.
+Battery changes use charge input minus the selected lamp’s consumption. Clamp the value within its valid range.
+Essential navigation uses reserve mode; a loan lamp is available if needed. The terrace never requires the mirror achievement or a completed social task.
+Pause charging and consumption when the game is paused or the tab is hidden. Limit long frame deltas on resume; no unattended energy changes.
+Learning opportunity. Observe a comparison between two locations or panel orientations. A panel left in its default position supplies little evidence of deliberate investigation. The display is a relative teaching model, not a prediction of real charging minutes. [R3]
+Assets. Upper terrace kit with visible sun/shade boundary; reusable lantern and hinged panel; panel stand; charge-rate interface; travel prompt and short transition; optional cable-car shell and movement path.
+Acceptance check. A shadow blocks direct charging but does not universally set all energy to zero. A panel facing away from the sun receives less direct input. The lantern cannot charge itself from its own beam.
+Return visit. Return for another comparison, longer bright mode, or an optional decorative light. Energy management should add choices without requiring repetitive trips.
+S04 The miniature valley
+A second surface inside the same workshop  |  5–7 minutes  |  Usable on first workshop visit
+Ingrid can test an idea for bringing sunlight into the square before attempting it at full scale. The model is a tool in the story, with a clear connection to the town outside.
+What the player does
+1. Inspect a cut-away model with a ridge, miniature houses and a small square. Its starting light direction matches the main winter scene qualitatively.
+2. Move the small lamp representing the sun along a constrained arc. Watch the model’s shadow edge change.
+3. Place a miniature mirror on a lit slope and aim its reflected patch at the model square. Move a small house to see how an obstacle changes the result.
+4. Save an arrangement as a notebook plan, or leave without saving. Record its observed result honestly, including an unsuccessful trial. The engineer later acknowledges a plan if one exists.
+Controls. Switch between sun, mirror and house controls. Drag within constrained areas or use labelled steps. A restore button returns the entire model to the reference configuration.
+Activation and consequences
+The model has its own scene state. Model controls never change the real valley’s sun, mountains or buildings.
+For the introductory version, the small lamp represents a directional source. Use the same reflection service as the portable mirror at a different scale.
+Saving stores the model configuration and its observed result. A successful trial specifically means that the mirror receives light and the reflected patch reaches the square.
+S05 remains playable without a saved plan. Changing the model after saving does not erase the earlier plan unless the player replaces it.
+Learning opportunity. Connect the valley’s shadow to the path of incoming light, and compare a prediction with an observed result. Treat general understanding as something to investigate in later assessment, not a flag set by one successful configuration. [R1, R2]
+Assets. Cut-away valley model with separate ridge and town meshes; miniature mirror and houses; sun handle; square target; reset controls; save-plan notebook card; engineer response variants. Reuse the workshop, light logic and object controls.
+Acceptance check. Moving the model sun must leave the outdoor scene unchanged. Reset must always recover a solvable setup. The saved plan must remain available after reload.
+Return visit. After S05, try a changed target or sun direction. Label manual sun movement as an experiment; do not present arbitrary lamp positions as an accurate seasonal astronomy model.
+S05 The giant mirrors
+Upper viewing platform and control console  |  5–8 minutes  |  Platform and supported controls reachable early
+The town is preparing a celebration, and the mirror system needs a calibration check in this fictional story. Ingrid helps the engineer move a patch of sunlight onto the square.
+What the player does
+1. See the mirrors in direct sunlight and the town below in mountain shadow. The engineer refers to earlier experiments if Ingrid has made them.
+2. Use two axis controls to aim one functional heliostat. An inset shows the square while the main view shows the mirror.
+3. Move the projected patch over the target area. A broad receiving region and fine control keep the action manageable.
+4. When stable valid coverage is achieved, residents react and the square changes. An explicit track-this-target mode maintains the successful alignment.
+Controls. Two labelled rotation controls, fine adjustment buttons, town inset, reset and restore-last-successful-alignment. A short local demonstration is available at any time.
+Activation and consequences
+Prior workshop or model experience changes dialogue, not permission. A player who arrives first can use supported practice on site.
+Sun visibility, mirror normal, terrain occlusion and receiver coverage determine success. A single prescribed slider angle is not the completion rule.
+Store squareSunlitOnce separately from currentSquareSunlight. If the mirror later moves away, the patch disappears while the story achievement persists.
+One successful event updates the town once. Repeated frames and reloads do not repeat rewards or crowd reactions. The main daylight state remains fixed until the player chooses the finale.
+Learning opportunity. Apply reflection at a new scale. Record whether the player independently corrects direction, uses a hint or accepts a demonstration. Every support level can advance the story. [R1, R2, R4]
+Assets. One heliostat rig with named yaw and tilt pivots, instanced three times; one functional controlled unit initially; terrace/platform and console; simplified mountain occluders; square receiver; finite projected patch; engineer dialogue; small resident reaction sequence.
+Acceptance check. A blocked light path cannot illuminate the square. A momentary ray crossing cannot complete the mission. Leaving, returning or moving the mirror must not destroy the stored achievement.
+Return visit. Try a shifted receiving area or a deliberate alternative sun configuration. Automatic tracking is an engineering extension, not a moving target forced on the first attempt.
+S06 The festival lighting
+Stage assembled in the original square  |  5–8 minutes  |  Lighting rehearsal available early; finale becomes ready later
+Ingrid designs the lighting for the celebration. The square remains the same place she first entered, now changed by her earlier actions and her own visual choices.
+What the player does
+1. Meet a friend at a small covered stage. Experiment with red, green and blue lights on a neutral receiving surface.
+2. Aim overlapping spots and compare combinations. A nearby Norwegian flag changes appearance under different illumination while its material colours stay fixed.
+3. Save a preferred lighting arrangement. A usable preset is available for a player who wants help or wishes to focus on other activities.
+4. After the square has received sunlight and an arrangement is saved, choose to invite everyone. Show the daylight achievement, then an explicit dusk transition and a short celebration.
+Controls. Select each light, aim it, change intensity and toggle it. Label colours in Hebrew and use symbols as well as colour. Keep an always-available white reference light for comparison.
+Activation and consequences
+Rehearsal works before S05. Stage arrangement and current light settings persist separately from whether the celebration has started.
+festivalReady equals squareSunlitOnce AND stageArrangementValid. The next step is offered; it never starts automatically.
+Explicit startCelebration changes the world to the ending sequence. Dusk never arrives because the player spent too long exploring.
+Compute controlled additive mixing in linear colour space. Use fixed exposure and validate the reference objects. A selected preset is recorded as assisted, not independent colour-mixing evidence.
+Learning opportunity. Compare additive light mixing and the appearance of coloured objects. The core scope is RGB lighting. Prism dispersion remains a later extension with its own model and tests. [R5, R8]
+Assets. Stage kit attached to the existing square; one spotlight mesh instanced three times; white backdrop; flag with controlled material regions; lighting controls; friend portrait and dialogue; reused residents, one short music loop and final notebook scene.
+Acceptance check. The finale must require both conditions and a player action. Changing light must not repaint the flag. A saved design must survive reload, and the ending must preserve the selected arrangement.
+Return visit. Offer return-to-exploration after the celebration, with the daylight chapter restored deliberately. Optional unfinished activities stay available.
+The shared game state
+Keep story logic outside the Three.js scene objects. An interaction sends a named event, a single state update records the result, and the scene and dialogue display that state. Every inventory item, receiver, conversation and asset uses a stable ID. The workbook is the reviewable content source; a later export creates validated JSON for the game.
+State group | 
+Examples | 
+Required behaviour | 
+World | 
+dayPhase; currentSquareSunlight | 
+Current illumination responds to the current geometry | 
+Persistent story | 
+squareSunlitOnce; festivalStarted | 
+Past achievements survive later experimentation | 
+Equipment | 
+inventory; mirrorOwned; lanternCharge | 
+Unique tools remain accessible across travel and reload | 
+Requests | 
+lostItemRequestState; cafeRequestState | 
+Offered and resolved states are separate from object availability | 
+Experiments | 
+modelTrialSaved; stageArrangement | 
+Store the arrangement and observed result separately | 
+Evidence and support | 
+evidenceLog; helpHistory | 
+Record actions and help without assigning mastery | 
+Suggestions | 
+activeSuggestions | 
+Recommend up to three activities without restricting other access | 
+Ending rule
+festivalReady = squareSunlitOnce AND stageArrangementValid. A usable stage arrangement has at least one enabled light reaching an allowed receiving surface, valid control values and an explicit save action. Any artistic colour choice is acceptable. Starting the celebration is a separate player action.
+Persistence and recovery
+Save after equipment changes, resolved requests, saved experiments and story milestones, and after settling a manipulation. Keep a schema version, unique item IDs and one-time event IDs. On load, restore object poses and recompute current light paths; do not restore a stale screenshot as the physical result. Replay must not duplicate tools or reward events.
+A local reset restores a tool or model to a solvable configuration. A safe-position reset returns Ingrid to a nearby walkable point. A basic lantern mode, freely accessible upper terrace, on-site mirror guidance and reversible controls prevent dead ends. Pause simulation while the tab is hidden, and resume with a bounded time step.
+Suggested director rules
+Prioritise a player-selected task, then a nearby unexplored opportunity, then a useful return visit. Use a configurable initial threshold of three ineffective manipulation attempts before offering a hint. Do not force the hint, and suppress repeated offers after dismissal. These values are tuning inputs, not educational findings.
+Light calculations and visual feedback
+The optical calculation is the authority for both the moving light patch and success detection. Three.js raycasting can identify intersections, but the game must implement the reflection rules and receiver coverage itself. Keep a simplified set of terrain and building occluders aligned with the visible scene. [R4]
+One reflection service
+1. Identify the active source and confirm that its light reaches the front of the mirror.
+2. Transform the mirror surface normal into world coordinates and compute the reflected direction using the law of reflection.
+3. Trace from the mirror to the nearest relevant obstacle or receiver. Offset the starting point slightly to avoid hitting the mirror itself.
+4. Estimate the finite patch with a small ray bundle or a bounded projected footprint. A central ray gives direction, but not illuminated area.
+5. Drive the patch, receiver state, stable-coverage timer and optional path overlay from the same result.
+The portable mirror, model mirror and heliostat reuse this service. The first build supports a single reflection. Keep the later heliostat-to-café-to-display task disabled until a two-bounce version is implemented. No shaded mirror can invent direct sunlight, and a flat mirror cannot create unlimited brightness. [R2]
+Solar and colour models
+Solar charging uses source visibility, the panel’s facing direction and a small diffuse-sky contribution. Consumption depends on lantern mode. The time scale is deliberately compressed; use relative rates instead of claiming real charging minutes. Exclude the lantern’s own light as a charging source. [R3]
+The festival uses a controlled linear RGB demonstration with fixed exposure and a white reference surface. Keep the flag’s materials fixed while changing the incoming light. RGB colour mixing and a spectral prism are separate implementation tasks; the latter remains outside the initial scope. [R5, R8]
+Visual and performance choices
+Use geometry for shadow-casting ridges, buildings, receivers and any object a player manipulates. Generated images can supply distant sky, material detail, portraits and references. A painted mountain cannot be the authority for a changing shadow. Light paths in air should be optional diagram overlays; the main response is the patch on a surface.
+Budget dynamic shadows deliberately: one main daylight shadow system, a compact model scene and controlled stage lights. The Three.js guide explains that additional shadow-casting lights require extra scene rendering. A proposed target is a stable 30 frames per second at 1366 × 768 on the selected school computer, measured with the actual assets; this is not a current benchmark. [R6]
+Characters controls and Hebrew content
+Four speaking residents are enough for the first version: Grandfather introduces a personal favour, the engineer supports experiments, the café owner creates a reason to transfer the mirror skill, and a friend connects the terrace and festival. Each has a stable world location, a small expression set and dialogue chosen from current state.
+Character | 
+Initial role | 
+Later reaction | 
+Grandfather | 
+Missing glove and an optional request | 
+Thanks Ingrid; asks about path lighting | 
+Engineer | 
+Workshop, model and giant-mirror support | 
+Acknowledges prior experiments or offers local guidance | 
+Café owner | 
+A display that needs illumination | 
+Acknowledges a valid arrangement and later offers a variation | 
+Friend | 
+Exploration and stage rehearsal | 
+Remembers the saved lighting design and offers the celebration | 
+Conversation contract
+Every node needs a dialogue ID, speaker, trigger, priority, exact Hebrew text, portrait expression, optional audio ID, available replies and state effects. The first workbook supplies 27 starter nodes. Remaining hint levels, recovery copy, notebook discoveries and optional revisits are written against the same IDs before voice production. Free-form generated chat is outside the first version; authored conversations already support meaningful choice.
+If several lines apply, use the most specific state: acknowledge a completed action before offering the old request. A hint may explain or highlight a control; it cannot silently award an achievement. Keep ordinary lines to one or two short sentences, and let the player repeat or skip them.
+Player interface
+Keep the normal view quiet: interaction prompt, equipped tool and battery when relevant. Show a specific manipulation panel only while using an object.
+The notebook holds people, places, tools, saved ideas and two or three current suggestions. Avoid a required lesson order or a science-completion percentage.
+Write Hebrew in an RTL interface while treating numbers, IDs and mathematical notation intentionally. All text remains editable UI content, never lettering embedded in generated art.
+Offer mouse and keyboard aiming, fine adjustments, readable focus states, subtitles, mute and reduced camera motion. Label RGB controls with words and symbols as well as colour.
+Ingrid as a moving character
+Generate or recover a consistent identity reference, then build or source one rigged GLB. It needs a skeleton, skin weights, a collision controller, tool attachments and reusable animation clips. Image generation supplies references and portraits; it does not supply a functioning rig. glTF is supported by the Three.js loader. Validate one compatible character early before expanding the art set. [R7]
+The asset inventory
+The production workbook contains 40 asset records with IDs, quantities, unit types, dependencies, technical specifications and acceptance checks. Counts below describe deliverable units. A kit can contain several meshes, and a master object can be instantiated repeatedly. Candidate reuse requires inspecting the actual file before treating it as ready.
+Asset category | 
+Proposed quantity | 
+Production decision | 
+Reference images | 
+10 sheets or frames | 
+World style, four environment views and five character identities | 
+Runtime raster art | 
+25 images or textures | 
+Sky, seven atlases/material colours, sixteen NPC portraits and one Ingrid portrait | 
+Environment kits | 
+4 kits | 
+Square/lane, workshop, café and upper terrace | 
+Character models | 
+5 variants | 
+Ingrid plus four residents; compatible rigs where practical | 
+Props and assemblies | 
+13 units | 
+Includes optional cable car; masters reused across locations | 
+Animations | 
+10 clips | 
+Six Ingrid clips and four shared NPC gestures | 
+Game systems | 
+7 modules | 
+Interaction, optics, energy, controls, colour, director/save and UI | 
+Written content | 
+7 localized script files | 
+Six station scripts plus global notebook/recovery copy | 
+Sound | 
+5 loops and 12 effects | 
+Shared ambient and interaction audio | 
+Optional speech | 
+1 package | 
+Final clip count follows approved Hebrew nodes | 
+Reusable assets that reduce production
+One portable-mirror model can supply the player tool, a small model mirror and fixed fixtures with distinct instance IDs. One lantern assembly serves searching, charging and decoration. One heliostat model is instantiated three times, with only one active calibration control in the first build. One spotlight model supplies the three coloured lights. The town square is reused for the ending.
+The two other heliostats remain parked throughout the first build, so only the controlled mirror contributes to the challenge. Animating all three into service is a later extension that must account for their combined light contributions. The café installs a separate copy of the solved mirror fixture while Ingrid keeps her portable tool; current illumination still depends on a valid source.
+Existing imagery
+The previously developed Rjukan views, facades and character images should be audited against the chosen cameras, scale and light direction. Keep useful identities and references. Generated scene photographs are art guidance or constrained-view scenery; a freely moving camera still needs geometry and materials that remain coherent from another angle.
+Specifications before asset generation
+Shared technical contract
+Field | 
+Required specification | 
+Identity | 
+Stable asset ID, versioned filename, station IDs and intended role | 
+3D coordinates | 
+Metres, Y-up, consistent world origin and named node hierarchy | 
+Functional orientation | 
+Mirror and panel active normal documented as local +Z; named rotation pivots | 
+Physical behaviour | 
+Collision and occlusion proxies, receiving bounds and permitted placement points | 
+Character delivery | 
+Rig, bind pose, named animation clips, hand socket and tested locomotion | 
+Images | 
+Aspect ratio, camera match, identity reference, background and editable-text policy | 
+Materials | 
+Colour maps separated from roughness and normal data; no painted interactive light spots | 
+Acceptance | 
+A visible and measurable scene test tied to the asset’s intended use | 
+Proposed production masters: 1024-square portraits with transparency; 2048-square material atlases where useful; a 4096 × 2048 sky target after panorama preparation; 16:9 environment reference frames. These are delivery targets, not a promise of a generator’s native output resolution. Optimise runtime textures after testing close and distant views.
+Approve geometry before detailed scenery
+Freeze the camera for each manipulation view, required light paths, target bounds, stand positions, pivots and walking clearances. Generate art against that blockout. If the art changes the position of a wall or the mountain edge, revise the asset or the geometry deliberately; do not leave the optical scene and visible scene in disagreement.
+A complete ready to build packet
+A station card with its player purpose, available actions, source and receiver, completion rule and return visit.
+The asset records and a thumbnail/reference for each identity or environment, including reuse status.
+Dialogue nodes and localization keys, linked to real state conditions and fallback responses.
+A list of scene events and state effects, plus the acceptance scenario proving the interaction works.
+A technical import check for geometry, materials, scale, pivots and controls before polishing.
+The first game slice should use simple geometry. Generate the portable mirror, lamp and target references only after their complete interaction is playable. This makes later images easier to specify because their job and camera are already known.
+Generation briefs for the environments
+These briefs are starting prompts for reference art, to be combined with the approved blockout image. They are not claims that a generated image is a finished 3D environment.
+ART01 Town hub reference
+Hyperrealistic reference photograph of a compact fictional modern Rjukan square in winter, historic red white and ochre wooden and plaster facades, deep valley with steep mountain walls, cold blue-grey diffuse daylight in the shaded town and warm low sun on high slopes only. Readable snow and walkable foreground. Empty centre reserved for a movable light patch and later festival stage. Natural materials, 35 mm lens, no people, no text, no logos. 16:9. Use the approved blockout camera and preserve its geometry.
+ART02 Workshop reference
+Hyperrealistic small Norwegian workshop matching the approved building and camera. One bench for a portable mirror, a second surface for a cut-away valley model, practical electric work lamps, aged timber, brass and neutral plaster. Preserve clear manipulation space and distinct stations. No fixed bright beam painted onto interactive receivers, no people, no text or logos. 16:9.
+ART03 Café reference
+Hyperrealistic compact Rjukan café alcove with a neutral display board, a fixed practical electric display lamp, a small mirror stand and a movable opaque divider. Winter diffuse daylight at the window; no direct sun patch in this initial state. Use the approved camera and geometry, natural wood and muted fabric, no people, no baked text, 16:9.
+ART04 Upper terrace reference
+Hyperrealistic winter upper terrace inspired by Rjukan, low direct sunlight on the terrace and mountain crest, town below in blue-grey shadow, restrained steel railings, clear space for a solar panel stand and a separate heliostat console. Preserve approved blockout positions and orientation, natural snow and rock, no text or people, 16:9.
+Asset review before accepting an image
+Check camera and horizon, building positions, shadow direction, snow coverage, scale, material continuity and absence of lettering. Confirm that the image has not introduced an extra mirror, light source or object. For a runtime background, also test the seam, camera movement and relationship with the foreground geometry.
+Generation briefs for characters and materials
+ART05 Ingrid identity reference
+Use the approved Ingrid reference as the identity source. Same eleven-year-old girl, same face, hairstyle, winter clothes, proportions and footwear. Produce a neutral full-body reference at the requested front, side or back view on a plain light-grey background, one view per image, neutral even illumination, hands unobstructed, no props unless specified, no text. 2:3. This is modelling reference, not a rigged character.
+ART06 NPC expression set
+Use the approved reference for the selected NPC. Preserve face, hair, age, clothes, framing, eye line and lighting. Change only the requested expression: neutral, curious, concerned, or pleased. Square portrait on a transparent background, no written words or logos. Produce one expression per asset, with a stable identity and crop.
+ART07 Material reference
+Seamless orthographic material reference for the named surface in the Rjukan palette. Even diffuse lighting, no object perspective, no directional shadow, no specular highlight painted into the base colour, no text. Square master. Check tile boundaries before deriving a runtime texture. Roughness and normal maps require a separate validated workflow.
+ART08 Festival composition reference
+Use the approved square layout and camera. Add the specified small stage and restrained winter decorations while keeping all existing building positions unchanged. Dusk chapter, warm practical lamps, space for three adjustable stage lights and a neutral white receiving surface. This image is a composition reference; moving lights, flag responses and crowds will be assembled in the scene. No lettering, logos or watermarks. 16:9.
+The separate 3D work order
+For the portable mirror, deliver a GLB with FACE and HANDLE nodes, a documented +Z reflecting normal, usable pivot and grip transform. For the heliostat, provide BASE, YAW_Y, PITCH_X and FACE nodes with mechanical limits. For the panel, provide PANEL and PANEL_HINGE separately. For Ingrid, supply a compatible skeleton and the six named clips. These are modelling and integration tasks, not image prompts.
+Use code or vector construction for the flag’s proportions, interface symbols and exact scientific diagrams. A photograph of a flag under one light condition cannot serve as the persistent material for every colour-light experiment.
+Production order and planning chart
+Use two planning views. The experience view describes availability during play; the production view schedules work and dependencies. The workbook includes both. Production slots are relative capacity units and must be converted into dates after the team and target hardware are known. They are not promised calendar days.
+Step | 
+Deliverable | 
+Depends on | 
+Ready when | 
+P01 | 
+Flow and reference audit | 
+None | 
+Station contracts and reuse decisions agree | 
+P02 | 
+Movement and state | 
+P01 | 
+Walk, interact, pause and reload work | 
+P03 | 
+Workshop mirror slice | 
+P02 | 
+Blocked and valid light paths behave correctly | 
+P04 | 
+Heliostat transfer | 
+P03 | 
+Square changes and achievement persists | 
+P05 | 
+Character and art pipeline | 
+P01 | 
+One rig and one environment import correctly | 
+P06 | 
+Four environment kits | 
+P05 | 
+Art and optical geometry match | 
+P07 | 
+Search solar and model | 
+P04 | 
+Branches work in different arrival orders | 
+P08 | 
+Stage and ending | 
+P07 | 
+Saved lighting and explicit start work | 
+P09 | 
+Hebrew and sound | 
+P04 | 
+Dialogue, captions and state agree | 
+P10 | 
+Integrated verification | 
+P06 P08 P09 | 
+Science, routes, save and hardware checks pass | 
+P11 | 
+Child observation and revision | 
+P10 | 
+Confusing controls and pacing are revised | 
+First playable delivery
+The first delivery contains Ingrid moving in a compact hub, one resident, the workshop mirror task, a usable notebook and save/reload. The next delivery applies the same optical system to one heliostat and shows the square changing. That establishes the central experience before investing in all character expressions, scenery or voice recordings.
+Parallel work and hold points
+After the station contracts are fixed, art identity and character pipeline work can proceed alongside movement and light logic. Environment polish follows stable blockout geometry. Voice follows stable Hebrew text. Prism dispersion, unrestricted AI conversations, a full town economy and extensive transport simulation remain later scope; each needs a concrete player benefit before production.
+Verification and evidence of learning
+Functional acceptance
+The workbook contains 20 initial acceptance scenarios, each with an expected result and a status left untested. The most important cases exercise altered play order, exhausted optional charge, blocked light paths, early solutions, one-frame target crossings, replayed events, hidden tabs and save/reload. These are future build checks, not completed game tests.
+Reach the terrace and giant mirrors directly from arrival and finish with on-site guidance.
+Find the glove before its request, return it once, and reload without duplication.
+Remove an incoming light source or insert a blocker; both the visible patch and success detector must agree.
+Move the heliostat after success; current illumination changes while the achievement persists.
+Save stage lighting before S05, then complete S05; the celebration becomes available but waits for the player.
+Pause or hide the browser; no battery loss, unwanted sunset or automatic ending occurs.
+What to observe during playtests
+Watch whether children know what they can act on, find a useful next option, understand how controls change the world and choose to retry or explore. Record assistance level and the conditions of each action. If a child misses a concept, first inspect whether the interaction made the relationship visible and whether the controls were usable.
+Separate three things: encountering an idea, succeeding at a task, and applying the idea in a changed situation. For reflection, a second target or the café arrangement provides a useful transfer opportunity. For solar energy, compare two orientations or exposure states. For colour, change illumination while keeping the same surface. None alone establishes durable learning.
+Research evaluation if we study the experience
+Use a short prior-knowledge measure, an immediate assessment outside the game and a later retention/transfer check. Record which activities each child actually encountered. Compare independent and supported attempts descriptively. Any causal claim about the game’s learning effect requires an appropriate comparison design; enjoyment, playing time and mission completion are separate outcomes.
+What is ready for production
+This proposal defines the six station contracts, their shared flow, source-aware light rules, 26 interaction records, 26 state fields, 40 asset records, 27 starter dialogue nodes and the initial acceptance cases. Next, implement the workshop slice and confirm the character import pipeline. Use that result to calibrate the remaining content and production dates.
+References
+Technical and scientific sources checked on 24 November 2026. They support the physical constraints, setting and implementation interfaces. The mission designs, thresholds, timings and production quantities are proposed choices.
+R1 VisitRjukan The Sun Mirror
+Winter mountain shade; three modern mirrors; installation in 2013.
+https://visitrjukan.com/en/things-to-do/the-sun-mirror/
+R2 OpenStax The Law of Reflection
+Reflection geometry and diffuse reflection.
+https://openstax.org/books/college-physics-2e/pages/25-2-the-law-of-reflection
+R3 US Department of Energy Solar Radiation Basics
+Direct and diffuse solar radiation.
+https://www.energy.gov/cmei/systems/solar-radiation-basics
+R4 Three.js Raycaster
+Intersection tests; separate optical logic needed.
+https://threejs.org/docs/pages/Raycaster
+R5 Three.js Color Management
+Linear colour working space and texture interpretation.
+https://threejs.org/manual/pages/color-management.html
+R6 Three.js Shadows
+Dynamic shadow performance tradeoffs.
+https://threejs.org/manual/pages/shadows.html
+R7 Three.js GLTFLoader
+Loading glTF scenes and animation data.
+https://threejs.org/docs/pages/GLTFLoader.html
+R8 OpenStax The Electromagnetic Spectrum
+Additive mixing of light and distinction from pigments.
+https://openstax.org/books/physics/pages/15-1-the-electromagnetic-spectrum
+Companion workbook
+Rjukan Production Workbook contains the flow and availability chart, interaction rules, asset manifest, Hebrew dialogue, learning coverage, development Gantt, state contract and acceptance scenarios. Status fields deliberately distinguish planned content, unverified reuse candidates, optional additions and future testing.

@@ -1,0 +1,17 @@
+{
+  "_tab": "Factors",
+  "_about": "Utility for the act: every row whose condition holds adds its points to that act (negative subtracts), times trait / 50 when a trait is named. The best act that survived the Filters plays; ties go to the order of the character's acts. Change a number, rerun the Scenarios (node tools/dlg-test.mjs).",
+  "rows": [
+    { "id": "FAC_SILENT_BASE", "who": "*", "act": "Stay-silent", "cond": "-", "pts": 10, "trait": "", "words": "silence always has a little weight: anything else needs a reason" },
+    { "id": "FAC_INVITE_STEP", "who": "teach", "act": "Invite", "cond": "ev=step|near|intro|time", "pts": 50, "trait": "", "words": "a new step, a meeting or 'more time': say what comes next" },
+    { "id": "FAC_ASK_PREDICT", "who": "teach", "act": "Ask-predict", "cond": "ev=step; step=predict|catTalk", "pts": 60, "trait": "", "words": "before her hands change the world, ask for her guess" },
+    { "id": "FAC_ASK_WHY", "who": "teach", "act": "Ask-why", "cond": "ev=step; step=why|bulbsWhy|catWhy", "pts": 60, "trait": "", "words": "after the deed, ask why it happened" },
+    { "id": "FAC_NOTICE", "who": "teach", "act": "Notice", "cond": "ev=change|measure|near", "pts": 40, "trait": "", "words": "the world changed: point at what it shows now" },
+    { "id": "FAC_INTERPRET_DEED", "who": "teach", "act": "Interpret", "cond": "ev=deed", "pts": 70, "trait": "", "words": "the result is in: say it against her guess" },
+    { "id": "FAC_SCAFFOLD_ASKED", "who": "teach", "act": "Scaffold", "cond": "ev=hint", "pts": 60, "trait": "", "words": "she asked for a hint" },
+    { "id": "FAC_OFFER_ASKED", "who": "teach", "act": "Offer", "cond": "ev=hint", "pts": 30, "trait": "", "words": "she asked, but a hint is not allowed now: offer the choice instead" },
+    { "id": "FAC_OFFER_IDLE", "who": "teach", "act": "Offer", "cond": "ev=wait", "pts": 40, "trait": "warmth", "words": "quiet for a while: a warm person offers help sooner" },
+    { "id": "FAC_DEMO_SHOW", "who": "teach", "act": "Demonstrate", "cond": "ev=show", "pts": 80, "trait": "", "words": "she asked to be shown" },
+    { "id": "FAC_NAME_AFTER", "who": "teach", "act": "Name", "cond": "ev=named", "pts": 70, "trait": "", "words": "deed done and the why answered: name the idea" }
+  ]
+}

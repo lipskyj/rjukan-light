@@ -1,0 +1,104 @@
+﻿id	who	act	prio	cond	words	why
+THOR_INTRO_1	thor	Invite	10	ev=intro; introTurn=1	ברוכים הבאים לריוקן! העיירה שלנו בעמק עמוק, בין הרים גבוהים. כמעט חצי שנה, מסוף ספטמבר עד מרץ, השמש לא מגיעה לכיכר. (talk: intro1)	The day opens: Thor says why the square is dark all winter.
+THOR_INTRO_2	thor	Invite	10	ev=intro; introTurn=2	היום, 20 בינואר, ננסה משהו גדול: להביא אור שמש לכיכר. על ההר הצפוני יש מראות גדולות, והשמש מגיעה אליהן רק מ-{a} עד {b}. השעון בתחתית המסך יראה לכם כמה זמן נשאר. (talk: intro2)	Today's goal and its gate: the mirrors wake only for whoever found out how light behaves.
+THOR_INTRO_3	thor	Invite	10	ev=intro; introTurn=3	איך מגלים? אנשים בכיכר צריכים עזרה עם אור. עזרו להם, נסו בעצמכם, והביאו כלים מכל העיירה. כל מה שתגלו נכנס ליומן. (talk: intro3)	How: help people, test yourselves, fetch tools. Then the children start.
+SQ_MEET	cook	Invite	10	ev=near; stage=meet	בוקר טוב! הגנרטור שלי רועש ושורף נפט, ואני רוצה לנתק אותו. אבל אם אנתק אותו והנורות ייכבו, גם הנר על השולחן ייכבה? (talk: meet)	Ingrid comes near the café: the owner asks for help (the request comes from a person).
+SQ_REMIND	cook	Notice	10	ev=near; stage=fetch	מד האור אצל המהנדס, בסדנה שבבית הלבן.	Back at the café without the meter: where to get it.
+SQ_REMIND_TORCH	cook	Notice	10	ev=near; stage=torch; bagTorch=no	הפנס של אינגריד בבית שלה. עם הפנס נמצא את החתול.	The cat still waits and she has no torch yet.
+SQ_AGAIN	cook	Notice	10	ev=near; stage=done	נר על כל שולחן, והחתול כבר יצא מהפינה. תודה על העזרה!	The café is done: the owner greets her as a friend.
+ENG_GIVE	engineer	Invite	10	ev=near; stage=fetch	מד אור בשביל בית הקפה? הנה הוא, על השולחן. (talk: give)	She came for the meter: the engineer gives it and says 'measure twice: before and after'.
+CAFE_IN_AGAIN	cook	Invite	10	ev=step; step=measure; visits>=2	חזרתם! גררו את מד האור אל השולחן, ליד הנר, כשהנורות דולקות.	She was here before: no long explanation.
+CAFE_IN	cook	Invite	20	ev=step; step=measure	הבאתם את מד האור! קודם נמדוד כשהנורות דולקות: גררו אותו מהסרגל למטה אל השולחן, ליד הנר.	First time inside: what to do with the meter.
+CAFE_UNPLUG_HOW	cook	Invite	20	ev=step; step=unplug	בואו נבדוק. הגנרטור בפינה: לחצו עליו כדי לנתק אותו, או כבו את הנורות אחת אחת.	Her guess is in: now her hands test it.
+CAFE_PLUG	cook	Invite	20	ev=step; step=plug	עכשיו החזירו בבקשה את האור: האורחים מגיעים עוד מעט.	The candle is understood: the café needs its light back.
+CAFE_NO_TORCH	cook	Invite	20	ev=step; step=needTorch	יש לכם פנס? בלי אור לא נמצא אותו בפינה. (talk: noTorch)	No torch in her bag: the tool comes from home (ordinary places carry the tools).
+CAFE_TORCH_BACK	cook	Invite	10	ev=step; step=torch; wentTorch=yes	הבאתם פנס! האירו לתוך הפינה, והזיזו אותו לאט.	She came back with the torch.
+CAFE_TORCH_GO	cook	Invite	20	ev=step; step=torch	האירו בפנס לתוך הפינה, והזיזו אותו לאט.	She has the torch: point it into the dark corner.
+CAFE_END_AGAIN	cook	Invite	10	ev=step; step=end; done=yes; justDone=no; visits>=2	נר על כל שולחן, והחתול כבר יצא מהפינה. תודה על העזרה!	A visit after the café was done.
+CAFE_END	cook	Invite	20	ev=step; step=end	תודה! עכשיו אני יודעת מה מאיר כאן בעצמו, ומה רק מחזיר אור. והחתול כבר יצא מהפינה.	Both things found out: thanks, and the way out.
+ASK_CANDLE_NUMBER	cook	Ask-predict	10	ev=step; step=predict	ליד הנר: {n} לוקס, כשהנורות דולקות. וכשאנתק את הגנרטור, מה יראה מד האור ליד הנר? (talk: predict)	A guess before the change: the result means more when she said what she expects.
+ASK_CAT_BET	cook	Ask-predict	10	ev=step; step=catTalk	ועוד משהו: החתול שלי מתחבא בפינה החשוכה מאז הבוקר, ואני לא רואה אותו בכלל. מה יקרה לעיניים שלו בחושך? (talk: cat)	A bet on the cat's eyes before the torch.
+WHY_CANDLE	cook	Ask-why	10	ev=step; step=why	למה הנר ממשיך להאיר גם כשכל הנורות כבויות? (talk: why)	She did the deed: now why the candle burned on.
+WHY_BULBS	cook	Ask-why	10	ev=step; step=bulbsWhy	האור חזר! אבל למה הנורות מאירות רק כשהגנרטור מחובר? (talk: bulbs)	The bulbs came back with the generator: why.
+WHY_CAT	cook	Ask-why	10	ev=step; step=catWhy	למה עיני החתול זוהרות רק כשהפנס מאיר עליהן? (talk: catWhy)	The eyes shone only in her light: why.
+AFTER_SOME	cook	Interpret	10	ev=deed; thing=candle; pred=some	הנורות כבו, והנר ממשיך לדלוק! ליד הנר: {a} לוקס לפני, {b} אחרי. אמרתם שהמספר יירד אבל לא לאפס: בדיוק כך.	Her guess held (down, not to zero): the owner says so.
+AFTER_ZERO	cook	Interpret	10	ev=deed; thing=candle; pred=zero	הנורות כבו, והנר ממשיך לדלוק! ליד הנר: {a} לוקס לפני, {b} אחרי. אמרתם אפס, אבל מד האור עוד מראה {b}.	She guessed zero; the meter still shows a number: her guess next to the result, no 'wrong'.
+AFTER_SAME	cook	Interpret	10	ev=deed; thing=candle; pred=same	הנורות כבו, והנר ממשיך לדלוק! ליד הנר: {a} לוקס לפני, {b} אחרי. אמרתם שהמספר לא ישתנה, אבל הוא ירד מ-{a} ל-{b}.	She guessed no change; it fell: her guess next to the result.
+AFTER_PLAIN	cook	Interpret	20	ev=deed; thing=candle	הנורות כבו, והנר ממשיך לדלוק! ליד הנר: {a} לוקס לפני, {b} אחרי.	The two numbers side by side.
+CAT_GONE_LIT	cook	Interpret	10	ev=deed; thing=cat; catBet=lit	הזזתם את הפנס, והעיניים נעלמו. צדקתם: הן זוהרות רק כשמאירים עליהן.	She bet 'only in light' and the eyes went dark with the torch away: her bet held.
+CAT_GONE_GLOW	cook	Interpret	20	ev=deed; thing=cat	הזזתם את הפנס, והעיניים נעלמו. חשבתם שהן יזהרו גם בלי פנס.	She bet the eyes glow by themselves; they went dark: the result next to her bet.
+SILENT_READING	cook	Stay-silent	10	ev=measure; step=measure; byCandle=yes; lit=3		The reading is the answer: the number flies into its box; nobody talks over it.
+SEE_NOT_NEAR	cook	Notice	10	ev=measure; step=measure|unplug; byCandle=no	כאן מד האור מראה {n} לוקס. אבל אני רוצה לדעת כמה אור יש ליד הנר.	The meter reads a number, but not by the candle: where it lies matters.
+SEE_LIGHTS_FIRST	cook	Notice	20	ev=change|measure; step=measure; lit<=2	רגע! קודם נמדוד כשכל הנורות דולקות. החזירו את האור.	A bulb is off before the first reading: the 'before' needs all the light on.
+SEE_ALL_ON	cook	Notice	30	ev=change; step=measure; lit=3	הבאתם את מד האור! קודם נמדוד כשהנורות דולקות: גררו אותו מהסרגל למטה אל השולחן, ליד הנר.	All the bulbs are on again: back to the task.
+SEE_READ_B	cook	Notice	10	ev=change; step=unplug; lit=0; byCandle=no	כל הנורות כבויות! עכשיו גררו את מד האור אל השולחן, ליד הנר, ונראה כמה אור נשאר.	All dark, but the meter is not by the candle: the 'after' must be in the same place.
+SILENT_DEED_COMING	cook	Stay-silent	10	ev=change; step=unplug; lit=0		All dark with the meter by the candle: the world answers with the number.
+SEE_ONE_LEFT	cook	Notice	20	ev=change; step=unplug; lit=1	עוד נורה אחת דולקת. כבו גם אותה, או נתקו את הגנרטור.	One bulb still shines: the number is not the candle alone yet.
+SEE_SOME_LEFT	cook	Notice	20	ev=change; step=unplug; lit=2	עוד {n} נורות דולקות. כבו את כולן, או נתקו את הגנרטור.	Two bulbs still shine: the number falls bulb by bulb.
+SEE_ALL_BACK	cook	Notice	20	ev=change; step=unplug; lit=3	בואו נבדוק. הגנרטור בפינה: לחצו עליו כדי לנתק אותו, או כבו את הנורות אחת אחת.	All the bulbs on again: how to switch the light off.
+SEE_GEN_OFF	cook	Notice	20	ev=change; step=plug; gen=no; lit<=2	החזירו את האור: חברו את הגנרטור, והדליקו את הנורות שכיביתם.	Putting the light back: the generator is still off.
+H_LIGHTS_1	cook	Scaffold	5	ev=hint; step=measure; lit<=2	החזירו את האור: חברו את הגנרטור, והדליקו את הנורות שכיביתם.	A bulb or the generator is off before the first reading: the first hint is to bring the light back, not to place the meter in a dark room.
+H_MEASURE_1	cook	Scaffold	10	ev=hint; step=measure; helpGiven=0	גררו את מד האור מהסרגל למטה אל השולחן, ליד הנר.	Level 1, asked for: what to do, in words.
+H_MEASURE_2	cook	Scaffold	20	ev=hint; step=measure	הנר עומד באמצע השולחן הגדול.	Level 2, after she tried something: where the candle stands.
+H_READB_1	cook	Scaffold	10	ev=hint; step=unplug; lit=0; helpGiven=0	גררו את מד האור מהסרגל למטה אל השולחן, ליד הנר.	All dark but no reading yet: put the meter by the candle.
+H_READB_2	cook	Scaffold	15	ev=hint; step=unplug; lit=0	הנר עומד באמצע השולחן הגדול.	Level 2: where the candle stands.
+H_UNPLUG_1	cook	Scaffold	20	ev=hint; step=unplug; helpGiven=0	לחצו על הנורות כדי לכבות אותן אחת אחת, או על הגנרטור בפינה כדי לנתק אותו.	Level 1: how to switch the light off.
+H_UNPLUG_2	cook	Scaffold	25	ev=hint; step=unplug	הגנרטור הצהוב עומד בפינה הימנית, ליד הקיר. הנורות תלויות מהתקרה.	Level 2: where the generator and the bulbs are.
+H_PLUG_1	cook	Scaffold	20	ev=hint; step=plug; helpGiven=0	החזירו את האור: חברו את הגנרטור, והדליקו את הנורות שכיביתם.	Putting the light back (not a deed, so not logged as help).
+H_PLUG_2	cook	Scaffold	25	ev=hint; step=plug	הגנרטור הצהוב עומד בפינה הימנית, ליד הקיר. הנורות תלויות מהתקרה.	Where the generator is.
+H_TORCH_1	cook	Scaffold	20	ev=hint; step=torch; helpGiven=0	לחצו על הפנס למטה, והזיזו את העכבר לאט על הפינה החשוכה.	Level 1: switch the torch on and sweep the corner slowly.
+H_TORCH_2	cook	Scaffold	25	ev=hint; step=torch	החתול יושב על הרצפה, בעומק הפינה.	Level 2: where the cat sits.
+SHOW_LIGHTS	cook	Demonstrate	5	ev=show; step=measure; lit<=2	כאן, הגנרטור.	She chose to be shown while the light is not all on before the first reading: a ring on the generator.
+SHOW_MEASURE	cook	Demonstrate	10	ev=show; step=measure	כאן, ליד הנר.	She chose to be shown: a ring by the candle.
+SHOW_READ_B	cook	Demonstrate	10	ev=show; step=unplug; lit=0	כאן, ליד הנר.	She chose to be shown: a ring by the candle for the reading after.
+SHOW_UNPLUG	cook	Demonstrate	20	ev=show; step=unplug	כאן, הגנרטור.	She chose to be shown: a ring on the generator.
+SHOW_PLUG	cook	Demonstrate	20	ev=show; step=plug	כאן, הגנרטור.	A ring on the generator (putting the light back is not a deed).
+SHOW_TORCH	cook	Demonstrate	20	ev=show; step=torch	שם, ליד הקיר הרחוק.	She chose to be shown: a ring where the cat sits.
+OFFER_TRY_FIRST	cook	Offer	10	ev=hint; helpGiven>=1; changes=0	נסו קודם לשנות דבר אחד, ואז אתן עוד רמז. או שאראה לכם?	She asked again without trying anything new: one change first, or she chooses to be shown (never a free hint).
+OFFER_SHOW	cook	Offer	5	ev=hint|wait; helpGiven>=2	כבר נתתי שני רמזים. שאראה לכם איפה, או שתנסו עוד קצת?	Both hint levels are used: the next help is a demonstration, and she chooses it.
+OFFER_IDLE_AFTER_HINT	cook	Offer	15	ev=wait; helpGiven>=1; changes=0	נסו קודם לשנות דבר אחד, ואז אתן עוד רמז. או שאראה לכם?	Quiet after a hint with nothing tried since: the offer never includes a hint the rules would refuse (one change first, or be shown, or more time).
+OFFER_IDLE	cook	Offer	30	ev=wait	אתם חושבים על זה? אפשר רמז קטן, אפשר שאראה לכם, ואפשר עוד זמן לנסות.	Quiet for a while: the owner offers help and the children choose; quiet never brings a hint by itself.
+TIME_OK	cook	Invite	10	ev=time	בסדר גמור. אני כאן אם תצטרכו.	They chose more time: the owner steps back.
+NAME_CANDLE	cook	Name	10	ev=named; thing=candle	הלהבה מפיקה אור בעצמה. הנורות מאירות רק כשזורם בהן חשמל מהגנרטור.	She did the deed and said why: now the idea gets its name.
+NAME_CAT	cook	Name	10	ev=named; thing=cat	הנר והנורות מפיקים אור. עיני החתול לא מפיקות אור: הן רק מחזירות את האור שמגיע אליהן.	She lit the eyes herself and said why: the idea gets its name.
+SILENT	*	Stay-silent	99	-		Nothing new to say: silence lets the children work.
+SQT_PLUMBER_LIT	plumber	Talk	1	who=plumber; her small mirror's spot or her torch has rested on them (1 s or more)	אה, אור! עכשיו רואים מה מתקנים.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what plumber says when her small mirror's spot or her torch has rested on them (1 s or more). First row that fits wins.
+SQT_PLUMBER_PATCH	plumber	Talk	2	who=plumber; they stand in a big mirror's patch	בתוך הכתם הגדול לא קר. אפשר לעבוד כאן.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what plumber says when they stand in a big mirror's patch. First row that fits wins.
+SQT_PLUMBER_TORCH	plumber	Talk	3	who=plumber; she holds the torch	פנס! אפשר להאיר איתו לתוך הצינור.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what plumber says when she holds the torch. First row that fits wins.
+SQT_PLUMBER_MIRROR	plumber	Talk	4	who=plumber; she holds the small mirror	מראה קטנה לא מאירה בעצמה. היא רק שולחת הלאה אור שכבר יש.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what plumber says when she holds the small mirror. First row that fits wins.
+SQT_PLUMBER_METER	plumber	Talk	5	who=plumber; she holds the meter	מד אור! נמדוד כמה אור יש ליד הצינורות.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what plumber says when she holds the meter. First row that fits wins.
+SQT_PLUMBER_P4	plumber	Talk	6	who=plumber; part 4 is done	הכיכר מוארת מהמראות. כך עובדים הרבה יותר טוב.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what plumber says when part 4 is done. First row that fits wins.
+SQT_PLUMBER_P1	plumber	Talk	7	who=plumber; part 1 is done	מחפשים מה מאיר בעיירה? גם אני סקרן.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what plumber says when part 1 is done. First row that fits wins.
+SQT_OPERATOR_DAZZLED	operator	Talk	1	who=operator; dazzled: a strong light on them (they shield from it)	אוי, האור הזה חזק מדי! נזוז רגע לצל.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what operator says when dazzled: a strong light on them (they shield from it). First row that fits wins.
+SQT_OPERATOR_TORCH	operator	Talk	2	who=operator; she holds the torch	פנס! למעלה, ליד ההר, יש הרבה שמש.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what operator says when she holds the torch. First row that fits wins.
+SQT_OPERATOR_MIRROR	operator	Talk	3	who=operator; she holds the small mirror	מראה קטנה יכולה לשלוח שמש רחוק, אם יש לה שמש לשלוח.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what operator says when she holds the small mirror. First row that fits wins.
+SQT_OPERATOR_METER	operator	Talk	4	who=operator; she holds the meter	מד אור? למעלה, ליד הרכבל, המספר יהיה גדול בהרבה.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what operator says when she holds the meter. First row that fits wins.
+SQT_OPERATOR_P4	operator	Talk	5	who=operator; part 4 is done	המראות הגדולות שולחות אור אל העיירה. יפה לראות מכאן.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what operator says when part 4 is done. First row that fits wins.
+SQT_OPERATOR_P1	operator	Talk	6	who=operator; part 1 is done	שמעתי שמחפשים מה מאיר בעיירה. כבר מצאתם?	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what operator says when part 1 is done. First row that fits wins.
+SQT_BAKER_TORCH	baker	Talk	3	who=baker; she holds the torch	פנס! הוא מאיר, אבל החום בא מהשמש.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what baker says when she holds the torch. First row that fits wins.
+SQT_BAKER_MIRROR	baker	Talk	4	who=baker; she holds the small mirror	מראה קטנה? אם יש כתם אור קטן, אני אבוא אליו.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what baker says when she holds the small mirror. First row that fits wins.
+SQT_BAKER_METER	baker	Talk	5	who=baker; she holds the meter	מד אור! נראה כמה אור יש כאן, ליד הדוכן.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what baker says when she holds the meter. First row that fits wins.
+SQT_BAKER_P1	baker	Talk	7	who=baker; part 1 is done	בבוקר ליד הדוכן חשוך וקר. כל אור יעזור.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what baker says when part 1 is done. First row that fits wins.
+SQT_KIDS_LIT	kids	Talk	1	who=kids; her small mirror's spot or her torch has rested on them (1 s or more)	וואו, כתם אור! תופסים אותו!	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what kids says when her small mirror's spot or her torch has rested on them (1 s or more). First row that fits wins.
+SQT_KIDS_TORCH	kids	Talk	3	who=kids; she holds the torch	פנס! נשחק באורות ובצללים?	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what kids says when she holds the torch. First row that fits wins.
+SQT_KIDS_MIRROR	kids	Talk	4	who=kids; she holds the small mirror	מראה! אפשר לשלוח איתה אור לכל מקום, כמו משחק.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what kids says when she holds the small mirror. First row that fits wins.
+SQT_KIDS_METER	kids	Talk	5	who=kids; she holds the meter	מה זה? כמה אור יש כאן?	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what kids says when she holds the meter. First row that fits wins.
+SQT_KIDS_P4	kids	Talk	6	who=kids; part 4 is done	יש שמש בכיכר! עכשיו יש גם צללים, אפשר לשחק תופסת.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what kids says when part 4 is done. First row that fits wins.
+SQT_KIDS_P1	kids	Talk	7	who=kids; part 1 is done	כבר מצאתם מה מאיר בעיירה? אנחנו מחפשים גם.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what kids says when part 1 is done. First row that fits wins.
+SQT_GRANDFATHER_LIT	grandfather	Talk	1	who=grandfather; her small mirror's spot has rested on them (1 s or more)	אה, אור! זה מחמם קצת את הידיים.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what grandfather says when her small mirror's spot has rested on them (1 s or more). First row that fits wins.
+SQT_GRANDFATHER_PATCH	grandfather	Talk	2	who=grandfather; they stand in a big mirror's patch	כאן בכתם אפשר לשבת כמו בקיץ.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what grandfather says when they stand in a big mirror's patch. First row that fits wins.
+SQT_GRANDFATHER_TORCH	grandfather	Talk	3	who=grandfather; she holds the torch	פנס מאיר, אבל החום בא מהשמש.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what grandfather says when she holds the torch. First row that fits wins.
+SQT_GRANDFATHER_MIRROR	grandfather	Talk	4	who=grandfather; she holds the small mirror	מראה קטנה. אם תפנו אותה אל השמש, אבוא להתחמם.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what grandfather says when she holds the small mirror. First row that fits wins.
+SQT_GRANDFATHER_METER	grandfather	Talk	5	who=grandfather; she holds the meter	מד אור? נראה מה הוא אומר על הספסל שלי.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what grandfather says when she holds the meter. First row that fits wins.
+SQT_GRANDFATHER_P4	grandfather	Talk	6	who=grandfather; part 4 is done	כבר חצי שנה לא ישבתי בשמש. תודה.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what grandfather says when part 4 is done. First row that fits wins.
+SQT_GRANDFATHER_P1	grandfather	Talk	7	who=grandfather; part 1 is done	מחפשים אור בעיירה? תבדקו גם ליד הספסל שלי.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what grandfather says when part 1 is done. First row that fits wins.
+SQT_NEIGHBOUR_TORCH	neighbour	Talk	2	who=neighbour; she holds the torch	פנס? רק שלא ייכנס ישר לעיניים.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what neighbour says when she holds the torch. First row that fits wins.
+SQT_NEIGHBOUR_MIRROR	neighbour	Talk	3	who=neighbour; she holds the small mirror	מראה קטנה? תזהרו לאן מכוונים אותה.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what neighbour says when she holds the small mirror. First row that fits wins.
+SQT_NEIGHBOUR_METER	neighbour	Talk	4	who=neighbour; she holds the meter	מה המספר? אצלי בבית חשוך בבוקר.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what neighbour says when she holds the meter. First row that fits wins.
+SQT_NEIGHBOUR_P4	neighbour	Talk	5	who=neighbour; part 4 is done	אור בכיכר! רק תכוונו בזהירות, שלא יסנוור.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what neighbour says when part 4 is done. First row that fits wins.
+SQT_NEIGHBOUR_P1	neighbour	Talk	6	who=neighbour; part 1 is done	קר היום. טוב שמישהו חוקר את האור.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what neighbour says when part 1 is done. First row that fits wins.
+SQT_ENGINEER_P4	engineer	Talk	1	who=engineer; part 4 is done	המראות על ההר מחזירות אור לכיכר. הזווית שלהן קובעת לאן.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what engineer says when part 4 is done. First row that fits wins.
+SQT_ENGINEER_P1	engineer	Talk	2	who=engineer; part 1 is done	מצאתם מה מאיר בעיירה? עכשיו נבדוק מה מאיר בעצמו ומה רק מחזיר אור.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what engineer says when part 1 is done. First row that fits wins.
+SQT_ENGINEER_TORCH	engineer	Talk	3	who=engineer; she holds the torch; only while part 1 is not done	פנס מאיר בקו ישר. מה שעומד בדרך חוסם אותו.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what engineer says when she holds the torch; only while part 1 is not done. First row that fits wins.
+SQT_ENGINEER_METER	engineer	Talk	5	who=engineer; she holds the meter; only while part 1 is not done	מד אור מראה כמה אור יש בכל מקום. כדאי למדוד גם כאן.	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what engineer says when she holds the meter; only while part 1 is not done. First row that fits wins.
+SQT_CAFE_P4	cafe	Talk	1	who=cafe; part 4 is done	שמעתי שיש אור בכיכר. תודה לכם!	DRAFT, NOT REVIEWED BY NITZAN (round 9 test build): what cafe says when part 4 is done. First row that fits wins.

@@ -1,0 +1,52 @@
+{
+ "woodpile-front": {
+  "src": "R38_woodpile_front.png",
+  "w": 768,
+  "h": 442
+ },
+ "woodpile-angle": {
+  "src": "R38_woodpile_angle.png",
+  "w": 768,
+  "h": 464
+ },
+ "fence": {
+  "src": "R38_fence.png",
+  "w": 768,
+  "h": 392
+ },
+ "bridge-side": {
+  "src": "R38_bridge_side.png",
+  "w": 1024,
+  "h": 396
+ },
+ "bridge-angle": {
+  "src": "R38_bridge_angle.png",
+  "w": 1024,
+  "h": 596
+ },
+ "signpost-front": {
+  "src": "R39_signpost_front.png",
+  "w": 208,
+  "h": 384
+ },
+ "signpost-angle": {
+  "src": "R39_signpost_angle.png",
+  "w": 166,
+  "h": 384
+ },
+ "signpost-lantern": {
+  "src": "R39_signpost_lantern.png",
+  "w": 231,
+  "h": 448
+ },
+ "window-lit": {
+  "src": "R40_window_lit.png",
+  "w": 318,
+  "h": 384
+ },
+ "planks-weathered": {
+  "src": "Poly Haven weathered_planks_diff_1k.jpg (CC0)",
+  "w": 512,
+  "h": 512
+ }
+}

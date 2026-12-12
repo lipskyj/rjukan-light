@@ -1,0 +1,42 @@
+{
+  "_about": "Every object the light rule or a listener knows, with its tags (OBJ_ ids, the method guide's prefix). 'game' is the id the game code already uses (kept as it is): person:<id> = a villager in src/open/people.js, place:<id> = a place in src/open/places.js, mirror:<n> = W.mirrors[n], tool:<id> = her hand tools, town:<id> = a thing in src/open/town.js. The light rule stops a ray only at objects whose tags block (tags.json). Reflectance is data for step 3; nothing reads it yet.",
+  "_changes": [
+    "2026-11-30 step 1 (Claude): first version, the objects that exist now. The cat is not tagged ETQ_OPAQUE: the rule has never counted it as a blocker, and step 1 must change nothing."
+  ],
+  "objects": [
+    { "id": "OBJ_CAFE_CANDLE", "game": "cafe:candle", "name": "The candle on the café's big table (square hub)", "tags": ["ETQ_MAKES_LIGHT"] },
+    { "id": "OBJ_CAFE_BULBS", "game": "cafe:bulbs", "name": "The café's three bulbs, fed by the generator", "tags": ["ETQ_MAKES_LIGHT"] },
+    { "id": "OBJ_CAFE_GENERATOR", "game": "cafe:generator", "name": "The café's generator in the corner", "tags": ["ETQ_OPAQUE"] },
+    { "id": "OBJ_CAFE_CAT_EYES", "game": "cafe:cat", "name": "The café cat's eyes in the dark nook", "tags": ["ETQ_REFLECTIVE", "ETQ_TARGET"], "reflectance": 0.5 },
+    { "id": "OBJ_SUN", "game": "sun", "name": "The sun (20 January)", "tags": ["ETQ_MAKES_LIGHT"] },
+    { "id": "OBJ_TERRAIN", "game": "terrain", "name": "The valley's ground and mountains", "tags": ["ETQ_OPAQUE", "ETQ_GROUND"] },
+    { "id": "OBJ_BUILDINGS", "game": "buildings", "name": "The town's houses (src/open/places.js obstacles)", "tags": ["ETQ_OPAQUE"] },
+    { "id": "OBJ_BENCH", "game": "bench", "name": "Grandfather's bench", "tags": ["ETQ_OPAQUE"] },
+    { "id": "OBJ_MIRROR_1", "game": "mirror:0", "name": "Big mirror 1 (west)", "tags": ["ETQ_REFLECTIVE"], "reflectance": 0.9 },
+    { "id": "OBJ_MIRROR_2", "game": "mirror:1", "name": "Big mirror 2 (the one the children turn)", "tags": ["ETQ_REFLECTIVE"], "reflectance": 0.9 },
+    { "id": "OBJ_MIRROR_3", "game": "mirror:2", "name": "Big mirror 3 (east)", "tags": ["ETQ_REFLECTIVE"], "reflectance": 0.9 },
+    { "id": "OBJ_HAND_MIRROR", "game": "tool:mirror", "name": "Ingrid's small mirror", "tags": ["ETQ_REFLECTIVE", "ETQ_MOBILE"], "reflectance": 0.9 },
+    { "id": "OBJ_TORCH", "game": "tool:torch", "name": "Ingrid's torch", "tags": ["ETQ_MAKES_LIGHT", "ETQ_MOBILE"] },
+    { "id": "OBJ_CART", "game": "cart", "name": "The carter's cart", "tags": ["ETQ_OPAQUE", "ETQ_MOBILE"] },
+    { "id": "OBJ_CAT", "game": "cat", "name": "The village cat", "tags": ["ETQ_MOBILE", "ETQ_SEEKS_WARMTH"] },
+    { "id": "OBJ_PLUMBER", "game": "person:plumber", "name": "The plumber", "tags": ["ETQ_OPAQUE", "ETQ_MOBILE"] },
+    { "id": "OBJ_OPERATOR", "game": "person:operator", "name": "The cable-car operator", "tags": ["ETQ_OPAQUE", "ETQ_MOBILE", "ETQ_BOTHERED_BY_LIGHT"] },
+    { "id": "OBJ_BAKER", "game": "person:baker", "name": "The baker", "tags": ["ETQ_OPAQUE", "ETQ_MOBILE", "ETQ_SEEKS_WARMTH"] },
+    { "id": "OBJ_KIDS", "game": "person:kids", "name": "The children at break", "tags": ["ETQ_OPAQUE", "ETQ_MOBILE", "ETQ_SEEKS_WARMTH"] },
+    { "id": "OBJ_NEIGHBOUR", "game": "person:neighbour", "name": "The neighbour", "tags": ["ETQ_OPAQUE", "ETQ_MOBILE", "ETQ_BOTHERED_BY_LIGHT"] },
+    { "id": "OBJ_GRANDFATHER", "game": "person:grandfather", "name": "Grandfather", "tags": ["ETQ_OPAQUE", "ETQ_MOBILE", "ETQ_SEEKS_WARMTH"] },
+    { "id": "OBJ_CAFE_CHAIRS", "game": "person:chairs", "name": "The café table and chairs", "tags": ["ETQ_OPAQUE"] },
+    { "id": "OBJ_SQUARE", "game": "place:square", "name": "The town square", "tags": ["ETQ_GROUND", "ETQ_TARGET"] },
+    { "id": "OBJ_HOME", "game": "place:home", "name": "In front of Ingrid's house", "tags": ["ETQ_GROUND", "ETQ_TARGET"] },
+    { "id": "OBJ_SCHOOL", "game": "place:school", "name": "The school (ochre house on the square)", "tags": ["ETQ_GROUND", "ETQ_TARGET"] },
+    { "id": "OBJ_RIDGE", "game": "place:ridge", "name": "The ridge", "tags": ["ETQ_GROUND", "ETQ_TARGET"] },
+    { "id": "OBJ_VEMORK", "game": "place:vemork", "name": "In front of Vemork", "tags": ["ETQ_GROUND", "ETQ_TARGET"] },
+    { "id": "OBJ_LEDGE", "game": "place:mirror", "name": "The ledge below the mirrors", "tags": ["ETQ_GROUND", "ETQ_TARGET"] },
+    { "id": "OBJ_CABLE_TOP", "game": "place:cable", "name": "The cable car's top station", "tags": ["ETQ_GROUND", "ETQ_TARGET"] },
+    { "id": "OBJ_RING", "game": "ring", "name": "The practice ring on the snow", "tags": ["ETQ_GROUND", "ETQ_TARGET"] },
+    { "id": "OBJ_TAG", "game": "town:tag", "name": "The reflector tag on the bench", "tags": ["ETQ_REFLECTIVE", "ETQ_TARGET"], "reflectance": 0.6 },
+    { "id": "OBJ_GLOVE", "game": "town:glove", "name": "Grandfather's lost glove", "tags": ["ETQ_TARGET"] },
+    { "id": "OBJ_SIGN", "game": "town:sign", "name": "The square's road sign", "tags": ["ETQ_REFLECTIVE", "ETQ_TARGET"], "reflectance": 0.5 },
+    { "id": "OBJ_CATS_EYE", "game": "town:eyes", "name": "The cat's-eye post", "tags": ["ETQ_REFLECTIVE", "ETQ_TARGET"], "reflectance": 0.5 }
+  ]
+}

@@ -1,0 +1,13 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--enable-gpu'] });
+const p = await b.newPage({ viewport: { width: 1366, height: 768 } });
+p.on('pageerror', e => console.log('ERR', e.message));
+await p.goto('http://127.0.0.1:5199/Rjukan/?from=p4.hang#p4'); await p.waitForTimeout(6000);
+await p.screenshot({ path: 'qa-out/prism_0.png' });
+const bu = await p.locator('#prU').boundingBox(); await p.mouse.click(bu.x + bu.width / 2, bu.y + bu.height / 2); await p.waitForTimeout(1200);
+await p.screenshot({ path: 'qa-out/prism_1.png' });
+const bt = await p.locator('#prT').boundingBox(); await p.mouse.click(bt.x + bt.width * .3, bt.y + bt.height / 2); await p.waitForTimeout(800);
+await p.screenshot({ path: 'qa-out/prism_2.png' });
+await p.mouse.click(bt.x + bt.width / 2, bt.y + bt.height / 2); await p.waitForTimeout(1500);
+await p.screenshot({ path: 'qa-out/prism_3.png' });
+await b.close();

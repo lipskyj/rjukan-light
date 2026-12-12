@@ -1,0 +1,483 @@
+/* The open valley (?open=1). Layout: the 3D valley fills the screen; the HUD floats over it the way driving games do it:
+   where-am-I on top, joystick bottom-left, radar bottom-right, the clock along the bottom between them (on top on a narrow phone).
+   Colours are the game's own tokens (navy, cyan, green, sun gold). Nothing here touches the linear journey. */
+body.is-open #fiction{inset-inline:auto;left:50%;transform:translateX(-50%);bottom:calc(2px + env(safe-area-inset-bottom));white-space:nowrap}
+#open{position:fixed;inset:0;z-index:10;pointer-events:none;font-family:var(--f-body)}
+#open>*{pointer-events:auto}
+.o-pins{position:absolute;inset:0;overflow:hidden;pointer-events:none!important}
+.o-pin{position:absolute;left:0;top:0;white-space:nowrap;background:rgba(23,54,94,.88);color:#fff;border:1.5px solid var(--sun);border-radius:999px;padding:1px 11px;font-size:15px;font-weight:700;will-change:transform}
+.o-pin.seen{border-color:rgba(238,244,250,.6);color:#dbe9f6;font-weight:600}
+.o-top{position:absolute;top:calc(10px + env(safe-area-inset-top));inset-inline:0;display:flex;justify-content:center;pointer-events:none!important}
+.o-where{display:flex;flex-direction:column;align-items:center;background:var(--glass);border:1.5px solid var(--cyan);border-radius:16px;padding:6px 20px;max-width:calc(100% - 140px);text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.o-where b{font-family:var(--f-title);font-weight:400;font-size:21px;line-height:1.2}
+.o-where small{font-size:15px;color:var(--cyan);font-weight:700}
+.o-mute{position:absolute;top:calc(10px + env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));width:48px;min-height:48px;padding:0;background:var(--glass)}
+.o-mute .off{display:none} .o-mute[aria-pressed=true] .on{display:none} .o-mute[aria-pressed=true] .off{display:inline}
+.o-radar{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:164px;height:164px;border-radius:50%;border:3px solid rgba(238,244,250,.85);overflow:hidden;background:var(--navy);box-shadow:0 8px 24px rgba(0,0,0,.45);touch-action:none;cursor:pointer}
+.o-radar canvas{width:100%;height:100%;display:block}
+.o-stick{position:absolute;left:max(24px,env(safe-area-inset-left));bottom:calc(58px + env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:rgba(238,244,250,.12);border:2px solid rgba(238,244,250,.45);touch-action:none;display:none}
+.o-stick.show{display:block}
+.o-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(0,174,239,.9);border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.o-stick.on{background:rgba(238,244,250,.2)}
+.o-clock{position:absolute;left:0;right:0;margin:0 auto;bottom:calc(26px + env(safe-area-inset-bottom));width:min(620px,calc(100% - 400px));display:grid;grid-template-columns:1fr 1fr;gap:4px 22px;
+  background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:10px 18px 12px;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.o-row{display:flex;flex-direction:column;min-width:0}
+.o-row label{font-size:16px;color:#cfe3f3;white-space:nowrap} .o-row label b{color:var(--sun);font-size:18px}
+.o-clock input[type=range]{height:36px}
+.o-chips{grid-column:1/-1;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:26px}
+.o-hint{position:absolute;left:0;right:0;margin:0 auto;top:calc(84px + env(safe-area-inset-top));width:min(520px,calc(100% - 32px));background:#fff;color:var(--ink);border-radius:16px;padding:12px 18px;font-size:19px;font-weight:700;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.4);pointer-events:none!important}
+@media (max-width:860px){
+  .o-clock{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));margin:0;width:auto;bottom:auto;top:calc(64px + env(safe-area-inset-top));padding:8px 14px 10px;gap:2px 14px}
+  .o-row label{font-size:15px} .o-row label b{font-size:16px}
+  .o-where{padding:4px 16px} .o-where b{font-size:18px}
+  .o-hint{top:calc(196px + env(safe-area-inset-top));font-size:17px}
+  .o-radar{width:128px;height:128px}
+  .o-stick{width:124px;height:124px}
+  body.is-open #fiction{display:none}
+}
+@media (max-width:860px) and (max-height:480px){ /* a phone on its side: the clock is one short strip on top, beside the place name */
+  .o-top{justify-content:flex-start;inset-inline-start:max(12px,env(safe-area-inset-right))}
+  .o-where{max-width:34%}
+  .o-clock{top:calc(8px + env(safe-area-inset-top));left:calc(max(12px,env(safe-area-inset-left)) + 58px);right:36%;padding:4px 12px 6px}
+  .o-chips{min-height:22px} .o-clock input[type=range]{height:30px}
+  .o-hint{top:calc(118px + env(safe-area-inset-top))}
+}
+@media (prefers-reduced-motion:reduce){.o-hint,.o-where{transition:none}}
+
+/* ---------- one day in Rjukan (src/open/day.js): the day card, the place panel, the cards ---------- */
+.o-pin small{font-size:13px;font-weight:800;color:var(--sun);margin-inline-start:6px} .o-pin small:empty{display:none}
+.o-clock.d-clock{display:flex;flex-direction:column;gap:6px;padding:10px 16px 12px}
+.d-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.d-top #dDay{font:400 20px/1.1 var(--f-title);color:#fff} .d-top #dHour{font-size:24px;font-weight:800;color:var(--sun)} .d-top .chip{margin-inline-start:auto}
+.d-bar{position:relative;height:10px;border-radius:999px;background:#2f4a6b;margin:4px 0 14px}
+.d-bar .lit{position:absolute;top:0;bottom:0;background:var(--sun);border-radius:999px;opacity:.85}
+.d-bar .now{position:absolute;top:-5px;width:6px;height:20px;margin-inline-start:-3px;border-radius:3px;background:#fff;box-shadow:0 0 0 2px var(--navy);transition:inset-inline-start .2s linear}
+.d-bar .lv{position:absolute;top:12px;transform:translateX(50%);font-size:12px;font-weight:700;color:#cfe3f3;white-space:nowrap}
+.d-left{font-size:16px;font-weight:700;color:#cfe3f3} .d-left.soon{color:var(--sun)} .d-left.late{color:#ff9d84}
+.d-bag{display:flex;align-items:center;gap:8px}
+.d-slots{display:flex;gap:6px}
+.d-slot{width:48px;height:48px;border-radius:12px;border:2px dashed rgba(238,244,250,.35);background:transparent;display:grid;place-items:center;padding:0;color:#fff}
+.d-slot.full{border:2px solid var(--cyan);background:rgba(0,174,239,.16);cursor:pointer}
+.di{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.d-bag .btn{min-height:48px;padding:0 14px;font-size:16px;gap:6px} .d-j b{background:var(--sun);color:#2a1b00;border-radius:999px;min-width:24px;padding:0 6px;font-size:14px}
+.d-bag .d-r{margin-inline-start:auto;width:48px;min-width:48px;flex:none;padding:0} .d-bag .d-j{flex:none}
+.d-panel{position:absolute;top:calc(84px + env(safe-area-inset-top));inset-inline-start:max(16px,env(safe-area-inset-right));width:min(400px,calc(100% - 32px));max-height:calc(100% - 300px);overflow-y:auto;
+  background:var(--glass);border:1.5px solid var(--sun);border-radius:20px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:10px}
+.d-ph{display:flex;align-items:center;gap:10px} .d-ph h2{margin:0;font:400 23px/1.15 var(--f-title);color:#fff;flex:1} .d-ph .di{color:var(--sun);width:30px;height:30px}
+.d-desc{margin:0;font-size:17px;line-height:1.45;color:#dfeaf5}
+.d-acts{display:flex;flex-direction:column;gap:8px}
+.d-panel .btn,.d-card .btn,.d-sheet .btn{justify-content:space-between;text-align:start;gap:10px;line-height:1.25;padding-block:8px}
+.d-panel .btn{width:100%} .d-panel .btn.primary{color:#2a1b00}
+.btn .l{flex:1} .btn .c{flex:none;font-size:14px;font-weight:800;border-radius:999px;padding:2px 9px;background:rgba(255,201,74,.18);color:var(--sun);white-space:nowrap}
+.btn.primary .c{background:rgba(42,27,0,.14);color:inherit} .d-card .btn .c,.d-sheet .btn .c{background:#fff1cc;color:#5a4200} .d-card .btn.primary .c,.d-sheet .btn.primary .c{background:rgba(255,255,255,.2);color:#fff}
+.btn .k{font-size:12px;font-weight:800;color:var(--green);border:1.5px solid var(--green);border-radius:999px;padding:0 7px}
+.d-info{margin:0;font-size:16px;line-height:1.4;color:#cfe3f3;border-inline-start:4px solid rgba(238,244,250,.3);padding-inline-start:10px}
+.d-info.new{border-color:var(--green);color:inherit}
+.d-panel .tag{font-size:14px;font-weight:800;color:var(--sun)}
+.d-thing{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;border:1.5px solid rgba(238,244,250,.25);border-radius:14px;padding:8px 10px}
+.d-thing .n{font-weight:800} .d-thing .d{font-size:14px;color:#cfe3f3} .d-thing .btn{width:auto;min-width:84px}
+.dock.d-card .bub{max-height:min(70vh,560px);overflow-y:auto}
+.dock.d-card.no-av .av{display:none}
+.dock .av .d-pv{width:120px;height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+.dock .acts.col{flex-direction:column;align-items:stretch}
+.dock .btn.opt,.d-sheet .btn.opt{min-height:52px;font-size:18px}
+.dock .d-info{color:#3f5a78;border-color:#c9d6e4} .dock .d-info.new{border-color:var(--green);color:var(--ink)}
+.dock .art,.d-card .film{border-radius:12px;overflow:hidden} .dock .art svg,.dock .film svg{display:block;width:100%;height:auto;max-height:180px}
+.dock .film{background:#0d1d33;padding:8px;color:#eef3f8;display:flex;flex-direction:column;gap:6px} .dock .film .ft{font-size:14px;font-weight:800;color:var(--sun)}
+.dock .tag{font-size:14px;font-weight:800;color:#8a6400}
+.d-aim{display:flex;align-items:center;gap:10px} .d-aim input{flex:1;height:44px}
+.d-round{width:52px;height:52px;border-radius:50%;border:2px solid var(--navy);background:#fff;color:var(--navy);display:grid;place-items:center;padding:0;flex:none}
+.d-sheet{gap:12px} .d-sheet .acts{flex-wrap:wrap} .d-sheet .acts.col{flex-direction:column;align-items:stretch}
+.d-who{display:flex;align-items:center;gap:10px} .d-who .troll{width:84px;height:auto} .d-who b{font:400 20px var(--f-title);color:var(--navy)}
+.d-mission{font-size:21px!important;font-weight:800;color:var(--navy);background:#fff5d6;border-inline-start:5px solid var(--sun);padding:10px 14px;border-radius:10px}
+.d-rules{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px} .d-rules li{display:flex;gap:10px;align-items:flex-start;font-size:18px;line-height:1.4} .d-rules .di{color:var(--navy);margin-top:2px}
+.d-sum{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px;font-size:17px;line-height:1.4}
+.d-sheet .tag{font-size:14px;font-weight:800;color:#8a6400;margin-top:4px}
+.d-idea,.d-note{border:2px solid #d5dfea;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px;font-size:16px}
+.d-idea.known{border-color:var(--green)} .d-idea .l{font-weight:800} .d-idea .s,.d-idea .sn{font-size:14px;color:#5f7590}
+.d-idea .st{font-size:14px;font-weight:800;color:#5b6510} .d-idea .st.no{color:#8a6400} .d-idea .btn,.d-note .btn{align-self:flex-start}
+.d-map{width:100%;height:auto;border-radius:14px;display:block}
+.dr{text-decoration:underline wavy #d9573a;text-underline-offset:4px}
+.d-min{width:44px;height:44px;flex:none;border-radius:50%;border:1.5px solid rgba(238,244,250,.45);background:transparent;color:#fff;display:grid;place-items:center;padding:0;transition:transform .2s}
+.d-panel.min{gap:0} .d-panel.min>:not(.d-ph){display:none} .d-panel.min .d-min{transform:rotate(180deg)}
+.d-sheet>.acts{position:sticky;bottom:-22px;background:#fff;margin:0 -22px -22px;padding:12px 22px 16px;box-shadow:0 -10px 16px rgba(255,255,255,.9)}
+body.is-open:not(.dev) #amit-dev-entry{display:none!important}
+@media (max-width:860px){
+  .o-clock.d-clock{padding:8px 12px 10px;gap:4px}
+  .d-top #dDay{font-size:17px} .d-top #dHour{font-size:20px} .d-left{font-size:15px} .d-bar{margin:2px 0 13px}
+  .d-panel{top:auto;bottom:calc(196px + env(safe-area-inset-bottom));inset-inline:12px;width:auto;max-height:calc(100% - 440px);min-height:120px;padding:12px 14px}
+  .d-desc{font-size:16px} .d-ph h2{font-size:20px}
+  .o-hint{top:calc(232px + env(safe-area-inset-top))}
+}
+@media (max-width:860px) and (max-height:480px){
+  .o-clock.d-clock{flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 12px;right:max(12px,env(safe-area-inset-right));left:calc(max(12px,env(safe-area-inset-left)) + 58px);padding:4px 10px}
+  .d-top{flex:1} .d-bar{flex-basis:100%;order:3;margin:0 0 12px;height:7px} .d-left{order:4;flex:1} .d-bag{order:2} .d-slot,.d-bag .btn{min-height:44px;height:44px} .d-slot{width:44px} .d-j span{display:none}
+  .o-top{display:none}
+  .d-panel{inset-inline:172px;top:calc(126px + env(safe-area-inset-top));bottom:8px;max-height:none;min-height:0}
+  .o-hint{top:calc(130px + env(safe-area-inset-top))}
+}
+
+/* ---- round 4 (src/open/more.js) ---- */
+/* a villager's hint: a speech bubble at the top, never blocking the play */
+.d-say{position:absolute;left:0;right:0;margin:0 auto;top:calc(84px + env(safe-area-inset-top));width:min(560px,calc(100% - 32px));display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);border-radius:18px;border:2px solid var(--green);padding:10px 16px;box-shadow:0 10px 28px rgba(0,0,0,.4);pointer-events:none;z-index:6}
+.d-say .av{flex:none;width:64px;height:64px;display:grid;place-items:center;overflow:hidden} .d-say .av img{max-height:64px;width:auto} .d-say .av .troll{width:64px;height:auto}
+.d-say small{display:block;font-size:14px;font-weight:800;color:#5c6b00} .d-say p{margin:2px 0 0;font-size:18px;font-weight:700;line-height:1.35}
+/* keep in the light: what to do and how long she has been in the light */
+.d-keep{position:absolute;left:0;right:0;margin:0 auto;top:calc(84px + env(safe-area-inset-top));width:min(560px,calc(100% - 32px));background:var(--glass);color:#fff;border:2px solid var(--sun);border-radius:18px;padding:10px 16px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;box-shadow:0 10px 28px rgba(0,0,0,.45);pointer-events:none;z-index:6}
+.d-keep p{grid-column:1/-1;margin:0;font-size:18px;font-weight:700;line-height:1.35} .d-keep b{font-size:22px;color:var(--sun)}
+.d-keep .meter{height:12px;border-radius:999px;background:rgba(238,244,250,.2);overflow:hidden} .d-keep .meter i{display:block;height:100%;width:0;background:var(--sun);transition:width .2s linear}
+.d-keep.out{border-color:#ff9d84} .d-keep.out b{color:#ff9d84}
+/* the flag where the shadow edge was */
+.d-flag{border-color:var(--cyan,#00aeef);pointer-events:none}
+/* the season wheel and the lamp switch inside a card */
+.d-wheel{display:flex;flex-direction:column;gap:8px} .d-wheel .rd{display:flex;align-items:center;gap:12px;font-size:20px;color:var(--navy)} .d-wheel .rd .chip{margin-inline-start:auto}
+.d-wheel input{width:100%;height:44px} .d-wheel .ticks{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#3f5a78}
+.d-switch{color:var(--navy);padding:6px 0} .d-switch .switch{min-width:86px;min-height:46px}
+/* round 5 (2026-11-24): seen vs held ideas, the torch bench, the small mirror's angles */
+.d-info.seen{border-color:#9fb4ca;border-inline-start-style:dashed}
+.dock .d-info.seen{color:#3f5a78}
+.d-idea.seen{border-style:dashed;border-color:#9fb4ca} .d-idea.seen .sn{font-weight:800;color:#3f5a78}
+.d-seen li small{display:block;font-size:14px;color:#5f7590;line-height:1.35}
+.d-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.d-bench{display:flex;flex-direction:column;gap:8px}
+.d-bench .pic svg{display:block;width:100%;height:auto;max-height:min(34vh,250px);border-radius:12px}
+.d-bench .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.d-bench .d-switch{display:flex;align-items:center;gap:8px;font-weight:800;padding:0}
+.d-bplace{display:flex;align-items:center;gap:6px;flex-wrap:wrap} .d-bplace .lb{font-size:15px;font-weight:800;color:var(--navy)}
+.d-bp{min-height:44px;padding:6px 12px} .dock .btn.d-bp[aria-pressed="true"]{background:var(--navy);color:#fff}
+.d-bench .d-aim .d-round{width:48px;height:48px}
+.dock .d-ang svg{max-height:96px}
+#hAngBtn .btn{min-height:44px}
+@media (prefers-reduced-motion:reduce){.d-bench *{transition:none!important}}
+
+/* round 5 slice 3: the free tools (src/open/tools.js): the held slot, the slot's key, the bar while a tool is in hand, the light meter's two new states */
+.d-slot{position:relative} .d-slot.held{background:var(--sun);border-color:var(--sun);color:#2a1b00}
+.d-slot .d-key{position:absolute;inset-block-end:1px;inset-inline-end:3px;font:800 11px/1 var(--f-body,inherit);font-style:normal;opacity:.75;pointer-events:none}
+.chip.mirror{background:#ffe9a8;color:#3a2a00;box-shadow:0 0 0 2px var(--sun) inset} .chip.torch{background:#f4e6c8;color:#3a2a00}
+.d-tool{position:fixed;inset-inline:0;margin-inline:auto;top:66px;width:min(400px,calc(100vw - 32px));background:rgba(23,54,94,.92);color:#fff;border-radius:16px;padding:10px 14px 12px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.3);pointer-events:auto}
+.d-tool-h{display:flex;align-items:center;gap:8px;font-size:18px} .d-tool-h .di{width:24px;height:24px} .d-tool-h .c{margin-inline-start:auto;font-size:14px;color:var(--sun);font-weight:800}
+.d-tool-p{margin:6px 0 8px;font-size:16px;line-height:1.35}
+.d-tool-b{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end} .d-tool-b .btn{min-height:44px;font-size:16px}
+.d-tool #hAngBox .art{margin:0 0 8px;border-radius:10px;overflow:hidden} .d-tool #hAngBox svg{display:block;width:100%;height:auto}
+/* round 5 slice 4: the near prompt (talk to Grandfather, pick up the glove) and the one line that names the idea */
+.d-near{position:absolute;inset-inline:0;margin-inline:auto;bottom:calc(214px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 32px);z-index:7}
+.d-near .btn{min-height:48px;font-size:18px;gap:10px;box-shadow:0 8px 22px rgba(0,0,0,.35)} .d-near .c{font-size:14px;color:var(--sun);font-weight:800}
+.d-say.d-townline{top:calc(222px + env(safe-area-inset-top));border-color:var(--sun)}   /* under the tool bar, clear of the corner and the near prompt */
+.di.di-pic{width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}   /* slice 4: a picture in place of an icon (the hand mirror) */
+/* round 5 slice 5: the light jobs indoors (rooms.js). The photo set fills a 16:9 stage; the talk panel sits over empty wall, the bar over the floor */
+.dock .av .d-pv.d-face{width:120px;height:120px;object-fit:cover;border-radius:50%;border:3px solid #fff;filter:none;box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.d-room{position:fixed;inset:0;z-index:60;background:#0c1522;display:grid;place-items:center}
+.d-room-stage{position:relative;width:min(100vw,calc(100vh * 16 / 9));aspect-ratio:16/9;overflow:hidden}
+.d-room-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.d-room-stage canvas:active{cursor:grabbing}
+.d-room-talk{position:absolute;top:16px;width:min(440px,40%);display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.95);color:var(--ink);border-radius:18px;border:2px solid var(--green);padding:12px 14px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.d-room[data-talk="right"] .d-room-talk{inset-inline-start:auto;right:auto;left:calc(50% - 120px)}
+.d-room[data-talk="left"] .d-room-talk{left:16px}
+.d-room-talk .av{flex:none} .d-room-talk .av img{width:84px;height:84px;object-fit:cover;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.d-room-talk small{display:block;font-size:14px;font-weight:800;color:#5c6b00}
+.d-room-talk p{margin:2px 0 0;font-size:18px;font-weight:700;line-height:1.4}
+.d-room-talk .d-room-idea{margin-top:8px;padding-top:8px;border-top:2px solid var(--sun);font-weight:600;font-size:17px}
+.d-room-talk .b{display:flex;gap:8px;margin-top:8px} .d-room-talk .b:empty{display:none}
+.d-room-bar{position:absolute;bottom:14px;inset-inline:14px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.d-room-bar .g{display:flex;gap:6px;background:rgba(12,21,34,.72);border-radius:14px;padding:6px}
+.d-room-bar .btn{min-height:46px;min-width:46px;font-size:16px;width:auto}
+.d-room-bar .btn[aria-pressed="true"]{outline:3px solid var(--sun)}
+.d-room-bar .btn:disabled{opacity:.45}
+.d-room-bar .c{font-size:13px;color:var(--sun);font-weight:800;margin-inline-start:6px}
+.d-room-stage .dr{background:none}
+.d-room-talk .btn{color:var(--ink);border-color:#17365e;background:#eef4fa;min-height:44px} .d-room-talk .btn.primary{background:#17365e;color:#fff}
+
+/* ---- round 5, slice 6: the model station, the day plan and suggestions, the invitation, the closing picture, the finds ---- */
+.d-room-station{position:absolute;top:16px;right:16px;display:flex;gap:6px;background:rgba(12,21,34,.72);border-radius:14px;padding:6px;z-index:2}
+.d-room-station .btn{min-height:46px;font-size:16px;width:auto}
+.d-room-station .btn[aria-pressed="true"]{outline:3px solid var(--sun)}
+.d-room[data-talk="right"] .d-room-station{right:auto;left:16px}
+.d-room-label{position:absolute;top:80px;left:16px;margin:0;max-width:360px;background:rgba(12,21,34,.78);color:#fff;font-size:15px;font-weight:700;line-height:1.35;padding:6px 12px;border-radius:10px;border-inline-start:4px solid var(--sun)}
+.d-plan{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;font-weight:700;color:#eef4fa}
+.d-plan #dPlanT{flex:1;min-width:0}
+.d-plan .d-sugb{min-height:44px;font-size:15px;width:auto;padding:4px 12px}
+.d-sug{margin:2px 0 0;padding:8px 12px 8px 12px;padding-inline-start:30px;background:rgba(255,255,255,.95);color:var(--ink);border-radius:12px;font-size:16px;font-weight:600;line-height:1.35;display:flex;flex-direction:column;gap:4px}
+.d-sug:empty{display:none}
+.d-sug-j{background:#eef4fa}
+.d-invite{min-height:48px;font-size:17px;gap:8px}
+.d-invite .c{font-size:13px;color:var(--sun);font-weight:800}
+.d-keep{font-weight:700;border-inline-start:4px solid var(--green,#b0bc22);padding-inline-start:10px}
+.d-closing{margin:0;display:flex;flex-direction:column;gap:12px}
+.d-closing img{width:100%;max-height:58vh;object-fit:cover;border-radius:14px;display:block}
+.d-closing figcaption{font-size:20px;font-weight:800;line-height:1.4;text-align:center}
+.d-find{position:absolute;inset-inline:0;margin-inline:auto;top:calc(150px + env(safe-area-inset-top));width:min(520px,calc(100% - 32px));display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.96);color:var(--ink);border-radius:16px;border:2px solid var(--sun);padding:10px 14px;z-index:6;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+.d-find p{margin:0;flex:1;font-size:17px;font-weight:700;line-height:1.35}
+.d-find p.idea{font-weight:600}
+.d-find .btn{min-height:44px;width:auto;font-size:15px}
+.d-find .c{font-size:13px;color:#5c6b00;font-weight:800;margin-inline-start:6px}
+.d-near-cart{bottom:calc(272px + env(safe-area-inset-bottom))}
+.d-guide{outline:4px solid var(--cyan,#00aeef) !important;outline-offset:3px;animation:dGuide 1.2s ease-in-out infinite}
+@keyframes dGuide{50%{outline-color:rgba(0,174,239,.35)}}
+@media (prefers-reduced-motion: reduce){.d-guide{animation:none}}
+.d-say .btn{margin-top:8px;min-height:44px;width:auto}
+.d-plan-j{display:flex;gap:12px;align-items:center;margin:6px 0;padding:8px;border-radius:12px;background:#eef4fa}
+.d-plan-j img{width:160px;height:90px;object-fit:cover;border-radius:8px;flex:none}
+.d-plan-j b{display:block} .d-plan-j span,.d-plan-j small{display:block;font-size:15px}
+.d-plan-j[data-worked="false"] b{color:#8a3b1c}
+.d-places{font-size:16px;line-height:1.5}
+
+/* ---- round 5, slice 7 (2026-11-24): the screen at 1366x768 (src/open/compact.js builds the strip's chevron, the lane, the card's side) ---- */
+/* text never under 14 px */
+.d-bar .lv,.btn .k,.d-invite .c,.o-pin small,.d-room-bar .c,.d-find .c{font-size:14px}
+.d-slot .d-key{font-size:14px}
+body.is-open #fiction{font-size:14px;padding:1px 10px}
+/* the radar: names and minutes are page text over the map; a keyboard way to every place */
+.o-radar{width:176px;height:176px}
+.o-rlab{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:176px;height:176px;pointer-events:none!important;z-index:2}
+.o-rb{position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;pointer-events:none;outline:none}
+.o-rb:focus-visible{box-shadow:0 0 0 3px var(--cyan),0 0 0 5px #fff}
+.o-rn{position:absolute;left:0;top:0;display:none;white-space:nowrap;background:rgba(23,54,94,.92);color:#fff;border:1.5px solid rgba(238,244,250,.55);border-radius:999px;padding:0 8px;font:700 14px/1.45 var(--f-body);box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.o-rn.on{display:block} .o-rn.ask{border-color:var(--sun)} .o-rn b{font-weight:700} .o-rn b:empty{display:none}
+.o-rn small{font-size:14px;font-weight:800;color:var(--sun)} .o-rn b:not(:empty)+small:not(:empty){margin-inline-start:6px}
+/* the notices' lane: under the place name, centred, narrow enough never to reach the place card (16 + 400 + a gap on each side) */
+.o-lane{position:absolute;top:calc(80px + env(safe-area-inset-top));left:50%;translate:-50% 0;width:clamp(380px,calc(100% - 872px),560px);display:flex;flex-direction:column;gap:8px;pointer-events:none!important;z-index:30}
+.o-lane>*{position:relative!important;inset:auto!important;margin:0!important;width:auto!important;max-width:none!important}
+.o-lane>.toast{left:auto;transform:none;z-index:auto}
+.o-lane>.d-tool{order:1;pointer-events:auto} .o-lane>.d-keep{order:2} .o-lane>.d-say{order:3} .o-lane>.d-find{order:4;pointer-events:auto} .o-lane>.o-hint{order:5} .o-lane>.toast{order:6}
+.o-lane .btn{pointer-events:auto}
+/* the place card: slides to the other side, or folds to its title, when it would cover her or who she stands by */
+.d-panel{transition:translate .45s cubic-bezier(.2,.8,.2,1)}
+.d-panel.o-side{translate:calc(-100vw + 100% + 32px) 0}
+.d-panel.o-fold{gap:0} .d-panel.o-fold>:not(.d-ph){display:none}
+.o-more{display:none}
+@media (prefers-reduced-motion:reduce){.d-panel{transition:none}}
+
+/* the day panel as one strip (o-on: a screen under 820 px high, or any screen where the full panel would cover her; compact.js); the rest opens upward */
+@media (min-width:861px){
+  .o-clock.d-clock.o-strip.o-on{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:8px;padding:6px 8px 6px 14px;width:min(730px,calc(100% - 420px));bottom:calc(24px + env(safe-area-inset-bottom));border-radius:18px}
+  .o-strip.o-on>*{order:0;flex:1 1 100%;min-width:0}
+  .o-strip.o-on>.d-top{order:10;flex:none;gap:8px;flex-wrap:nowrap} .o-strip.o-on .d-top .chip{margin-inline-start:0}
+  .o-strip.o-on .d-top #dDay{font-size:18px} .o-strip.o-on .d-top #dHour{font-size:22px}
+  .o-strip.o-on>.d-bar{order:11;flex:1 1 80px;min-width:80px;margin:0}
+  .o-strip.o-on>.d-bag{order:12;flex:none;gap:6px} .o-strip.o-on>.o-keep{order:12;flex:none}
+  .o-strip.o-on>.o-more{order:13;flex:none;display:grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:transparent;border:1.5px solid rgba(238,244,250,.45);color:#fff}
+  .o-strip.o-on>.o-more svg{width:22px;height:22px;transition:transform .25s}
+  .o-strip.o-on.o-open>.o-more svg{transform:rotate(180deg)}
+  .o-strip.o-on .d-slot{width:44px;height:44px} .o-strip.o-on .d-bag .btn{min-height:44px}
+  /* closed: only the row; a warning about the hours left stays, so does the invitation (it takes the sun bar's place) */
+  .o-strip.o-on:not(.o-open){cursor:pointer}
+  .o-strip.o-on:not(.o-open)>:is(.d-plan,#dSug,.o-x,#dLeft:not(.soon):not(.late)){display:none}
+  .o-strip.o-on:not(.o-open) .d-r{display:none}
+  .o-strip.o-on:not(.o-open) .d-bar .lv{display:none}
+  .o-strip.o-on:not(.o-open) .d-j>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .o-strip.o-on:not(.o-open)>#dInvite:not([hidden]){order:11;flex:1 1 auto;min-height:44px}
+  .o-strip.o-on:not(.o-open):has(>#dInvite:not([hidden]))>.d-bar{display:none}
+  .o-strip.o-on.o-open>.d-bar{margin-bottom:14px}
+  .o-strip.o-on.o-open{padding-top:10px}
+  /* the near prompt and the cart's prompt sit just over the strip, below her feet */
+  body:has(.o-strip.o-on) .d-near{bottom:calc(98px + env(safe-area-inset-bottom))} body:has(.o-strip.o-on) .d-near-cart{bottom:calc(154px + env(safe-area-inset-bottom))}
+  /* the place card stops above the strip (and above the open strip) */
+  body:has(.o-strip.o-on) .d-panel{max-height:calc(100% - 200px)}
+  body:has(.o-strip.o-on.o-open) .d-panel{max-height:calc(100% - 84px - 290px)}
+}
+/* the aiming card on the ledge: docked to the left side, clear of the three mirrors (middle) and the town's target (top middle);
+   the place name moves to the top-left corner; on a short screen the card grows upward and scrolls inside before a button is cut */
+body.is-open:has(#dock #yaw) .o-top{direction:ltr;justify-content:flex-start;padding-left:76px}
+@media (min-width:861px){
+  body.is-open #dock:has(#yaw){left:16px;transform:none;top:calc(76px + env(safe-area-inset-top));bottom:calc(14px + env(safe-area-inset-bottom));width:min(460px,36vw);flex-direction:column;justify-content:flex-end;align-items:stretch}
+  body.is-open #dock:has(#yaw) .av{display:none}
+  body.is-open #dock:has(#yaw) .bub{flex:0 1 auto;min-height:0;max-height:100%;overflow-y:auto;margin-bottom:0;overscroll-behavior:contain}
+  body.is-open #dock:has(#yaw) .bub p{font-size:19px}
+  body.is-open:has(#dock #yaw) .o-clock.o-strip.o-on{left:calc(min(460px,36vw) + 32px);right:212px;width:auto;margin:0}
+}
+/* while aiming, the notices keep to the right-hand side: the town's target is at the top middle */
+body.is-open:has(#dock #yaw) .o-lane{left:auto;right:max(16px,env(safe-area-inset-right));translate:none;width:min(420px,calc(100% - 520px))}
+.o-lane>.d-move{order:1}
+/* while aiming, the strip drops the bag slots (the card has the mirror's own controls), so it stays one row beside the card */
+body.is-open:has(#dock #yaw) .o-clock.o-strip.o-on .d-slots{display:none}
+.o-strip.o-on{column-gap:10px}
+
+/* ---- round 6, round C (2026-11-29; docs/design-audit_2026-11-29.md 7, 8, 10, 15, 16, 22, 24, 25, 34, 35): the screen at 1366x768 ---- */
+/* 7: the notices' lane is a column on one side (compact.js picks the side, its top and its height, and shows one notice at a time) */
+@media (min-width:861px){
+  .o-lane{left:16px;right:auto;translate:none;width:min(420px,calc(50vw - 90px))}
+  .o-lane.o-right{left:auto;right:16px}
+}
+.o-lane>.o-wait{display:none!important}
+/* 8: one how-to design: the navy line with the cyan border (the white card is gone) */
+.o-hint{background:var(--navy);color:#fff;border:2px solid var(--cyan);border-radius:14px;padding:10px 18px;font-size:19px;font-weight:800;line-height:1.3;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+/* 24: the find notice is a solid card; its button is the outlined navy button of the other white cards */
+.d-find{background:#fff}
+.d-find .btn{border-color:var(--navy);color:var(--navy);background:#fff} .d-find .btn .c{background:#f1f5d6;color:#3f4a00}
+/* 25: text on the green chips is navy (about 6 to 1); the green "in the journal" mark on white cards is a dark olive (over 4.5 to 1) */
+.d-panel .tag,.dock .tag,.d-sheet .tag{color:var(--navy)}
+.dock .btn .k,.d-sheet .btn .k{color:#4a5600;border-color:#4a5600}
+/* 15: the day-end card's "what you did is in the journal" box: the cream box of the first card, in the card's flow, full width */
+.d-sheet .d-keep{position:static;inset:auto;margin:0;width:auto;max-width:none;display:block;background:#fff5d6;color:var(--navy);border:0;border-inline-start:5px solid var(--sun);border-radius:10px;padding:10px 14px;box-shadow:none;font-size:17px;font-weight:700;line-height:1.4;z-index:auto;pointer-events:auto}
+/* 10: the torch bench fits at 1366x768: a lower picture, and the card's buttons stay inside the card (pinned while it scrolls) */
+@media (max-height:820px){ .d-bench .pic svg{max-height:min(25vh,196px)} .d-bench{gap:6px} }
+.dock.d-card .bub>.acts{position:sticky;bottom:-2px;background:#fff;padding-top:6px;z-index:1}
+/* 22: the closing picture is shown whole (the card scrolls; its buttons stay pinned) */
+.d-sheet>*{flex-shrink:0}
+.d-sheet .d-way-still img{max-height:none;height:auto;object-fit:contain}
+/* 34: while a card stands at the bottom, the day strip and the radar's names step aside (the aiming card keeps the strip beside it) */
+body.is-open:has(#dock:not([hidden]) .bub):not(:has(#dock #yaw)) :is(#oClock,.o-rlab){visibility:hidden!important}
+/* 35: the place card has one main action (filled); "free" is said only to screen readers; the things here are small tiles */
+.d-panel .btn .c.z,.d-thing .btn .c.z{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0}
+.d-panel .d-acts .btn:not(.primary){background:rgba(238,244,250,.05);border-color:rgba(238,244,250,.35);font-weight:600}
+.d-things{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.d-things .d-thing{grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:4px 8px;padding:8px;border-radius:12px;align-items:start}
+.d-things .d-thing .di{grid-row:1/3;width:26px;height:26px}
+.d-things .d-thing .n{font-size:15px;line-height:1.25} .d-things .d-thing .d{display:none}
+.d-things .d-thing .btn{grid-column:2;width:100%;min-width:0;min-height:44px;padding:4px 10px;justify-content:center;background:transparent;border-color:var(--cyan);color:#fff}
+.d-things .d-thing:only-child{grid-column:1/-1}
+/* 26 (the interface half): every button in the dock, the cards, the place card, the day strip, the lane, the prompts and the rooms
+   answers the mouse: a hand cursor and a cyan ring on hover, 2 px down and a little darker while pressed (120 ms; no motion when the
+   computer asks for reduced motion) */
+:is(body.is-open :is(#dock,#sheet,#dPanel,#oClock,.o-lane,.d-near,.o-mute),.d-room) :is(.btn,.d-slot.full,.d-round,.d-min,.o-more,.opt,.d-place,.d-sugb){cursor:pointer;transition:box-shadow .12s,filter .12s,translate .12s}
+@media (hover:hover){
+  :is(body.is-open :is(#dock,#sheet,#dPanel,#oClock,.o-lane,.d-near,.o-mute),.d-room) :is(.btn,.d-slot.full,.d-round,.d-min,.o-more,.opt,.d-place,.d-sugb):not(:disabled):hover{filter:brightness(1.1);box-shadow:0 0 0 3px rgba(0,174,239,.55)}
+}
+:is(body.is-open :is(#dock,#sheet,#dPanel,#oClock,.o-lane,.d-near,.o-mute),.d-room) :is(.btn,.d-slot.full,.d-round,.d-min,.o-more,.opt,.d-place,.d-sugb):not(:disabled):active{translate:0 2px;filter:brightness(.9)}
+body.is-open .o-mute:hover{box-shadow:0 0 0 3px rgba(0,174,239,.55)} body.is-open .o-mute:active{translate:0 2px}
+@media (prefers-reduced-motion:reduce){
+  :is(body.is-open :is(#dock,#sheet,#dPanel,#oClock,.o-lane,.d-near),.d-room) :is(.btn,.d-slot.full,.d-round,.d-min,.o-more,.opt,.d-place,.d-sugb){transition:none}
+  :is(body.is-open :is(#dock,#sheet,#dPanel,#oClock,.o-lane,.d-near),.d-room) :is(.btn,.d-slot.full,.d-round,.d-min,.o-more,.opt,.d-place,.d-sugb):active{translate:none}
+}
+
+/* ---- round 6, fix round Y (2026-11-29) ---- */
+/* 26: the press was there but did not show on many buttons: GSAP writes "translate: none" inline on anything it has animated (cards,
+   the mute button), which beat the press rule. The press now wins (!important), and it also shows without motion: an inner shadow
+   and a stronger ring, a little darker */
+:is(body.is-open :is(#dock,#sheet,#dPanel,#oClock,.o-lane,.d-near),.d-room) :is(.btn,.d-slot.full,.d-round,.d-min,.o-more,.opt,.d-place,.d-sugb):not(:disabled):active,
+body.is-open .o-mute:active{translate:0 2px!important;filter:brightness(.86);box-shadow:inset 0 3px 7px rgba(0,0,0,.38),0 0 0 3px rgba(0,174,239,.8)}
+body.is-open .o-mute{transition:box-shadow .12s,filter .12s,translate .12s}
+@media (prefers-reduced-motion:reduce){
+  :is(body.is-open :is(#dock,#sheet,#dPanel,#oClock,.o-lane,.d-near),.d-room) :is(.btn,.d-slot.full,.d-round,.d-min,.o-more,.opt,.d-place,.d-sugb):active,body.is-open .o-mute:active{translate:none!important}
+}
+/* 10: the cellar bench on a short screen (1366x768): the picture back at its full size (400x250) beside the controls, so the card is
+   lower than before and the finish button stays inside it. RTL: the picture on the right, the switch, pipes, slider and result on the left */
+@media (max-height:820px) and (min-width:1000px){
+  .d-bench{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);grid-auto-rows:min-content;column-gap:16px;row-gap:8px;align-items:start}
+  .d-bench .pic{grid-column:1;grid-row:1 / span 5}
+  .d-bench .pic svg{max-height:250px;width:400px;max-width:100%}
+  .d-bench > :not(.pic){grid-column:2}
+  .d-bench .row{gap:8px}
+  .d-bench .d-bplace{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .d-bench .d-bplace .lb{flex-basis:100%}
+  .d-bench .d-aim{width:100%}
+}
+
+/* ---- round 8, E (2026-11-30): the story's frame and the panels (docs/r8/e.md) ---- */
+/* 5: Thor keeps his cartoon look, inside one storybook frame (paper tint, a hand-inked double line) wherever he appears: the opening,
+   the ledge and every talk card, the late and end-of-day sheets, his hint line. The picture itself is unchanged */
+body.is-open :is(.dock .av, .d-say .av, .d-who) > .troll{box-sizing:border-box;border:12px solid transparent;border-image:url('/img/open/journal/thor-frame.webp') 52 / 12px / 0 stretch;padding:4px 6px 2px;background:radial-gradient(circle at 50% 40%,#fbf4e0,#efe2c0) padding-box;border-radius:12px;box-shadow:0 8px 18px rgba(0,0,0,.42);filter:none}   /* no 'fill', no rotate, no filter: measured, those cost 10x the frame time over the live valley */
+body.is-open .dock .av > .troll{width:150px}
+/* measured (qa/r8e/probe4.mjs): his pompom's endless bob repainted the shadowed panels round him every frame over the live valley
+   (3 fps in the opening, 60 without it); in his frame the picture stands still */
+body.is-open :is(.dock .av, .d-say .av, .d-who) > .troll{will-change:transform} body.is-open :is(.dock .av, .d-say .av, .d-who) > .troll .t-pom{animation:none}
+body.is-open .d-say .av:has(> .troll){width:72px;height:auto;overflow:visible} body.is-open .d-say .av > .troll{width:72px;border-width:8px;padding:2px 3px 1px}
+body.is-open .d-who > .troll{width:96px;border-width:10px}
+
+/* 1: the opening. The live valley (the dark square, Ingrid at her door) with no blur; a soft vignette and letterbox; the title at the
+   top; Thor in his frame and his one line at the bottom; a hand-drawn tag on Ingrid */
+body.d-opening :is(#oClock,.o-radar,.o-rn,.o-pins,.o-pin,#dPanel,.o-top,.o-lane,.d-move,.o-hint,.d-near,#toast,.o-stick,#fiction){visibility:hidden!important}
+#sheet.d-opening{--op-a:1;backdrop-filter:none;background:
+  linear-gradient(to bottom,rgba(4,10,20,calc(.78 * var(--op-a))) 0,rgba(4,10,20,0) 18%,rgba(4,10,20,0) 52%,rgba(4,10,20,calc(.82 * var(--op-a))) 100%),
+  radial-gradient(ellipse 75% 70% at 50% 45%,rgba(0,0,0,0) 55%,rgba(2,6,14,calc(.5 * var(--op-a))) 100%);place-items:stretch;padding:0;overflow:hidden}
+#sheet.d-opening .d-op-box{width:100%;max-width:none;max-height:none;height:100%;background:none;box-shadow:none;border-radius:0;padding:22px 16px 26px;overflow:visible;justify-content:space-between;gap:10px;color:#fff}
+#sheet.d-opening .d-op-title{text-align:center;font:400 clamp(30px,3.6vw,44px)/1.1 var(--f-title);color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.7),0 0 40px rgba(255,201,74,.25);margin:0 auto}
+#sheet.d-opening .d-op{margin-top:auto;width:min(820px,100%);margin-inline:auto;display:flex;align-items:flex-end;gap:14px}
+#sheet.d-opening .d-op-thor{flex-direction:column;gap:2px;flex:none}
+#sheet.d-opening .d-op-thor > .troll{width:150px;border-width:13px}
+#sheet.d-opening .d-op-thor b{color:#fff;font-size:20px;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+#sheet.d-opening .d-op-say{flex:1;position:relative;background:#fbf6ea;color:var(--navy);border-radius:20px;padding:16px 20px;margin-bottom:34px;box-shadow:0 14px 36px rgba(0,0,0,.45)}
+#sheet.d-opening .d-op-say::before{content:'';position:absolute;inset-inline-start:-12px;bottom:26px;width:24px;height:24px;background:inherit;rotate:45deg;border-radius:4px}
+#sheet.d-opening .d-op-say .d-mission{position:relative;margin:0;background:none;border:0;padding:0;font-size:clamp(21px,1.9vw,26px)!important;line-height:1.45;font-weight:800;color:var(--navy)}
+#sheet.d-opening .d-op-box > .acts{position:static;margin:0 auto;width:min(820px,100%);padding:0;padding-inline-start:178px;background:none;box-shadow:none;justify-content:flex-start;margin-top:-18px}
+#sheet.d-opening .d-op-box > .acts .btn{min-height:52px;font-size:20px;padding-inline:26px;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.d-op-her{position:fixed;left:0;top:0;z-index:31;pointer-events:none;display:flex;flex-direction:column;align-items:center;width:120px;margin-left:-60px;margin-top:-86px;color:#fff4cf}
+.d-op-her span{font:700 32px/1.05 var(--f-hand);color:#2b2219;background:#fbf6ea;border:1.5px solid #3b2f22;border-radius:6px 10px 7px 9px;padding:3px 12px 1px;rotate:-3deg;box-shadow:0 4px 12px rgba(0,0,0,.5);letter-spacing:.5px}
+.d-op-her svg{width:26px;height:26px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+@media (min-height:1000px){#sheet.d-opening .d-op{width:min(980px,100%)} #sheet.d-opening .d-op-box > .acts{width:min(980px,100%);padding-inline-start:208px} #sheet.d-opening .d-op-thor > .troll{width:180px}}
+/* 1: the three rules on the strip, each when it first matters: a small icon by the hour, the bag, the day; its tip leaves by itself */
+.d-rule8{position:absolute;top:-14px;left:0;z-index:2;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff5d6;color:var(--navy);box-shadow:0 0 0 2px var(--sun);cursor:help}
+.d-rule8[hidden]{display:none}
+.d-rule8 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+.d-tip8{position:fixed;z-index:13;display:flex;align-items:center;gap:10px;max-width:min(560px,calc(100% - 24px));background:#fbf6ea;color:var(--navy);border:2px solid var(--sun);border-radius:14px;padding:8px 14px;font-size:17px;font-weight:700;line-height:1.35;box-shadow:0 10px 26px rgba(0,0,0,.4);pointer-events:none}
+.d-tip8[hidden]{display:none}
+.d-tip8 svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.d-tip8::after{content:'';position:absolute;bottom:-8px;left:calc(var(--ax,50%) - 7px);width:14px;height:14px;background:inherit;border-inline-end:2px solid var(--sun);border-bottom:2px solid var(--sun);rotate:45deg}
+.d-tip8::after{border-inline-end:0;border-right:2px solid var(--sun)}
+body.d-ending .d-tip8,body.d-opening .d-tip8{visibility:hidden!important}
+/* 3: exits are copies of the panel that fade quickly; they never take a click */
+.r8-ghost,.r8-ghost *{pointer-events:none!important}
+/* 2: Ingrid's notebook (design audit 43): two paper pages with a spine, her handwriting-like heading, five named slots whose pencil
+   sketch fills in (ink and colour) once the idea is held, the places as small sketches */
+#sheet .box.d-nb-box{width:min(1060px,100%);max-height:calc(100vh - 32px);padding:16px 18px 0;background:#f3ead4;border-radius:14px 18px 18px 14px;overflow:hidden;box-shadow:0 22px 60px rgba(0,0,0,.55),inset 0 0 0 1px rgba(80,60,30,.25)}
+.d-nb{display:grid;grid-template-columns:1fr 1fr;gap:0;min-height:0;flex:1 1 auto;perspective:1800px;overflow:hidden}
+.d-nb-pg{min-height:0;max-height:calc(100vh - 32px - 16px - 84px);overflow-y:auto;padding:10px 22px 14px;display:flex;flex-direction:column;gap:9px;color:#2b2219;
+  background:repeating-linear-gradient(to bottom,transparent 0 29px,rgba(70,110,160,.16) 29px 30px),linear-gradient(#fbf6ea,#f8f1df);backface-visibility:hidden}
+.d-nb-r{border-radius:4px 10px 10px 4px;box-shadow:inset 18px 0 22px -16px rgba(60,40,10,.35)}
+.d-nb-l{border-radius:10px 4px 4px 10px;box-shadow:inset -18px 0 22px -16px rgba(60,40,10,.35);transform-origin:100% 50%}
+.d-nb-h{margin:0;font:700 48px/1 var(--f-hand)!important;color:#1f2f4a!important;letter-spacing:.5px;border-bottom:2px solid rgba(43,58,85,.35);padding-bottom:4px}
+.d-nb .tag{align-self:flex-start;font:700 26px/1 var(--f-hand)!important;color:#7a4b12!important;background:none!important;padding:0!important;margin-top:4px;border-bottom:2px solid #e0b75a}
+.d-nb-ideas{display:flex;flex-direction:column;gap:6px}
+.d-slot8.d-idea{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center;border:0;border-radius:8px;padding:4px 6px;background:none;font-size:15px}
+.d-slot8 .d-sk{width:104px;height:69px;display:block;filter:grayscale(1) contrast(.75) brightness(1.18) opacity(.45)}
+.d-slot8.seen .d-sk{filter:grayscale(1) contrast(.9) brightness(1.05) opacity(.75)}
+.d-slot8.known .d-sk{filter:none}
+.d-slot8 .d-tx{display:flex;flex-direction:column;gap:1px;min-width:0}
+.d-slot8 .nm{font:700 27px/1.05 var(--f-hand);color:#8c97a8}
+.d-slot8.seen .nm{color:#4f5d73} .d-slot8.known .nm{color:#1f2f4a}
+.d-slot8 .l{font-weight:800;font-size:16px;line-height:1.3;color:#1f2f4a}
+.d-slot8 .s,.d-slot8 .sn{font-size:14px;line-height:1.3;color:#6b5a44}
+.d-slot8.known{background:linear-gradient(90deg,transparent,rgba(176,188,34,.14))} .d-slot8.known .s{color:#4a5600;font-weight:700}
+.d-nb .d-note{border:0;border-inline-start:3px solid #e0b75a;border-radius:0;padding:2px 10px;font-size:16px;background:none}
+.d-nb .note{font-size:15px;color:#6b5a44}
+.d-nb .d-sug-j{background:none;padding-inline-start:22px;margin:0;font-size:16px;line-height:1.45}
+.d-pls8{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0}
+.d-pl8{display:flex;flex-direction:column;align-items:center;gap:0;width:86px;font-size:14px;line-height:1.2;text-align:center;color:#2b2219}
+.d-pl8 .d-psk{width:72px;height:54px;filter:grayscale(1) contrast(.7) brightness(1.2) opacity(.35)} .d-pl8.on .d-psk{filter:none}
+.d-pl8 b{font-weight:700}
+#sheet .box.d-nb-box>.acts{position:relative;bottom:auto;margin:0 -18px;padding:10px 22px 14px;background:#efe4c8;box-shadow:inset 0 1px 0 rgba(80,60,30,.2);justify-content:center}
+.d-nb .d-way-still img{max-height:180px}
+@media (max-width:900px){.d-nb{grid-template-columns:1fr;overflow-y:auto}.d-nb-pg{max-height:none;overflow:visible}}
+@media (min-height:1000px){#sheet .box.d-nb-box{width:min(1240px,100%)} .d-slot8.d-idea{grid-template-columns:132px 1fr} .d-slot8 .d-sk{width:132px;height:88px} .d-nb-h{font-size:58px!important}
+  .d-slot8 .nm{font-size:32px} .d-slot8 .l{font-size:18px} .d-slot8 .s,.d-slot8 .sn{font-size:16px} .d-pl8{width:100px} .d-pl8 .d-psk{width:88px;height:66px}}
+/* 4: the season wheel (design audit 48): a dial with twelve months, turned by dragging the hand or with the arrow keys; the noon sun's
+   height in the middle. The range input #xMonR stays for the keyboard and the routes (invisible, over the hub) */
+.d-wheel.d-wheel8{display:flex;flex-direction:row;align-items:center;gap:22px}
+.d-dial8{position:relative;flex:none;width:240px;height:240px;touch-action:none;cursor:grab;user-select:none;border-radius:50%}
+.d-dial8.drag{cursor:grabbing}
+.d-dial8 svg{display:block;width:240px;height:240px;overflow:visible}
+.d-dial8 .rim{fill:#17365e} .d-dial8 .band{fill:#ffe7a3;stroke:#c8961d;stroke-width:1} .d-dial8 .off{fill:#d9dee5}
+.d-dial8 .face{fill:#fbf6ea;stroke:#c9b48a;stroke-width:1.5} .d-dial8 .tick{stroke:#17365e;stroke-width:1.2;opacity:.45}
+.d-dial8 .mn{font:700 14px var(--f-body);fill:#17365e;text-anchor:middle} .d-dial8 .mn.off{fill:#7d8896}
+.d-dial8 .skyf{fill:#d7ecfa} .d-dial8 .hz{stroke:#17365e;stroke-width:2;stroke-linecap:round}
+.d-dial8 .sray{stroke:#e0a21c;stroke-width:2.5;stroke-dasharray:4 4} .d-dial8 .sarc{fill:none;stroke:#17365e;stroke-width:1.5}
+.d-dial8 .sun{fill:#f6c445;stroke:#c8961d;stroke-width:2}
+.d-dial8 .hand line{stroke:#17365e;stroke-width:4;stroke-linecap:round} .d-dial8 .knob{fill:#00aeef;stroke:#fff;stroke-width:3.5} .d-dial8 .hub{fill:#17365e}
+.d-dial8 .hand{transition:transform .12s ease-out}
+.d-dial8:hover .knob{stroke:#fff5d6} .d-dial8:has(.d-wr8:focus-visible) .rim{stroke:#00aeef;stroke-width:5}
+.d-dial8 .d-wr8{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;opacity:0;pointer-events:none}
+.d-wcol8{display:flex;flex-direction:column;gap:10px;min-width:0;flex:1}
+.d-wcol8 .rd{display:flex;flex-wrap:wrap;align-items:center;gap:8px} .d-wcol8 .rd b{font:400 28px/1.1 var(--f-title);color:var(--navy)}
+.d-sunh8{margin:0!important;font-size:16px!important;line-height:1.35;color:#3f5a78} .d-sunh8 b{color:#8a6400;font-weight:800;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.d-dial8 .hand{transition:none}}
+.d-dial8 .tip{fill:#17365e;stroke:#fff;stroke-width:1.5;stroke-linejoin:round}
+/* 3: a notice slides into the lane from its own side (the lane is on the left or, with .o-right, on the right) */
+@keyframes r8in-l{from{translate:-28px 0;opacity:0}to{translate:0 0;opacity:1}} @keyframes r8in-r{from{translate:28px 0;opacity:0}to{translate:0 0;opacity:1}}
+.o-lane>.r8-in{animation:r8in-l .24s cubic-bezier(.2,.8,.3,1)} .o-lane.o-right>.r8-in{animation-name:r8in-r}
+@media (prefers-reduced-motion:reduce){.o-lane>.r8-in{animation:none}}
+
+/* v3 behind the doors (?v3=1, src/open/v3frame.js): the day's own strip, today list and minute notes are off; v3 opens in a frame */
+body.v3w #oClock, body.v3w #hToday, body.v3w .o-pin small, body.v3w #dPanel { display: none !important; }
+#v3frame { position: fixed; inset: 0; width: 100vw; height: 100vh; border: 0; z-index: 900; background: #0e1a2b; }
+#v3frame[hidden] { display: none; }
+#v3tray { position: fixed; top: 54px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; padding: 6px 10px; border-radius: 14px; background: rgba(14, 26, 43, .72); z-index: 30; pointer-events: none; }
+#v3tray[hidden] { display: none; }
+#v3tray .v3t { position: relative; width: 40px; height: 40px; border-radius: 10px; border: 2px solid rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .12); display: grid; place-items: center; }
+#v3tray .v3t img { width: 30px; height: 30px; filter: grayscale(1) brightness(.6); opacity: .55; }
+#v3tray .v3t.found img { filter: none; opacity: .85; }
+#v3tray .v3t.done { border-color: #b0bc22; background: #fffbe9; }
+#v3tray .v3t.done img { filter: none; opacity: 1; }
+#v3tray .v3t.done::after { content: ''; position: absolute; bottom: -5px; inset-inline-start: -5px; width: 16px; height: 16px; border-radius: 50%; background: #b0bc22 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4L18 8' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E") center / 12px no-repeat; }
+body.v3w .d-near-door .c { display: none; }   /* no minutes in the world with v3 behind the doors */
+#v3tray .v3t b { color: #fff; font: 800 20px/1 Assistant, sans-serif; opacity: .8; }   /* a find not seen yet is a question mark, as in v3's tray */

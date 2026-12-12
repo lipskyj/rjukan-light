@@ -1,0 +1,40 @@
+Rjukan state and source contract |  |  | 
+Proposed initial values. Source list below supports physical constraints; mission rules are design choices. |  |  | 
+State field | Type | Initial value | Rule
+schemaVersion | integer | 1 | Version all saved state; migrate or report incompatible data explicitly.
+currentLocation | location ID | LOC_SQUARE | Travel updates location; location access does not require elapsed real time.
+dayPhase | enum | winter_noon | Use authored scene phases. Keep initial heliostat sun fixed; dusk occurs only through an explicit later scene transition.
+inventory | set of item IDs | ["ITEM_LANTERN","ITEM_NOTEBOOK"] | Unique IDs prevent duplication; essential tools cannot be permanently lost.
+lanternCharge | number from 0 to 1 | 0.65 | Illustrative proposal value. Controls optional bright mode; does not disable basic reserve lighting.
+lanternMode | enum | basic | Basic reserve supports required actions at any charge; bright mode uses the optional resource model.
+mirrorOwned | boolean | false | Set on acquisition and persist across travel/reload. No quest-completion prerequisite.
+lostItemState | enum | inWorld | inWorld -> held -> returned; allow pickup before dialogue; do not duplicate.
+lostItemRequestState | enum | unoffered | Track narrative offer separately from physical object state. Returning an early-found item resolves the request.
+cafeRequestState | enum | unoffered | Track offer/resolution independently of café access; acknowledge early success.
+reflectionTrialSucceeded | boolean | false | Persistent task milestone from a physically valid workshop trial; does not mean concept mastery and does not gate S05.
+modelTrialSaved | boolean | false | A saved trial can be successful or unsuccessful. Store actual result separately; no S05 prerequisite.
+solarComparisonObserved | boolean | false | Set after meaningful player-chosen exposure/orientation comparison; distinguish demonstrations in evidence.
+heliostatGuidance | enum | not_offered | not_offered, offered, declined, accepted; accepting records assisted actions without blocking story progress.
+heliostatAngles | two numbers | [0,0] | Illustrative neutral rig angles; scene author sets a valid initially misaligned pose. Compute optical result from actual world transforms.
+currentSquareSunlight | computed receiver result | {"validPath":false,"coverage":0} | Recalculate from current source, normal, occlusion and receiver intersection. Never derive from image brightness.
+squareSunlitOnce | boolean | false | Persistent achievement after valid stable illumination. Never reset when the mirror moves or the scene changes.
+stageArrangement | object | {"saved":false,"lights":[]} | Keep editable lighting choices and their saved version. A preset remains marked in assistance history.
+stageArrangementValid | boolean | false | True when a usable design has been deliberately saved; artistic taste is unrestricted.
+festivalReady | derived boolean | false | Exactly stageArrangementValid AND squareSunlitOnce. Recompute after loading or relevant changes.
+festivalStarted | boolean | false | Only an explicit player start when ready sets this. Persist and prevent duplicate one-time ceremony/rewards.
+helpHistory | array | [] | Append requested/accepted hint, demonstration and assisted-solution events with station and context.
+evidenceLog | array | [] | Record observable actions, conditions, outputs and assistance. Never label a single game success as scientific mastery.
+notebook | set of entries | [] | Keep discovered places, people, ideas and equipment; use unique IDs and update related entries rather than duplicating them.
+activeSuggestions | array of up to 3 opportunity IDs | ["I01","I05","I11"] | Suggestions guide without locking access. Preserve accepted focus while offering alternatives; walking alone is not failure.
+completedInteractions | set of IDs | [] | Milestones and one-time narrative reactions are idempotent. Repeatable experimentation logs new trials without duplicate rewards.
+Scientific and technical sources |  |  | 
+Source ID | Publisher and title | Supported point | URL
+R1 | VisitRjukan: The Sun Mirror | Winter mountain shade; three modern mirrors; installation in 2013 | https://visitrjukan.com/en/things-to-do/the-sun-mirror/
+R2 | OpenStax: The Law of Reflection | Reflection geometry and diffuse reflection | https://openstax.org/books/college-physics-2e/pages/25-2-the-law-of-reflection
+R3 | US Department of Energy: Solar Radiation Basics | Direct and diffuse solar radiation | https://www.energy.gov/cmei/systems/solar-radiation-basics
+R4 | Three.js: Raycaster | Intersection tests; separate optical logic needed | https://threejs.org/docs/pages/Raycaster
+R5 | Three.js: Color Management | Linear colour working space and texture interpretation | https://threejs.org/manual/pages/color-management.html
+R6 | Three.js: Shadows | Dynamic shadow performance tradeoffs | https://threejs.org/manual/pages/shadows.html
+R7 | Three.js: GLTFLoader | Loading glTF scenes and animation data | https://threejs.org/docs/pages/GLTFLoader.html
+R8 | OpenStax: The Electromagnetic Spectrum | Additive mixing of light and distinction from pigments | https://openstax.org/books/physics/pages/15-1-the-electromagnetic-spectrum
+Accessed 24 November 2026. Existing visual files are reuse candidates until inspected. |  |  | 

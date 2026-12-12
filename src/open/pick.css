@@ -1,0 +1,8 @@
+/* Round 6, round B: a villager's short answer in a bubble over the head (src/open/pick.js). AMIT navy on white, Ploni / Assistant. */
+.o-bub { position: fixed; left: 0; top: 0; z-index: 30; max-width: 260px; padding: 8px 12px 9px; border-radius: 14px; background: #fff; color: #17365e; box-shadow: 0 6px 18px rgba(10, 24, 48, .28);
+  font: 600 15px/1.35 Ploni, Assistant, system-ui, sans-serif; direction: rtl; text-align: right; pointer-events: none; transform-origin: 50% 100%; margin-top: -12px; }
+.o-bub small { display: block; font-weight: 800; font-size: 12px; color: #4d6a8c; margin-bottom: 1px; }
+.o-bub p { margin: 0; }
+.o-bub::after { content: ''; position: absolute; left: var(--tail, 50%); bottom: -8px; margin-left: -8px; border: 8px solid transparent; border-bottom: 0; border-top-color: #fff; }
+.o-bub[data-off] { visibility: hidden !important; }   /* follow-up: the head is far off the screen */
+.o-bub.below::after { top: -8px; bottom: auto; border: 8px solid transparent; border-top: 0; border-bottom-color: #fff; }

@@ -1,0 +1,10 @@
+{
+  "site": "https://spontaneous-daifuku-fac1fc.netlify.app",
+  "team": "rjt-4e83aac022",
+  "src": "H:/האחסון שלי/AMIT-Work/Projects/2026-Rjukan-Light/docs/films",
+  "player": "H:/האחסון שלי/AMIT-Work/Projects/2026-Rjukan-Light/docs/films/player",
+  "fonts": "H:/האחסון שלי/AMIT-Work/Projects/2026-Rjukan-Light/docs/films/fonts",
+  "exportJs": "H:/האחסון שלי/AMIT-Work/Projects/2026-Rjukan-Light/docs/films/export.mjs",
+  "ffmpeg": "C:/Users/User/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-8.1.1-full_build/bin/ffmpeg.exe",
+  "ffprobe": "C:/Users/User/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-8.1.1-full_build/bin/ffprobe.exe"
+}

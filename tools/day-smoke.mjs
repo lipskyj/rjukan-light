@@ -1,0 +1,20 @@
+// Quick look at the day loop in the valley: start, mission card, home panel. Headless, muted. node tools/day-smoke.mjs [w h]
+import { chromium } from 'playwright';
+const W = +(process.argv[2] || 1366), Hh = +(process.argv[3] || 768), URL = process.env.URL || 'http://127.0.0.1:5190/', mobile = W < 700;
+const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const ctx = await b.newContext({ viewport: { width: W, height: Hh }, hasTouch: mobile, isMobile: mobile });
+const p = await ctx.newPage(), errs = [];
+p.on('pageerror', e => errs.push('PAGEERR ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.type() + ' ' + m.text()); });
+await p.goto(URL + '?open=1&fresh=1&intro=0'); await p.waitForFunction(() => window.RJ?.open?.day, null, { timeout: 30000 });
+await p.waitForTimeout(1500);
+await p.screenshot({ path: `qa-out/day-smoke_${W}_1_intro.png`, scale: 'css' });
+console.log('sheet:', await p.evaluate(() => document.querySelector('#sheet .box')?.innerText.slice(0, 300)));
+console.log('lit window', await p.evaluate(() => RJ.open.day.LIT()));
+await p.locator('[data-act="start"]').click();
+await p.waitForFunction(() => RJ.open.day.S.at === 'home' && !RJ.open.day.busy, null, { timeout: 15000 }); await p.waitForTimeout(900);
+await p.screenshot({ path: `qa-out/day-smoke_${W}_2_home.png`, scale: 'css' });
+console.log('panel:', await p.evaluate(() => document.querySelector('#dPanel')?.innerText));
+console.log('clock:', await p.evaluate(() => document.querySelector('#oClock')?.innerText));
+console.log('pins:', await p.evaluate(() => [...document.querySelectorAll('.o-pin')].map(e => e.textContent).join(' | ')));
+console.log(errs.join('\n') || 'no errors');
+await b.close();

@@ -1,0 +1,17 @@
+{
+  "_tab": "Acts",
+  "_about": "What a character can do (Dialogue rules v1 section 3, merged). Utility picks the act, the Lines tab the words.",
+  "rows": [
+    { "id": "Stay-silent", "words": "say nothing; let the children work" },
+    { "id": "Invite", "words": "a request, the next task, or 'take your time'" },
+    { "id": "Ask-predict", "words": "ask for a guess or a bet before the change" },
+    { "id": "Ask-why", "words": "ask 'why?' after the deed (a talk retried until right)" },
+    { "id": "Notice", "words": "point at what the world shows now (the number, a bulb still on)" },
+    { "id": "Scaffold", "words": "a hint in words, asked for (levels 1 and 2)" },
+    { "id": "Offer", "words": "offer the choice: a small hint, a demonstration, or more time (never a hint by itself)" },
+    { "id": "Demonstrate", "words": "show where (a ring on the thing); logged as shown" },
+    { "id": "Interpret", "words": "say what the result means, against her guess" },
+    { "id": "Name", "words": "give the idea its name, only after her deed" },
+    { "id": "Challenge", "words": "a harder question after two first-try answers (inside the why talks, src/hub/talk.js)" }
+  ]
+}

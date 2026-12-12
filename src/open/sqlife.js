@@ -266,15 +266,29 @@ export function makeSqLife({ W, G, walker, day, pick, tools, LF }) {
 
   // ================================================================ 6. round 9 slice 2: the torch finds the person under the pointer
   // Her torch aims at the first thing the camera's ray meets, which for a person is the snow behind them: the beam then passed over or beside them. With the torch in her hand
-  // and the pointer over a valley person (pick.at gives the person) within the torch's reach (sq.torchAim.reachM), in clear view, it aims at that person's middle.
-  const TA = Q.torchAim, el = W.renderer.domElement, mid = new THREE.Vector3(), from = new THREE.Vector3(), nrm = new THREE.Vector3();
+  // and the pointer over a valley person (pick.at gives the person, or the pointer is within sq.torchAim.slackPx of their body on the screen: they walk, and the pointer lags a little)
+  // within the torch's reach (sq.torchAim.reachM), in clear view, it aims at that person's middle.
+  const TA = Q.torchAim, el = W.renderer.domElement, mid = new THREE.Vector3(), from = new THREE.Vector3(), nrm = new THREE.Vector3(), tp = new THREE.Vector3(), bt = new THREE.Vector3();
+  const AW = { v: '', n: 0 };   // a test handle: why the last aim was or was not the person's middle
+  let aimOn = false, aimT = 0;   // a person is under the pointer with the torch in her hand: the aim is renewed while they walk (the tools renew it only when the pointer or she moves)
+  let stick = null, stickAt = 0;   // the person last aimed at: a person who walks fast on the screen stays aimed at for stickS seconds while the pointer is within stickPx of their body
+  const nearBody = (x, y, only, slack = TA.slackPx) => {   // the visible person whose body on the screen is nearest the pointer, within slackPx of it (their body: from the feet to the head, a little narrower than tall)
+    const r = el.getBoundingClientRect(); let best = null, bd = 1e9;
+    for (const id in all) { const o = all[id]; if (id === 'chairs' || !o.mesh.visible || !o.k || (only && o !== only)) continue; bt.copy(o.mesh.position); const a = W.toScreen(bt); tp.copy(bt); tp.y += o.k; const h = W.toScreen(tp); if (a.behind || h.behind) continue;
+      const hh = Math.abs(a.y - h.y) / 2, cx = a.x, cy = (a.y + h.y) / 2, dx = Math.max(0, Math.abs(x - r.left - cx) - hh * .35), dy = Math.max(0, Math.abs(y - r.top - cy) - hh), dd = Math.hypot(dx, dy); if (dd < slack && dd < bd) { bd = dd; best = o; } }
+    return best;
+  };
+  // round 10: pick.js asks who is under the pointer (or within the aim's slack of their body) when E is pressed, so E talks to them and not to whoever has the prompt
+  pick.personAt = (x, y) => { const p = pick.at(x, y); if (p && p.kind === 'person') return p.id; const o = nearBody(x, y); return o ? Object.keys(all).find(k => all[k] === o) || null : null; };
   tools.sqAim?.(nd => {
-    if (tools.held !== 'torch') return null; const r = el.getBoundingClientRect(), p = pick.at(r.left + (nd.x + 1) / 2 * r.width, r.top + (1 - nd.y) / 2 * r.height);
-    const o = p && p.kind === 'person' ? all[p.id] : null; if (!o || !o.mesh.visible || !o.k) return null;
-    from.set(P.x, lightGround(P.x, P.z) + .13, P.z); mid.copy(o.mesh.position); mid.y += o.k * .5; if (from.distanceTo(mid) * 10 > TA.reachM) return null;
-    if (!light.clear(from, mid.clone().addScaledVector(nrm.copy(mid).sub(from).normalize(), -.07))) return null;   // in clear view (their own cut-out does not hide them)
-    return mid.clone();
+    aimOn = false; AW.n++; if (tools.held !== 'torch') { AW.v = 'notorch'; return null; } const r = el.getBoundingClientRect(), x = r.left + (nd.x + 1) / 2 * r.width, y = r.top + (1 - nd.y) / 2 * r.height, p = pick.at(x, y);
+    const now = performance.now(); let o = p && p.kind === 'person' ? all[p.id] : nearBody(x, y); if (!o && stick && now - stickAt < TA.stickS * 1000) o = nearBody(x, y, stick, TA.stickPx); if (o) { stick = o; stickAt = now; }
+    if (!o || !o.mesh.visible || !o.k) { AW.v = 'none ' + (p ? p.kind : '-') + ' ' + Math.round(x) + ',' + Math.round(y); return null; }
+    from.set(P.x, lightGround(P.x, P.z) + .13, P.z); mid.copy(o.mesh.position); mid.y += o.k * .5; if (from.distanceTo(mid) * 10 > TA.reachM) { AW.v = 'far'; return null; }
+    if (!light.clear(from, mid.clone().addScaledVector(nrm.copy(mid).sub(from).normalize(), -.07))) { const hh = light.cast(from.clone().addScaledVector(nrm, .02), nrm, from.distanceTo(mid)); AW.v = 'blocked ' + (hh ? hh.what + ' ' + (hh.t * 10).toFixed(1) : '-'); return null; }   // in clear view (their own cut-out does not hide them)
+    AW.v = 'ok'; aimOn = true; return mid.clone();
   });
+  W.tick.push(dt => { if (!aimOn) return; if (tools.held !== 'torch') { aimOn = false; return; } aimT += dt || .016; if (aimT > TA.renewS) { aimT = 0; tools.update(); } });
 
   // ================================================================ the frame
   W.tick.push((dt, t) => {
@@ -290,7 +304,7 @@ export function makeSqLife({ W, G, walker, day, pick, tools, LF }) {
 
   // for the probes (qa-fixes/sw/round8/slice1)
   window.__sqLife = {
-    LF, minds, tools, rows,
+    LF, minds, tools, rows, aimWhy: AW,
     get T() { return +T.toFixed(2); }, get RT() { return +RT.toFixed(1); },
     get held() { return tools.held; },
     get mirror() { const b = mirrorBox(); return { taken: MR.taken, x: +(MR.x * 10).toFixed(1), z: +(MR.z * 10).toFixed(1), drawn: mesh.visible && (mesh.layers.mask & 1) !== 0, screen: b && { x: Math.round(b.x), y: Math.round(b.y), l: Math.round(b.l), r: Math.round(b.r), t: Math.round(b.t), b: Math.round(b.b) }, pending: !!MR.pending, inBag: bagHas('mirror') }; },

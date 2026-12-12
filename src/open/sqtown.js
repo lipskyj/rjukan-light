@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { initSplats, splatScene, loadSplat, splatTick, splatQuality } from './splat.js';
 import { SplatEdit, SplatEditSdf, SplatEditSdfType, SplatEditRgbaBlendMode } from '@sparkjsdev/spark';
 import { H } from '../world.js';
+import { LIFE as LD } from '../life/lifedata.js';
 
 const UNIT = 10;
 // the playground's frame, as in v3 src/atlas.js
@@ -43,7 +44,10 @@ export function buildTown(W, { url, tint = TOWN.tint, keep = [] } = {}) {
     W.scene.add(edit); h.edit = edit;
     const fe = new SplatEdit({ rgbaBlendMode: SplatEditRgbaBlendMode.MULTIPLY, softEdge: .03, sdfSmooth: 0 }), fb = new SplatEditSdf({ type: SplatEditSdfType.BOX, opacity: 1, color: new THREE.Color(1, 1, 1) });
     fb.position.set((FAR[0] + FAR[1]) / 20, 0, (FAR[2] + FAR[3]) / 20); fb.scale.set((FAR[1] - FAR[0]) / 20, 6, (FAR[3] - FAR[2]) / 20); fe.add(fb); W.scene.add(fe);
-    let kNow = 1; h.far = (k, dt = .016) => { kNow += (k - kNow) * Math.min(1, dt * 5); if (Math.abs(fb.opacity - kNow) > .004) fb.opacity = kNow; return kNow; }; }
+    let kNow = 1; h.far = (k, dt = .016) => { kNow += (k - kNow) * Math.min(1, dt * 5); if (Math.abs(fb.opacity - kNow) > .004) fb.opacity = kNow; return kNow; };
+    // round 11 (the seam at the street mouth): the street's own scan, thinned to nothing while the camera is outside the town and near the street's east end (sqframe.js decides k from the camera's place; life.json sq.mouth)
+    { const M = LD.sq.mouth, me = new SplatEdit({ rgbaBlendMode: SplatEditRgbaBlendMode.MULTIPLY, softEdge: .03, sdfSmooth: 0 }), mb = new SplatEditSdf({ type: SplatEditSdfType.BOX, opacity: 1, color: new THREE.Color(1, 1, 1) }); const [x0, x1, z0, z1] = M.box;
+      mb.position.set((x0 + x1) / 20, 0, (z0 + z1) / 20); mb.scale.set((x1 - x0) / 20, 6, (z1 - z0) / 20); me.add(mb); W.scene.add(me); let mNow = 1; h.mouth = k => { if (Math.abs(mb.opacity - k) > .004) mb.opacity = mNow = k; return mNow; }; } }
   // This world's own plaza stood on the same spot (its disc and paths, lamps, benches, trees, the place sign): out of sight while they
   // are inside the scan's radius. By layer, not by .visible, so their owners' own show and hide go on untouched; her own figure (keep)
   // stays, and so do the footprints she makes from now on (the trails laid before she came are taken off the town once). Things that move (people) come back the moment they are outside.

@@ -4,7 +4,7 @@
 // origin (1 unit = 10 m, the square at 0,0). The hand-over (v3 flow/sw.js calls enter / glide / sleep directly: one origin):
 //   out: enter() puts her at her very spot in the square, same facing, same keys held; the camera stands on the square's own camera
 //        point (parent.__swPose) while v3 cross-fades to this view; then glide() lets it go behind her (.6 s).
-//   in:  she walks back onto the square's ground (parent.__swInside): the camera glides to the square's camera point (.5 s), then
+//   in:  she walks back onto the square's ground (parent.__swInside; round 11: also from the street's mouth when the camera looks west, v3 flow/sw.js SW_BACK): the camera glides to the square's camera point (.5 s), then
 //        parent.__swIn hands her over and v3 cross-fades back; sleep() stops the frames here.
 // Near the square she walks at v3's pace (4.2 m/s); the valley's pace comes in over the first 90 m.
 import * as THREE from 'three';
@@ -125,7 +125,9 @@ export function makeSqFrame({ W, G, walker, goPlace }) {
     if (e > 0) { const p = warm ? warmPose(P.x, P.z) : up.__swPose(P.x, P.z), cp = Math.cos(p.pitch), f0 = lf; pinP.set(p.pos[0], p.pos[1], p.pos[2]);
       c.position.copy(pinP); c.lookAt(v.set(pinP.x + Math.sin(p.yaw) * cp, pinP.y + Math.sin(p.pitch), pinP.z + Math.cos(p.yaw) * cp)); pinQ.copy(c.quaternion);
       c.position.lerpVectors(showP, pinP, e); c.quaternion.slerpQuaternions(showQ, pinQ, e); c.fov = f0 + (p.fov - f0) * e; c.updateProjectionMatrix(); }
-    town.h?.shell?.at(c.position.x, c.position.z, dt || .016);   // round 5: the town's outer walls stand only while the camera is outside the town
+    { const sk = town.h?.shell?.at(c.position.x, c.position.z, dt || .016);   // round 5: the town's outer walls stand only while the camera is outside the town
+      // round 11: and the street's own scan (smeared from outside) is thinned away while the camera is outside the town and near the street's east end; it comes back as the camera goes in (life.json sq.mouth)
+      if (sk != null && town.h?.mouth) { const M = LD.sq.mouth, d = Math.hypot(c.position.x * 10 - M.at[0], c.position.z * 10 - M.at[1]); town.h.mouth(Math.max(sk, THREE.MathUtils.smoothstep(d, M.near, M.near + M.ease))); } }
     ++drawn; if (warm) { if (drawn === 14) { mixTo = 0; mixDur = .3; } if (drawn === 50) { api.sleep(); town.ready.then(hello); } return; }   // the rehearsal: both camera views drawn once, unseen, so the first real way out has nothing left to build
     // In the town's street the camera stays on the square's own camera point (the scan's walls are sharp from there, and smeared from
     // 2 m away): it goes behind her when she is past the red house's end, and comes back to the point as she walks in again.
@@ -134,7 +136,11 @@ export function makeSqFrame({ W, G, walker, goPlace }) {
       if (pin && (!band || (x > 24.5 && !(cband && cx < 23.5)))) pin = false; else if (!pin && band && (x < 22 || (cband && cx < 22))) pin = true;
       if (!leaving) { const want = released && !pin ? 0 : 1; if (want !== mixTo) { mixTo = want; mixDur = want ? .9 : 1.1; } } }
     if (drawn === 3) up.__swShown?.(n);                                // two frames are on the glass: v3 may fade over to this view
-    if (!leaving && drawn > 3 && up.__swInside(P.x, P.z)) { leaving = true; mixTo = 1; mixDur = .5; tLeave = performance.now(); }   // back on the square's ground
+    // back on the square's ground: the camera glides to the square's camera point, then v3 takes her over. Round 11: from the street's mouth (v3 answers 2) the camera is far east of the square's camera point and turned the other way; its
+    // glide would swing through the south row's wall (dark frames), so there v3 takes her over at once and the two pictures dissolve (the valley's own view stays clean there: the street's scan is thinned, see life.json sq.mouth)
+    if (!leaving && drawn > 3) { const r = up.__swInside(P.x, P.z, st.yaw, st.heading);
+      if (r === 2 && mix < .9) { leaving = handed = true; tLeave = performance.now(); up.__swIn({ x: P.x, z: P.z, heading: st.heading, yaw: st.yaw, glideMs: 0 }); }
+      else if (r) { leaving = true; mixTo = 1; mixDur = .5; tLeave = performance.now(); } }
     if (leaving && mix === 1 && !handed) { handed = true; up.__swIn({ x: P.x, z: P.z, heading: st.heading, yaw: st.yaw, glideMs: Math.round(performance.now() - tLeave) }); }
   });
   // her own keys, when this view has the keyboard, are told to v3 (one keyboard for both views)
@@ -161,8 +167,11 @@ export function makeSqFrame({ W, G, walker, goPlace }) {
       enter(d) { greeted.clear(); once.clear(); this.finds = d.story?.finds || 0; this.p1 = !!d.story?.p1; this.p2 = !!d.story?.p2; this.p3 = !!d.story?.p3; this.p4 = !!d.story?.p4; this.onEnter?.(d); const [lo, hi] = lim(); this.m = Math.min(hi, Math.max(lo, Math.max(this.m, lo))); this.apply(); },
       apply() { const k = Math.floor(this.m); if (k !== this.shown) { this.shown = k; day.storyTime(k); } } };
     W.tick.push(dt => { if (!api.out) return; const [, hi] = lim(); LF.m = Math.min(hi, LF.m + Math.min(dt || .016, .25)); LF.apply(); });
+    // round 10 (item 6): a click walk (the map or the snow: a way with no place of its own) is not stopped by a place's ring on the way (the school's ring, 8 m round (72, 23), stopped her at about 79.8, 22.4 m on a
+    // click from further east, in round 7 as well: the valley's arrival rule, day.js arrive, cancels any way). Here there is no arrival card, so the walk goes on; a way to a place (goPlace) still arrives as before
+    { const arr = day.arrive; day.arrive = id => { const w = walker.st.way; if (w && !w.id) return; return arr(id); }; }
     // --- people walk
-    const EDGE = [5.3, 1.5], OFF = { baker: [.45, -.4], kids: [.4, .45], plumber: [.75, .05] };   // on the road east, just outside the scan's 50 m crop: inside it the town's veil (sqtown.js) takes this world's things out of sight and out of the mouse's reach
+    const EDGE = [5.3, 1.5], OFF = { baker: [.45, -.4], kids: [.4, .45], plumber: [.75, .05], ...(LD.sq.roadOff || {}) };   // on the road east, just outside the scan's 50 m crop: inside it the town's veil (sqtown.js) takes this world's things out of sight and out of the mouse's reach
     const edge = id => { const o = OFF[id] || [.4, .1]; return [EDGE[0] + o[0], EDGE[1] + o[1]]; };
     let seq = 0;
     // round 8 slice 2: after part 4 the valley's own "the square is lit" state holds (more.js onTime: the baker, the children and the chairs come out at S.x.alive). Its
@@ -171,6 +180,7 @@ export function makeSqFrame({ W, G, walker, goPlace }) {
     ppl.put = (id, x, z, dur, key) => { if (key === undefined && LF.alive) { if (once.has(id)) return; once.add(id); if (OFF[id]) last[id] = 'square'; } return putO(id, x, z, dur, key); };
     const walkTo = (id, x, z) => { const o = all[id], p = o.mesh.position, dur = Math.min(40, Math.max(2, Math.hypot(x - p.x, z - p.z) * 10 / 1.4)); gsap.killTweensOf(p); ppl.put(id, x, z, dur, 'lf' + ++seq); return dur; };
     ppl.place = (id, at) => {
+      if (id === 'neighbour' && !at && OFF.neighbour) at = 'square';   // round 10: more.js keeps her hidden unless a careless beam sent her out (put, not place); here she has her place on the road east, like the baker and the children
       const o = all[id]; if (!o || at === last[id]) return; last[id] = at; hideT[id]?.kill(); hideT[id] = null;
       const was = o.mesh.visible, old = o.mesh.position.clone();
       if (!at) {
@@ -200,8 +210,8 @@ export function makeSqFrame({ W, G, walker, goPlace }) {
     const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), el = W.renderer.domElement, mp = new THREE.Vector3();
     const prevTap = G.cam.onTap;
     G.cam.onTap = (x, y) => {
-      // round 9 slice 2: a click on a valley person is theirs: not a meter reading, not the moon or the peaks (pick.js answers it through the picker)
-      if (api.out && pick.at(x + el.getBoundingClientRect().left, y + el.getBoundingClientRect().top)?.kind !== 'person') {
+      // round 9 slice 2: a click on a valley person, or on a big mirror, is theirs: not a meter reading, not the moon or the peaks (pick.js answers it through the picker; a mirror's own spot on the screen lies over the ridge, which read as the peaks)
+      if (api.out && !['person', 'mirror'].includes(pick.at(x + el.getBoundingClientRect().left, y + el.getBoundingClientRect().top)?.kind)) {
         const r = el.getBoundingClientRect(); ndc.set(x / r.width * 2 - 1, -(y / r.height) * 2 + 1); ray.setFromCamera(ndc, W.camera);
         const hit = rayTerrain(ray.ray.origin, ray.ray.direction, 900, .5);
         if (hit && parent.__swMeter?.()) {

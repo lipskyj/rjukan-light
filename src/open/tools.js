@@ -111,7 +111,8 @@ export function makeTools(K) {
     return out;
   }
   // SQ: a villager in the torch's cone, in clear view, is a target of the torch too (the mirror's spot already counts them)
-  const sqPeople = (o, d, maxT, now) => { if (!SQ) return; for (const tg of targets(o)) { if (!tg.id.startsWith('person:')) continue;
+  const sqPeople = (o, d, maxT, now, hit) => { if (!SQ) return; for (const tg of targets(o)) { if (!tg.id.startsWith('person:')) continue;
+    if (hit && hit.what === 'person' && tg.id === 'person:' + hit.id) { now[tg.id] = 'torch'; continue; }   // round 10: the beam landed on this very person (shade only: this branch runs where the beam is not in the sun): they are lit, whatever their cut-out's width
     const v = tg.p.clone().sub(o), t = v.dot(d); if (t <= 0 || t > maxT + tg.r + .03 || v.addScaledVector(d, -t).length() >= .02 + t * light.CONE + tg.r) continue;   // inside the cone and no farther than where the beam lands
     const near = tg.p.clone().sub(o).normalize(); if (light.clear(o, tg.p.clone().addScaledVector(near, -.07))) now[tg.id] = 'torch'; } };   // in clear view of the torch: their own cut-out does not hide them from it
   // ---- one update: only when something moved (the pointer, Ingrid, the sun), at most 30 times a second
@@ -129,7 +130,7 @@ export function makeTools(K) {
       if (R8) R8.torch(o, T.hit.p, T.hit.n, r, inSun); else W.setBeam(rOut, o, T.hit.p, .45, .008);
       if (!inSun) { light.spots.torch = { p: T.hit.p.clone(), r }; if (!K.S.notes.torch) note('torch', 'n.torch'); if (aimed) K.evid?.('src');
         // the town's things in the torch's cone, no farther than where the beam lands and in clear view of it (light.inTorch)
-        for (const tg of extraTargets(o)) if (tg.by !== 'mirror' && light.inTorch(o, T.d, dist, tg.p, tg.r)) now[tg.id] = 'torch'; sqPeople(o, T.d, dist, now); }
+        for (const tg of extraTargets(o)) if (tg.by !== 'mirror' && light.inTorch(o, T.d, dist, tg.p, tg.r)) now[tg.id] = 'torch'; sqPeople(o, T.d, dist, now, T.hit); }
       say(inSun ? 'r5.tool.torchSun' : 'r5.tool.torch');
       return;
     }

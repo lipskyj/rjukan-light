@@ -18,7 +18,7 @@ import { sunAngles, sunDir } from './light-core.js';
 import { LIFE as L } from '../life/lifedata.js';
 
 export function makeSqBig({ W, G, walker, day, pick, LF }) {
-  const Q = L.sq, C = Q.mirrorClick, T = Q.turn, M3 = W.mirrors, V = new THREE.Vector3(), clamp = THREE.MathUtils.clamp;
+  const Q = L.sq, C = Q.mirrorClick, T = Q.turn, M3 = W.mirrors, V = new THREE.Vector3(), clamp = THREE.MathUtils.clamp, sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
   // ================================================================ 1. always on: the sun decides
   for (const M of M3) Object.defineProperty(M, 'on', { get: () => true, set() {}, configurable: true });
@@ -37,17 +37,23 @@ export function makeSqBig({ W, G, walker, day, pick, LF }) {
   aim(); W.tick.push(() => { if (LF.out !== false) aim(); });
 
   // ================================================================ 3. a click on a big mirror
-  const F = {}, secs = C.secs * 1000, nowMs = () => performance.now();
+  const F = {}, secs = C.secs * 1000, nowMs = () => performance.now(), was = new Map();
+  // round 9 slice 2: the town's veil (sqtown.js) once put the beams on the hidden layer (their bounding sphere sat at the world's origin before they were first drawn) and leaves them
+  // there, so a click's beam was never drawn: for the flash the beams are on the drawn layer, and go back to what they were after it
+  function veil(M, on) { if (!on) M.beamOut.material.depthTest = true; for (const b of [M.beamOut, M.beamIn]) { if (on) { if (!was.has(b)) was.set(b, b.layers.mask); b.layers.set(0); } else if (was.has(b)) { b.layers.mask = was.get(b); was.delete(b); } } }
   pick.onMirror = i => { F[i] = nowMs() + secs; if (LF.p4) sel = i; return true; };
   W.tick.push(() => {
     const now = nowMs();
     for (const i in F) {
       const M = M3[i], left = F[i] - now;
-      if (left <= 0) { delete F[i]; W.updateMirror(M); continue; }
+      if (left <= 0) { delete F[i]; veil(M, false); W.updateMirror(M); continue; }
+      veil(M, true);
       const k = clamp(Math.min((secs - left) / 250, left / 500), 0, 1);
       if (M.hit) {   // lit and landing: the world's own beam and patch, brighter and wider
-        const bo = .3 + (C.beamOp - .3) * k, bi = .22 + (C.inOp - .22) * k;
-        M.beamOut.visible = true; M.beamOut.userData.op = bo; M.beamOut.material.opacity = bo; M.beamOut.scale.x = M.beamOut.scale.z = 1.2 * (1 + (C.wide - 1) * k);
+        // round 9 slice 2: seen from far (the road: the mirror is far above the screen) the haze cone is a faint wash, so far away the flash's beam is narrower and stronger (C.farFrom..farTo: the camera's distance to the patch, world units)
+        const fk = sstep(C.farFrom, C.farTo, W.camera.position.distanceTo(M.hit)), bo = (.3 + (C.beamOp - .3) * k) * (1 + (C.farOp - 1) * fk), bi = .22 + (C.inOp - .22) * k;
+        M.beamOut.material.depthTest = fk < .5;   // from far the beam is drawn over the houses and the ridge in front of it, so it runs unbroken from the patch to the top of the screen
+        M.beamOut.visible = true; M.beamOut.userData.op = bo; M.beamOut.material.opacity = bo; M.beamOut.scale.x = M.beamOut.scale.z = 1.2 * (1 + (C.wide - 1) * k) * (1 + (C.farWide - 1) * fk);
         if (M.beamIn.visible) { M.beamIn.userData.op = bi; M.beamIn.material.opacity = bi; }
         M.decal.material.opacity += (C.decalOp - M.decal.material.opacity) * k;   // the look layer (r8) sets the patch's own opacity each frame; this lifts it
       } else M.glint.material.opacity = Math.max(M.glint.material.opacity, C.glintShade * k);   // in shade: only its own glint answers
@@ -58,7 +64,7 @@ export function makeSqBig({ W, G, walker, day, pick, LF }) {
   // r8 draws the patch as a faint additive disc and keeps its standing glow for a look from above; r9's far pool (warm, ordinary blending, "never white: white is lost on the
   // snow") shows only from above too. From the road (a low, grazing look) the patch was a pale strip. Here, after those frames (this tick runs later), the same two far-pool
   // discs are shown over each landing from a low look as well, sized to the rule's circle, and r8's standing glow stays low and soft (short: from the square a tall one stood against the forest as a column).
-  const PQ = Q.patch, sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, cam = W.camera, Zv = new THREE.Vector3(0, 0, 1), Kb = [0, 0, 0]; let tb = performance.now();
+  const PQ = Q.patch, cam = W.camera, Zv = new THREE.Vector3(0, 0, 1), Kb = [0, 0, 0]; let tb = performance.now();
   W.tick.push(() => {
     const now = performance.now(), dt = Math.min(.1, (now - tb) / 1000); tb = now;
     M3.forEach((M, i) => {
@@ -76,6 +82,9 @@ export function makeSqBig({ W, G, walker, day, pick, LF }) {
   let sel = -1, drag = null;
   const under = (x, y) => { const p = pick.at(x, y); return p && p.kind === 'mirror' ? p.id : -1; };
   const dbg = { downs: 0, hit: 0, moves: 0 };
+  // round 10: is the mirror's patch (its light's landing) on the screen, at least sq.turn.keepPx px from every edge (no patch: nothing to keep)
+  const KEEP = T.keepPx ?? 0, cvs = W.renderer.domElement;
+  const over = M => { if (!KEEP || !M.hit) return 0; const q = W.toScreen(V.copy(M.hit)); return q.behind ? 1e6 : Math.max(0, KEEP - q.x, q.x - (cvs.clientWidth - KEEP), KEEP - q.y, q.y - (cvs.clientHeight - KEEP)); };   // px the patch lies beyond the kept band
   // a drag that starts on the patch must move the patch the way the pointer moves on the screen. Which mirror axis (turn / tilt) the pointer's x and y drive, and with
   // which sign, is measured at the press: the patch's screen move for a small nudge of each axis (from the road the turn moves the patch away from her, the tilt
   // sideways). A drag that starts on the mirror itself keeps x = turn, y = tilt.
@@ -97,9 +106,12 @@ export function makeSqBig({ W, G, walker, day, pick, LF }) {
     if (!drag || e.pointerId !== drag.id) return; dbg.moves++; const M = M3[sel], b = base[sel]; if (!M || !b) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.hypot(dx, dy)); if (drag.moved <= T.dragPx) return; let dT = dx * T.perPx, dK = dy * T.perPxTilt;
     if (drag.map) { const m = drag.map, pv = { x: dx * m.xs, y: dy * m.ys }, per = { turn: T.perPx, tilt: T.perPxTilt }; dT = (m.x === 'turn' ? pv.x : m.y === 'turn' ? pv.y : 0) * per.turn; dK = (m.x === 'tilt' ? pv.x : m.y === 'tilt' ? pv.y : 0) * per.tilt; }
-    M.turn = clamp(drag.turn + dT, b.turn - T.lim, b.turn + T.lim);
-    M.tilt = clamp(drag.tilt + dK, b.tilt - T.tilt, b.tilt + T.tilt);
-    turned[sel] = true; W.updateMirror(M);
+    const t0 = M.turn, k0 = M.tilt, t1 = clamp(drag.turn + dT, b.turn - T.lim, b.turn + T.lim), k1 = clamp(drag.tilt + dK, b.tilt - T.tilt, b.tilt + T.tilt), was = over(M);
+    const set = f => { M.turn = t0 + (t1 - t0) * f; M.tilt = k0 + (k1 - k0) * f; W.updateMirror(M); };
+    set(1);
+    // round 10: the patch stays on the screen: a step that would carry its screen point within sq.turn.keepPx of an edge is cut short where it still fits (the patch stops at the edge)
+    if (over(M) > was + .5) { let lo = 0, hi = 1; for (let i = 0; i < 8; i++) { const mid = (lo + hi) / 2; set(mid); if (over(M) <= was + .5) lo = mid; else hi = mid; } set(lo); }   // (a patch already past the band may only come back, never go further out)
+    turned[sel] = true;
   }, true);
   // a press on the patch that never became a drag is a plain click on the ground there (the flash, and she walks): handed to the tap the camera would have given
   for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (drag && e.pointerId === drag.id) { const d = drag; drag = null; e.stopImmediatePropagation();

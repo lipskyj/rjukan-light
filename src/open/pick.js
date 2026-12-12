@@ -122,6 +122,7 @@ export function makePick({ W, G, walker, people, markers, day, goPlace }) {
   // ---- the bubble over a villager's head
   const bub = document.createElement('div'); bub.className = 'o-bub'; bub.hidden = true; bub.setAttribute('role', 'status'); document.querySelector('#open')?.append(bub);
   let bubWho = null, bubT = 0;
+  const sqBubM = SQ ? (LD.sq.talk?.bubbleMarginPx ?? null) : null;   // round 10: the margin (px) a bubble keeps from the viewport's edges, SQ only
   function say(id, text) {
     bubWho = id; bub.innerHTML = `<small>${plain(WHO[id] || 'r6b.who.plumber')}</small><p>${text}</p>`; bub.hidden = false; place();
     if (!RM) gsap.fromTo(bub, { autoAlpha: 0, y: 8, scale: .92 }, { autoAlpha: 1, y: 0, scale: 1, duration: .28, ease: 'back.out(1.8)' });
@@ -134,8 +135,12 @@ export function makePick({ W, G, walker, people, markers, day, goPlace }) {
     // follow-up (2026-11-29): the bubble stays whole on the screen, below the top bar, its tail still pointing at the head
     // (left/top place it; GSAP keeps the transform for its pop)
     // a head far off the screen gets no bubble (it would point at nothing); one at or a little past an edge is pulled inside
-    const off = sc.x < -60 || sc.x > innerWidth + 60 || sc.y > innerHeight + 60 || sc.y < -260; bub.toggleAttribute('data-off', off); if (off) return;
-    const w = bub.offsetWidth, hh = bub.offsetHeight, M = 10, top = safeTop();
+    // round 10 (SQ only): a bubble is always whole inside the viewport (sq.talk.bubbleMarginPx from every edge), also when the head is above the top (a person close by) or past a side:
+    // it is hidden only when the whole person (head to feet) is off the screen
+    let off = sc.x < -60 || sc.x > innerWidth + 60 || sc.y > innerHeight + 60 || sc.y < -260;
+    if (sqBubM != null) { const f = W.toScreen(v.set(p.x, p.y, p.z)); off = f.behind || sc.x < -60 || sc.x > innerWidth + 60 || Math.max(f.y, sc.y) < 0 || Math.min(f.y, sc.y) > innerHeight + 60; }   // the head or the feet (or the body between) is on the screen
+    bub.toggleAttribute('data-off', off); if (off) return;
+    const w = bub.offsetWidth, hh = bub.offsetHeight, M = sqBubM ?? 10, top = sqBubM ?? safeTop();
     const x = Math.min(Math.max(sc.x - w / 2, M), innerWidth - w - M), y = Math.min(Math.max(sc.y - hh - 12, top), innerHeight - hh - M);
     bub.style.marginTop = '0'; bub.style.left = Math.round(x) + 'px'; bub.style.top = Math.round(y) + 'px';
     bub.classList.toggle('below', y > sc.y - hh - 6);   // pushed below the head: the tail points up at it
@@ -185,12 +190,12 @@ export function makePick({ W, G, walker, people, markers, day, goPlace }) {
     if (SQ && sqMir) { if (pi >= 0) api.onMirror?.(pi); else if (nearMirror(cx, cy)) { pressed = null; return true; } } } return prevTap ? prevTap(x, y) : false; };   // round 9 slice 2: a patch click flashes its mirror and she still walks there; a miss beside a mirror does nothing
   // ---- round 6, fix round Y (design finding 23): a villager two steps away offers to talk (the same reach as Grandfather's prompt, 0.8,
   // scaled with how big they are drawn out in the valley). Not Grandfather (his own prompt) and not while another prompt shows
-  const TALK = ['plumber', 'operator', 'baker', 'kids', 'neighbour', 'engineer', 'cafe'], REACH = .85;
+  const TALK = ['plumber', 'operator', 'baker', 'kids', 'neighbour', 'engineer', 'cafe'], REACH = .85, reachOf = o => REACH * o.k / (.1734 * (o.tall || 1));
   const who = document.createElement('div'); who.className = 'd-near d-near-who'; who.hidden = true; document.querySelector('#open')?.append(who);
   let whoId = null, whoT = 0;
   function nearWho() {
     if (busy() || walker.st.walking) return null; const P = walker.P; let best = null, bd = 1e9;
-    for (const id of TALK) { const o = people.all[id]; if (!o?.mesh.visible || !o.k || bubWho === id) continue; const q = o.mesh.position, d = Math.hypot(P.x - q.x, P.z - q.z), reach = REACH * o.k / (.1734 * (o.tall || 1)); if (d < reach && d < bd) { bd = d; best = id; } }
+    for (const id of TALK) { const o = people.all[id]; if (!o?.mesh.visible || !o.k || bubWho === id) continue; const q = o.mesh.position, d = Math.hypot(P.x - q.x, P.z - q.z), reach = reachOf(o); if (d < reach && d < bd) { bd = d; best = id; } }
     if (best && [...document.querySelectorAll('.d-near')].some(e => e !== who && !e.hidden)) return null;
     return best;
   }
@@ -199,9 +204,15 @@ export function makePick({ W, G, walker, people, markers, day, goPlace }) {
     who.innerHTML = `<button type="button" class="btn primary" id="dWho" data-who="${id}"><span class="l">${plain('r6y.talk', { who: plain(WHO[id]) })}</span><span class="c">${plain('free')}</span></button>`;
     who.hidden = false; who.querySelector('#dWho').onclick = () => talkTo(id);
   }
+  // round 10 (SQ only): with the prompt up, E goes to the person the pointer is on (or within the torch aim's slack of: api.personAt, set by sqlife.js), when they are within talking reach too;
+  // otherwise to the one with the prompt, as before
+  function pointedWho() {
+    if (!SQ || !lastMove || !api.personAt) return null; const id = api.personAt(lastMove[0], lastMove[1]), o = id && people.all[id];
+    if (!o || !TALK.includes(id) || !o.mesh.visible || !o.k) return null; const q = o.mesh.position, P = walker.P; return Math.hypot(P.x - q.x, P.z - q.z) < reachOf(o) ? id : null;
+  }
   function talkTo(id) { if (!id || busy()) return; showWho(null); click({ kind: 'person', id }); }
   W.tick.push(() => { const n = performance.now(); if (n - whoT < 150) return; whoT = n; showWho(nearWho()); });
-  addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat && whoId && !who.hidden && !e.ctrlKey && !e.altKey && !e.metaKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')) { e.preventDefault(); talkTo(whoId); } });
-  const api = { onMirror: null, onPerson: null, patchAt, nearMirror, get lastPress() { return lastPress; }, get hover() { return hover; }, at, click, doors, say, get bubble() { return bubWho ? bub.textContent : null; }, get job() { return job; }, get talkPrompt() { return whoId; } };
+  addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat && whoId && !who.hidden && !e.ctrlKey && !e.altKey && !e.metaKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')) { e.preventDefault(); talkTo(pointedWho() || whoId); } });
+  const api = { onMirror: null, onPerson: null, personAt: null, patchAt, nearMirror, get lastPress() { return lastPress; }, get hover() { return hover; }, at, click, doors, say, get bubble() { return bubWho ? bub.textContent : null; }, get job() { return job; }, get talkPrompt() { return whoId; }, get pointedNow() { return pointedWho(); } };
   return api;
 }
